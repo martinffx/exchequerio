@@ -1,5 +1,5 @@
 import "@/lib/luxon";
-import { createServer, type IncomingHttpHeaders } from "node:http";
+import { createServer } from "node:http";
 import {
 	ByteSize,
 	Cause,
@@ -24,7 +24,13 @@ import { HttpApiBuilder, HttpApiError, HttpApiSwagger } from "effect/http-api";
 import { v7 as uuid } from "uuid";
 import { LedgerApi, SchemaErrorTransformLayer } from "@/api";
 import { makeAuthenticationLayer } from "@/auth";
-import { BadRequestError, HttpError, InternalServerError, NotFoundError } from "@/lib/errors";
+import {
+	BadRequestError,
+	ContentTooLargeError,
+	HttpError,
+	InternalServerError,
+	NotFoundError,
+} from "@/lib/errors";
 import { problemResponse } from "@/lib/ApiContract";
 import { shedLoad, startSampler } from "@/lib/LoadShedding";
 import { makeRateLimitLayer } from "@/lib/RateLimit";
@@ -38,64 +44,18 @@ import { LedgerAccountSettlementRoutes } from "@/domains/ledgers/settlements/Led
 import { TransactionRoutes } from "@/domains/ledgers/transactions/LedgerTransactionRoutes";
 import { OrganizationRoutes } from "@/domains/organizations/OrganizationRoutes";
 
-const b3Id = (length: number) => new RegExp(`^(?!0+$)[0-9a-f]{${length}}$`);
-const b3TraceId = /^(?!0+$)[0-9a-f]{16}(?:[0-9a-f]{16})?$/;
-const b3SpanId = b3Id(16);
-const pad = (traceId: string) => traceId.padStart(32, "0");
-
-/**
- * Makes inbound B3 trace context safe to continue. Effect's tracer takes the parent's ids from the
- * `b3` and `x-b3-*` headers without validating them, and they become the exported trace id, so a
- * malformed value would produce an invalid OTLP id. Valid contexts are continued (a 64-bit trace id is
- * left-padded to 128 bits, as the OpenTelemetry B3 propagator does); malformed ones are dropped, which
- * makes the request a new root trace. W3C `traceparent` is already validated by Effect.
- */
-const normalizeB3Headers = (headers: IncomingHttpHeaders) => {
-	const single = headers["b3"];
-	if (single !== undefined) {
-		const [traceId, spanId, ...rest] = typeof single === "string" ? single.split("-") : [];
-		if (
-			traceId !== undefined &&
-			spanId !== undefined &&
-			b3TraceId.test(traceId) &&
-			b3SpanId.test(spanId)
-		) {
-			headers["b3"] = [pad(traceId), spanId, ...rest].join("-");
-		} else {
-			delete headers["b3"];
-		}
-	}
-	const traceId = headers["x-b3-traceid"];
-	const spanId = headers["x-b3-spanid"];
-	if (
-		typeof traceId === "string" &&
-		typeof spanId === "string" &&
-		b3TraceId.test(traceId) &&
-		b3SpanId.test(spanId)
-	) {
-		headers["x-b3-traceid"] = pad(traceId);
-	} else {
-		delete headers["x-b3-traceid"];
-		delete headers["x-b3-spanid"];
-	}
-};
-
 /**
  * The server keeps the pre-migration timeouts: 72 s keep-alive (the load balancer idle timeout must
  * stay below it) and no request timeout. `headersTimeout` is explicit because Node derives it as
  * `min(60_000, requestTimeout)` when `requestTimeout` is passed to the constructor, which would
  * turn it off; the old server assigned `requestTimeout` afterwards and so kept 60 s.
  */
-const createHttpServer = () => {
-	const server = createServer({
+const createHttpServer = () =>
+	createServer({
 		keepAliveTimeout: 72_000,
 		requestTimeout: 0,
 		headersTimeout: 60_000,
 	});
-	// Prepended so it runs before Effect's listener reads the headers for the server span's parent.
-	server.prependListener("request", request => normalizeB3Headers(request.headers));
-	return server;
-};
 
 /** Handler layers for the groups served by HttpApi. */
 const handlerLayers = Layer.mergeAll(
@@ -135,6 +95,14 @@ const failServerSpan = <E, R>(
 			: Effect.succeed(response)
 	) as Effect.Effect<HttpServerResponse.HttpServerResponse, Types.unhandled | E, R>;
 
+const bodyTooLargeProblem = () =>
+	problemResponse(new ContentTooLargeError("Request body exceeds the 1 MiB limit"));
+
+const isBodyTooLarge = (error: unknown) =>
+	HttpServerError.isHttpServerError(error) &&
+	error.reason._tag === "RequestParseError" &&
+	error.reason.reason === "BodyTooLarge";
+
 /** A sanitised 500: the cause is logged and never exposed. */
 const internalServerProblem = (cause: Cause.Cause<unknown>) =>
 	Effect.logError("Unhandled request failure", cause).pipe(
@@ -154,6 +122,14 @@ const edgeErrors = <R>(
 		// Every `/api` handler runs to completion, so a client abort or drain cut never interrupts one.
 		if (Cause.hasInterrupts(cause)) return Effect.interrupt;
 		const failure = Cause.findError(cause);
+		const defect = Cause.findDefect(cause);
+		// HttpApi `orDie`s the body read, so an oversized body arrives as a defect on the declared routes.
+		if (
+			(Result.isSuccess(failure) && isBodyTooLarge(failure.success)) ||
+			(Result.isSuccess(defect) && isBodyTooLarge(defect.success))
+		) {
+			return Effect.succeed(bodyTooLargeProblem());
+		}
 		if (Result.isSuccess(failure) && HttpServerError.isHttpServerError(failure.success)) {
 			const { reason } = failure.success;
 			// review-decision: a malformed percent-encoded path or a segment over 100 characters renders as this 404 where the old server answered 400 and 414 — Effect's router returns no match for both and only invalid requests are affected. Reconsider if a client or monitor treats 404 as "resource gone" for such paths.
@@ -169,7 +145,6 @@ const edgeErrors = <R>(
 			}
 			return internalServerProblem(cause);
 		}
-		const defect = Cause.findDefect(cause);
 		if (Result.isSuccess(defect) && defect.success instanceof HttpError) {
 			const problem = defect.success;
 			// A 5xx problem is rendered as itself; its cause is logged, never exposed.
@@ -226,24 +201,17 @@ const connectionClose = <E, R>(
 const maxBodyBytes = 1_048_576;
 
 /**
- * The body limit is 1 MiB and a larger body is answered with a 500 problem (kept at 500, not 413,
- * for parity with the pre-migration server). Effect's `MaxBodySize`
- * aborts the read mid-stream and destroys the socket, so the client would get no response at all;
- * rejecting on the declared `content-length` first restores the problem response. `MaxBodySize` still
- * bounds bodies without a declared length (chunked), which end the connection instead. The response
- * carries `connection: close` so Node does not keep the socket alive to read the rest of the body.
+ * The body limit is 1 MiB and a larger body is answered with a 413 problem. `MaxBodySize` bounds the
+ * read and Node drains the rest of the body instead of destroying the socket, so `edgeErrors` renders
+ * `BodyTooLarge` for bodies without a declared length (chunked). A declared `content-length` over the
+ * limit is rejected here before the body is read, with `connection: close` so Node does not keep the
+ * socket alive to read the rest of it.
  */
 const bodyLimit = <E, R>(httpEffect: Effect.Effect<HttpServerResponse.HttpServerResponse, E, R>) =>
 	Effect.flatMap(Effect.service(HttpServerRequest.HttpServerRequest), request =>
 		Number(request.headers["content-length"]) > maxBodyBytes
 			? Effect.logWarning("Request body exceeds the 1 MiB limit").pipe(
-					Effect.as(
-						HttpServerResponse.setHeader(
-							problemResponse(new InternalServerError("Internal Server Error")),
-							"connection",
-							"close"
-						)
-					)
+					Effect.as(HttpServerResponse.setHeader(bodyTooLargeProblem(), "connection", "close"))
 				)
 			: httpEffect
 	);
@@ -313,10 +281,26 @@ const appLayer = Layer.mergeAll(
 			)
 		)
 	),
-	// Request bodies are limited to 1 MiB (the pre-migration limit); Effect's default is unlimited.
+	// Request bodies are limited to 1 MiB; Effect's default is unlimited. Over-limit bodies are rendered as 413 by `bodyLimit` and `edgeErrors`.
 	Layer.provide(Layer.succeed(HttpIncomingMessage.MaxBodySize, ByteSize.bytes(maxBodyBytes))),
 	Layer.provide(HttpServer.layerServices)
 );
+
+/**
+ * Options shared by the entrypoint and the test handlers. `HttpEffect.toHandled` only wraps a request in
+ * the server span (and so reads inbound W3C/B3 parents) when a server `middleware` is passed or a real
+ * tracer is installed; the identity middleware keeps the span, and with it the problem `traceId`, in
+ * environments without an OTEL tracer. `HttpMiddleware.logger` is already a global middleware of the
+ * app, so the router's own logger is off.
+ */
+const routerServeOptions = {
+	disableLogger: true,
+	// Identity. The requirements stay accounted for by the app layer, so the result claims none of its own.
+	middleware: <E, R>(
+		httpEffect: Effect.Effect<HttpServerResponse.HttpServerResponse, E, R>
+	): Effect.Effect<HttpServerResponse.HttpServerResponse, E, never> =>
+		httpEffect as Effect.Effect<HttpServerResponse.HttpServerResponse, E, never>,
+} as const;
 
 const shutdownLog = (message: string) =>
 	Layer.effectDiscard(Effect.addFinalizer(() => Effect.logInfo(message)));
@@ -336,11 +320,11 @@ const serveApp = <SO, SE, SR, VO, VE, VR>(
 		// HttpMiddleware.logger is already a global middleware of the app, so the router's own logger is off.
 		Layer.provideMerge(
 			// review-decision: routing keeps Effect's defaults (case-insensitive, duplicate slashes collapsed, trailing slash ignored) — the only effect is that spellings the old server answered 404 are now served; no route is exposed that was not already registered. Reconsider if a gateway, WAF or auth rule keys on exact-case paths, or if clients are found relying on 404s for those spellings.
-			HttpRouter.serve(appLayer, { disableLogger: true })
+			HttpRouter.serve(appLayer, routerServeOptions)
 		),
 		Layer.provide(server),
 		Layer.provide(services),
 		Layer.provide(shutdownLog("API shutdown complete"))
 	);
 
-export { appLayer, createHttpServer, serveApp };
+export { appLayer, createHttpServer, routerServeOptions, serveApp };
