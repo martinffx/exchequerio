@@ -1,7 +1,7 @@
 // Builds the k6 `options` (scenarios and thresholds) from the profile, rate and scenario inputs.
 // Pure and dependency-free; k6 option types are declared locally because the core project has no k6 types.
 
-import { PROFILES, SCENARIOS } from "./files.ts";
+import { oneOf, PROFILES, SCENARIOS } from "./files.ts";
 import type { Profile, Scenario } from "./files.ts";
 
 export interface LevelScenario {
@@ -45,12 +45,6 @@ const SPECS: Record<Profile, ProfileSpec> = {
 	sweep: { rates: [25, 50, 100, 200, 400], holdSeconds: 300 },
 	autoscale: { rates: [100, 200, 400, 800, 1600], holdSeconds: 300 },
 };
-
-const oneOf = <T extends string>(values: readonly T[], value: string, what: string): T =>
-	values.find(v => v === value) ??
-	(() => {
-		throw new Error(`invalid ${what}: expected one of ${values.join(", ")}`);
-	})();
 
 const parseRates = (text: string): number[] =>
 	text.split(",").map(part => {

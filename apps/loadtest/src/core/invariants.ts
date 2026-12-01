@@ -35,15 +35,11 @@ export interface InvariantInput {
 const ZERO: Totals = { debits: 0n, credits: 0n };
 const FIELDS = ["debits", "credits"] as const;
 
-const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
-
 /** An account missing on either side counts as zero there, so the mismatch is still reported. */
 export const checkInvariants = (input: InvariantInput): Violation[] => {
 	const violations: Violation[] = [];
 
-	const accountIds = [...new Set([...input.apiBalances.keys(), ...input.entrySums.keys()])].sort(
-		byCodeUnit
-	);
+	const accountIds = [...new Set([...input.apiBalances.keys(), ...input.entrySums.keys()])].sort();
 	for (const accountId of accountIds) {
 		const api = input.apiBalances.get(accountId) ?? ZERO;
 		const entries = input.entrySums.get(accountId) ?? ZERO;
@@ -69,7 +65,7 @@ export const checkInvariants = (input: InvariantInput): Violation[] => {
 		});
 	}
 
-	const keys = [...input.keyTransactions.keys()].sort(byCodeUnit);
+	const keys = [...input.keyTransactions.keys()].sort();
 	for (const key of keys) {
 		const transactionIds = input.keyTransactions.get(key) ?? [];
 		if (transactionIds.length > 1) {
