@@ -20,8 +20,9 @@ if (!secret) die("JWT_SECRET is not set");
 
 const targetUrl = (rawUrl ?? "").replace(/\/+$/, "");
 const sign = createSigner({ key: secret ?? "" });
+const signShortLived = createSigner({ key: secret ?? "", expiresIn: 60_000 });
 
-const superAdminToken = sign({ sub: typeid("org").toString(), scope: ["super_admin"] });
+const superAdminToken = signShortLived({ sub: typeid("org").toString(), scope: ["super_admin"] });
 
 const response = await fetch(`${targetUrl}/api/organizations/`, {
 	method: "POST",
@@ -43,7 +44,9 @@ const orgId =
 
 const token = sign({ sub: orgId, scope: ["org_admin"] });
 const runFile = serializeRunFile({ targetUrl, orgId, token });
-// mode only applies when the file is created, so chmod covers an existing run.json.
+// mode only applies when the file is created, so tighten an existing run.json before it receives the token.
+await chmod(RUN_FILE, 0o600).catch((error: NodeJS.ErrnoException) => {
+	if (error.code !== "ENOENT") throw error;
+});
 await writeFile(RUN_FILE, runFile, { mode: 0o600 });
-await chmod(RUN_FILE, 0o600);
 console.log(`Wrote run.json for ${orgId}`);

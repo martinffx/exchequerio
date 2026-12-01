@@ -18,6 +18,7 @@ const results: ResultsFile = {
 	label: "baseline",
 	profile: "sweep",
 	scenario: "mixed",
+	orgId: "org_01",
 	ledgerId: "lgr_01",
 	accountIds: ["lac_01", "lac_02"],
 	confirmedCreates: 120,
@@ -64,6 +65,11 @@ describe("results file", () => {
 	it("rejects a missing field", () => {
 		const { ledgerId: _ledgerId, ...rest } = results;
 		expect(() => parseResultsFile(JSON.stringify(rest))).toThrow(/ledgerId/);
+	});
+
+	it("rejects a missing orgId", () => {
+		const { orgId: _orgId, ...rest } = results;
+		expect(() => parseResultsFile(JSON.stringify(rest))).toThrow(/orgId/);
 	});
 
 	it("rejects a wrong field type", () => {

@@ -31,8 +31,16 @@ describe("classify", () => {
 		expect(classify(409, false, "replay-pair")).toBe("lock-409");
 	});
 
-	it("treats a 409 without retry-after as lock-409", () => {
+	it("treats a 409 without retry-after in create as lock-409", () => {
 		expect(classify(409, false, "create")).toBe("lock-409");
+	});
+
+	it("treats a 409 without retry-after in replay-seq as unexpected", () => {
+		expect(classify(409, false, "replay-seq")).toBe("unexpected");
+	});
+
+	it("treats a 409 without retry-after in read as unexpected", () => {
+		expect(classify(409, false, "read")).toBe("unexpected");
 	});
 
 	it("treats 503 as 5xx", () => {

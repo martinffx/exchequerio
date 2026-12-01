@@ -250,7 +250,7 @@ export const createVu = (run: RunFile, data: SeedData, scenario: Scenario) => {
 	const read = (transactionId: string): void => {
 		const res = http.get(`${url}${transactionId}`, {
 			headers: headers(run),
-			tags: { op: "read" },
+			tags: { op: "read", name: "GET transaction" },
 			timeout: REQUEST_TIMEOUT,
 		});
 		record("read", classify(res.status, attemptOf(res).hasRetryAfter, "read"), false);

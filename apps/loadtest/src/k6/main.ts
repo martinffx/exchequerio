@@ -84,6 +84,7 @@ export function handleSummary(data: SummaryData): Record<string, string> {
 		label,
 		profile: built.profile,
 		scenario: built.scenario,
+		orgId: run.orgId,
 		ledgerId: seeded.ledgerId,
 		accountIds: [...seeded.coldAccountIds, ...seeded.hotAccountIds],
 		confirmedCreates: value(data, "confirmed_creates", "count"),
