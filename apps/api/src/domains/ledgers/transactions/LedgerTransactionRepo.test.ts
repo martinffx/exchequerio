@@ -487,6 +487,13 @@ describe("LedgerTransactionRepoLive", () => {
 				RETURN NEW;
 			END;
 			$$ LANGUAGE plpgsql;
+		`)
+			)
+		);
+		// The native driver always uses the extended protocol, which takes one statement per query.
+		await runtime.runPromise(
+			database.execute(
+				sql.raw(`
 			CREATE TRIGGER ${triggerName}
 			BEFORE UPDATE ON ledger_accounts
 			FOR EACH ROW EXECUTE FUNCTION ${functionName}();

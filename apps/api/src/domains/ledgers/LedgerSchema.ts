@@ -3,7 +3,7 @@ import { ListQuery } from "@/lib/ListQuery";
 import { MetadataSchema, OmittedWhenUndefined } from "@/lib/schema";
 
 /** Canonical Ledger TypeID used by Ledger-scoped routes. */
-const LedgerIdSchema = Schema.String.check(Schema.isPattern(/^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$/));
+const LedgerIdSchema = Schema.String.check(Schema.isPattern(/^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$/u));
 const LedgerIdParameters = Schema.Struct({ ledgerId: LedgerIdSchema });
 /** Shared pagination for Ledger collections. */
 const LedgerListQuery = ListQuery;

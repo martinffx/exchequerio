@@ -12,7 +12,7 @@ import {
 import { Agent, type IncomingHttpHeaders, request } from "node:http";
 import { NodeHttpServer } from "@effect/platform-node";
 import { Cause, Effect, Exit, Layer, Logger, References, Scope, Tracer } from "effect";
-import { HttpRouter, HttpServer } from "effect/unstable/http";
+import { HttpRouter, HttpServer } from "effect/http";
 import { TypeID } from "typeid-js";
 import { signJWT } from "@/auth";
 import type { OrgID } from "@/lib/ids";

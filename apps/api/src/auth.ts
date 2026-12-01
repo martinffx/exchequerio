@@ -1,5 +1,5 @@
 import { Context, Effect, Layer, Redacted, Result } from "effect";
-import { HttpApiMiddleware, HttpApiSecurity } from "effect/unstable/httpapi";
+import { HttpApiMiddleware, HttpApiSecurity } from "effect/http-api";
 import { createSigner, createVerifier, type SignerSync } from "fast-jwt";
 import { Config } from "@/config";
 import { UnauthorizedApiError } from "@/lib/ApiContract";

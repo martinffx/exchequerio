@@ -1,10 +1,10 @@
 import "@/lib/luxon";
 import { createServer, type IncomingHttpHeaders } from "node:http";
 import {
+	ByteSize,
 	Cause,
 	Duration,
 	Effect,
-	FileSystem,
 	ErrorReporter,
 	Layer,
 	Option,
@@ -19,8 +19,8 @@ import {
 	HttpServerRequest,
 	HttpServerError,
 	HttpServerResponse,
-} from "effect/unstable/http";
-import { HttpApiBuilder, HttpApiError, HttpApiSwagger } from "effect/unstable/httpapi";
+} from "effect/http";
+import { HttpApiBuilder, HttpApiError, HttpApiSwagger } from "effect/http-api";
 import { v7 as uuid } from "uuid";
 import { LedgerApi, SchemaErrorTransformLayer } from "@/api";
 import { makeAuthenticationLayer } from "@/auth";
@@ -314,7 +314,7 @@ const appLayer = Layer.mergeAll(
 		)
 	),
 	// Request bodies are limited to 1 MiB (the pre-migration limit); Effect's default is unlimited.
-	Layer.provide(Layer.succeed(HttpIncomingMessage.MaxBodySize, FileSystem.Size(maxBodyBytes))),
+	Layer.provide(Layer.succeed(HttpIncomingMessage.MaxBodySize, ByteSize.bytes(maxBodyBytes))),
 	Layer.provide(HttpServer.layerServices)
 );
 

@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 
 import autocannon from "autocannon";
-import { Pool } from "pg";
 import { sql } from "drizzle-orm";
 import { retry } from "radash";
 import { afterAll, beforeAll, describe, it } from "vitest";
@@ -425,12 +424,7 @@ describe("Transaction Creation Benchmarks", () => {
 	let serverScope: Scope.Closeable | undefined;
 	const fixtureRuntime = ManagedRuntime.make(
 		Layer.mergeAll(ledgerRepoLayer, ledgerAccountRepoLayer).pipe(
-			Layer.provideMerge(
-				makeDatabaseLive(
-					new Config().databaseUrl,
-					connectionString => new Pool({ connectionString, max: 20 })
-				)
-			)
+			Layer.provideMerge(makeDatabaseLive(new Config().databaseUrl, { maxConnections: 20 }))
 		)
 	);
 	let effectDb: EffectDrizzleDatabase;

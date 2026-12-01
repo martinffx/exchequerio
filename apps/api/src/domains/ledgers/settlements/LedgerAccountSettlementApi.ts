@@ -1,5 +1,5 @@
 import { Schema } from "effect";
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/unstable/httpapi";
+import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
 import { ConflictApiError, NotFoundApiError, operation, throttledErrors } from "@/lib/ApiContract";
 import {
 	LedgerAccountSettlementCollectionParameters,

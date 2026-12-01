@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { Duration, Effect, Layer, Logger, Schema } from "effect";
-import { HttpRouter, HttpServer } from "effect/unstable/http";
-import { HttpApi, HttpApiBuilder, HttpApiEndpoint, HttpApiGroup } from "effect/unstable/httpapi";
-import { RateLimiter } from "effect/unstable/persistence";
+import { HttpRouter, HttpServer } from "effect/http";
+import { HttpApi, HttpApiBuilder, HttpApiEndpoint, HttpApiGroup } from "effect/http-api";
+import { RateLimiter } from "effect/persistence";
 import { Authentication, makeAuthenticationLayer, signJWT } from "@/auth";
 import { RateLimit, makeRateLimitLayer } from "@/lib/RateLimit";
 import { Config } from "@/config";

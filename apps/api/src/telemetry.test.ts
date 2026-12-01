@@ -1,6 +1,6 @@
 import { createServer, type Socket } from "node:net";
 import { ConfigProvider, Console, Effect, Layer } from "effect";
-import { HttpClient } from "effect/unstable/http";
+import { HttpClient } from "effect/http";
 import { describe, expect, it } from "vitest";
 import { makeExporterClient, makeTelemetryLayer } from "@/telemetry";
 

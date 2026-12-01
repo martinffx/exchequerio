@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { HttpServerResponse } from "effect/unstable/http";
+import { HttpServerResponse } from "effect/http";
 import { describe, expect, it, vi } from "vitest";
 import { sample, shedLoad } from "@/lib/LoadShedding";
 

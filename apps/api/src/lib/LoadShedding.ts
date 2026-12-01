@@ -1,6 +1,6 @@
 import { monitorEventLoopDelay } from "node:perf_hooks";
 import { Effect, Ref, Schedule } from "effect";
-import { HttpServerResponse } from "effect/unstable/http";
+import { HttpServerResponse } from "effect/http";
 import { problemResponse } from "@/lib/ApiContract";
 import { ServiceUnavailableError } from "@/lib/errors";
 
