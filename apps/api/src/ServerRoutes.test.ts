@@ -709,22 +709,19 @@ describe("Effect HTTP edge", () => {
 			const added: Added[] = [];
 			const spyRouter = Layer.effect(
 				HttpRouter.HttpRouter,
-				Effect.map(
-					HttpRouter.make,
-					(router): HttpRouter.HttpRouter => ({
-						...router,
-						addAll: routes => {
-							for (const route of routes) {
-								added.push({
-									method: String(route.method),
-									path: String(route.path),
-									uninterruptible: route.uninterruptible,
-								});
-							}
-							return router.addAll(routes);
-						},
-					})
-				)
+				Effect.map(HttpRouter.make, (router): HttpRouter.HttpRouter => ({
+					...router,
+					addAll: routes => {
+						for (const route of routes) {
+							added.push({
+								method: String(route.method),
+								path: String(route.path),
+								uninterruptible: route.uninterruptible,
+							});
+						}
+						return router.addAll(routes);
+					},
+				}))
 			);
 			const scope = Effect.runSync(Scope.make());
 			await Effect.runPromise(

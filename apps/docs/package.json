@@ -19,14 +19,14 @@
     "@mdx-js/react": "^3",
     "clsx": "^2",
     "prism-react-renderer": "^2",
-    "react": "^19",
-    "react-dom": "^19"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@exchequerio/typescript-config": "workspace:*",
     "@docusaurus/module-type-aliases": "^3",
     "@docusaurus/types": "^3",
-    "@types/react": "^19",
+    "@types/react": "^19.3.3",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   }
 }

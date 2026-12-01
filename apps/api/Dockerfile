@@ -1,10 +1,9 @@
-FROM node:24-alpine AS base
+FROM node:26-alpine AS base
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
-ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 
-RUN corepack enable
+RUN npm install -g pnpm@11.18.0
 
 WORKDIR /app
 
@@ -29,7 +28,7 @@ COPY packages/typescript-config/package.json ./packages/typescript-config/
 
 RUN pnpm install --filter=@exchequerio/api --prod --frozen-lockfile
 
-FROM node:24-alpine AS runtime
+FROM node:26-alpine AS runtime
 
 ENV NODE_ENV=production
 

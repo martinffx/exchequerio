@@ -2,7 +2,7 @@ name: exchequerio
 
 services:
   db:
-    image: postgres:17-alpine
+    image: postgres:18-alpine
     profiles:
       - infra
       - api
@@ -13,7 +13,7 @@ services:
     ports:
       - 5432:5432
     volumes:
-      - pg-data:/var/lib/postgresql/data
+      - pg-data:/var/lib/postgresql
       - ./initdb.d:/docker-entrypoint-initdb.d/
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d ledger"]
@@ -21,7 +21,7 @@ services:
       timeout: 5s
       retries: 10
   valkey:
-    image: valkey/valkey:8-alpine
+    image: valkey/valkey:9-alpine
     command:
       [
         "valkey-server",
