@@ -35,10 +35,10 @@
 		"pg": "^8.23.1",
 		"radash": "^12.1.1",
 		"typeid-js": "^1.2.0",
-		"uuid": "^13.0.0"
+		"uuid": "^14.0.3"
 	},
 	"devDependencies": {
-		"@dotenvx/dotenvx": "^1.75.1",
+		"@dotenvx/dotenvx": "^2.38.2",
 		"@exchequerio/typescript-config": "workspace:*",
 		"@faker-js/faker": "^10.6.0",
 		"@testcontainers/postgresql": "12.2.2",
@@ -49,7 +49,7 @@
 		"@types/node": "^26.0.0",
 		"@types/pg": "^8.23.1",
 		"@vitest/coverage-v8": "^5.1.2",
-		"autocannon": "^8.0.0",
+		"autocannon": "^9.0.0",
 		"drizzle-kit": "1.0.0-rc.4",
 		"testcontainers": "12.2.2",
 		"tsdown": "^0.23.7",
