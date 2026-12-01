@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { createSigner } from "fast-jwt";
 import { Config } from "@/config";
-import { OpenApi } from "effect/unstable/httpapi";
+import { OpenApi } from "effect/http-api";
 import { TypeID } from "typeid-js";
 import { describe, expect, it, vi } from "vitest";
 import { LedgerApi } from "@/api";

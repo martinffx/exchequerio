@@ -1,5 +1,5 @@
 import { Schema } from "effect";
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/unstable/httpapi";
+import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
 import { commonErrors, ConflictApiError, NotFoundApiError, operation } from "@/lib/ApiContract";
 import {
 	AssetCreateRequest,
@@ -9,6 +9,7 @@ import {
 	AssetUpdateRequest,
 } from "./AssetSchema";
 
+// Unknown payload fields are rejected rather than stripped.
 // 409 on update is a service failure (duplicate code) that the routes have always declared.
 const AssetsApi = HttpApiGroup.make("assets")
 	.add(
@@ -28,13 +29,17 @@ const AssetsApi = HttpApiGroup.make("assets")
 				location: Schema.String,
 			}),
 			error: [NotFoundApiError, ConflictApiError, ...commonErrors],
-		}).annotateMerge(operation("createAsset", "Create an Asset")),
+		})
+			.annotate(HttpApi.PayloadParseOptions, { onExcessProperty: "error" })
+			.annotateMerge(operation("createAsset", "Create an Asset")),
 		HttpApiEndpoint.put("update", "/assets/:assetId", {
 			params: AssetIdParameters,
 			payload: AssetUpdateRequest,
 			success: AssetResponse,
 			error: [NotFoundApiError, ConflictApiError, ...commonErrors],
-		}).annotateMerge(operation("updateAsset", "Replace an Asset")),
+		})
+			.annotate(HttpApi.PayloadParseOptions, { onExcessProperty: "error" })
+			.annotateMerge(operation("updateAsset", "Replace an Asset")),
 		HttpApiEndpoint.delete("delete", "/assets/:assetId", {
 			params: AssetIdParameters,
 			success: HttpApiSchema.NoContent,

@@ -1,6 +1,6 @@
 import { Schema } from "effect";
-import { HttpServerResponse } from "effect/unstable/http";
-import { HttpApiSchema, OpenApi } from "effect/unstable/httpapi";
+import { HttpServerResponse } from "effect/http";
+import { HttpApiSchema, OpenApi } from "effect/http-api";
 import {
 	BadRequestError,
 	ConflictError,

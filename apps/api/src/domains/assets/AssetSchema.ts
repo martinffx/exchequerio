@@ -3,9 +3,7 @@ import { AssetCodeSchema, AssetIdSchema, MinorUnitExponentSchema } from "@/lib/A
 import { ListQuery } from "@/lib/ListQuery";
 import { MetadataSchema, OmittedWhenUndefined } from "@/lib/schema";
 
-const AssetNameSchema = Schema.String.check(Schema.isMinLength(1), Schema.isPattern(/[^ ]/));
-// Unknown fields are rejected rather than stripped.
-const strict = { parseOptions: { onExcessProperty: "error" } } as const;
+const AssetNameSchema = Schema.String.check(Schema.isMinLength(1), Schema.isPattern(/[^ ]/u));
 const mutableFields = {
 	code: AssetCodeSchema,
 	name: AssetNameSchema,
@@ -15,8 +13,8 @@ const mutableFields = {
 const AssetCreateRequest = Schema.Struct({
 	...mutableFields,
 	minorUnitExponent: MinorUnitExponentSchema,
-}).annotate(strict);
-const AssetUpdateRequest = Schema.Struct(mutableFields).annotate(strict);
+});
+const AssetUpdateRequest = Schema.Struct(mutableFields);
 const AssetIdParameters = Schema.Struct({ assetId: AssetIdSchema });
 const AssetListQuery = Schema.Struct({
 	...ListQuery.fields,

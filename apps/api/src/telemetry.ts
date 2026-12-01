@@ -1,12 +1,12 @@
-import { Duration, Effect, Formatter, Layer, Logger } from "effect";
-import { FetchHttpClient, HttpClient, HttpClientError } from "effect/unstable/http";
-import { Otlp, OtlpSerialization } from "effect/unstable/observability";
+import { Context, Duration, Effect, Formatter, Layer, Logger, Tracer } from "effect";
+import { FetchHttpClient, HttpClient, HttpClientError } from "effect/http";
+import { Otlp, OtlpSerialization } from "effect/observability";
 
 // Formatter.formatJson tolerates bigint and circular values; loggers run unguarded in the calling effect.
 // Plain `Logger.consoleJson` omits the active span, so production logs add it for trace correlation.
 const jsonWithTrace = Logger.withConsoleLog(
 	Logger.make(options => {
-		const span = options.fiber.currentSpan;
+		const span = Context.getOrUndefined(options.fiber.context, Tracer.ParentSpan);
 		return Formatter.formatJson({
 			...Logger.formatStructured.log(options),
 			traceId: span?.traceId,

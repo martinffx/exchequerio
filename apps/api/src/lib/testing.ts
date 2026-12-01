@@ -1,6 +1,6 @@
 import { Effect, Layer, type Context } from "effect";
-import { HttpRouter } from "effect/unstable/http";
-import { RateLimiter } from "effect/unstable/persistence";
+import { HttpRouter } from "effect/http";
+import { RateLimiter } from "effect/persistence";
 import { afterEach } from "vitest";
 import { signJWT } from "@/auth";
 import { Config } from "@/config";

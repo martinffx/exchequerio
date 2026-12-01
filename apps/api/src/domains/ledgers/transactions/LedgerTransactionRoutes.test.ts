@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { OpenApi } from "effect/unstable/httpapi";
+import { OpenApi } from "effect/http-api";
 import { Settings } from "luxon";
 import { TypeID } from "typeid-js";
 import { describe, expect, it, vi } from "vitest";

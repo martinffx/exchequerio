@@ -15,7 +15,7 @@ const SettlementStatus = Schema.Literals(["drafting", "processing", "pending", "
 const SettlementTargetStatus = Schema.Literals(["pending", "posted", "voided"]);
 /** Canonical Settlement TypeID wire format. */
 const LedgerAccountSettlementId = Schema.String.check(
-	Schema.isPattern(/^las_[0-7][0-9a-hjkmnp-tv-z]{25}$/)
+	Schema.isPattern(/^las_[0-7][0-9a-hjkmnp-tv-z]{25}$/u)
 );
 /** Ledger scope in Settlement routes. */
 const LedgerAccountSettlementCollectionParameters = Schema.Struct({ ledgerId: LedgerIdSchema });
@@ -55,7 +55,7 @@ const LedgerAccountSettlementResponse = Schema.Struct({
 	id: LedgerAccountSettlementId,
 	ledgerId: LedgerIdSchema,
 	transactionId: Schema.NullOr(
-		Schema.String.check(Schema.isPattern(/^ltr_[0-7][0-9a-hjkmnp-tv-z]{25}$/))
+		Schema.String.check(Schema.isPattern(/^ltr_[0-7][0-9a-hjkmnp-tv-z]{25}$/u))
 	),
 	status: SettlementStatus,
 	settledAccountId: AccountIdSchema,
@@ -75,7 +75,7 @@ const LedgerAccountSettlementListResponse = Schema.Array(LedgerAccountSettlement
 /** One to 500 distinct source Entry IDs for a draft membership edit. */
 const LedgerAccountSettlementEntriesRequest = Schema.Struct({
 	entries: Schema.Array(
-		Schema.String.check(Schema.isPattern(/^lte_[0-7][0-9a-hjkmnp-tv-z]{25}$/))
+		Schema.String.check(Schema.isPattern(/^lte_[0-7][0-9a-hjkmnp-tv-z]{25}$/u))
 	).check(Schema.isMinLength(1), Schema.isMaxLength(500), Schema.isUnique()),
 });
 /** Posted source Entry representation with its Transaction effective time. */

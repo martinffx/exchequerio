@@ -6,7 +6,7 @@ import autocannon from "autocannon";
 import { TypeID } from "typeid-js";
 import { NodeHttpServer } from "@effect/platform-node";
 import { Context, Effect, Exit, Layer, ManagedRuntime, References, Scope } from "effect";
-import { HttpServer } from "effect/unstable/http";
+import { HttpServer } from "effect/http";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { createHttpServer, serveApp } from "@/server";
