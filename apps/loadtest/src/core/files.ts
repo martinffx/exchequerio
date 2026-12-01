@@ -71,7 +71,7 @@ const fraction = (value: unknown, path: string): number => {
 const bool = (value: unknown, path: string): boolean =>
 	typeof value === "boolean" ? value : fail(path, "a boolean");
 
-const oneOf = <T extends string>(values: readonly T[], value: unknown, path: string): T =>
+export const oneOf = <T extends string>(values: readonly T[], value: unknown, path: string): T =>
 	values.find(v => v === value) ?? fail(path, `one of ${values.join(", ")}`);
 
 const array = (value: unknown, path: string): unknown[] =>

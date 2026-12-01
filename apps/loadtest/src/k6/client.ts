@@ -11,7 +11,7 @@ import { Counter, Rate } from "k6/metrics";
 import { classify, settleKey } from "../core/classify.ts";
 import type { Attempt, Outcome } from "../core/classify.ts";
 import type { RunFile, Scenario } from "../core/files.ts";
-import { nextAction, REPLAY_WINDOW_MS } from "../core/workload.ts";
+import { nextAction } from "../core/workload.ts";
 import type { AccountPair, ConfirmedKey } from "../core/workload.ts";
 
 export const unexpected = new Rate("unexpected");
@@ -205,10 +205,11 @@ export const createVu = (run: RunFile, data: SeedData, scenario: Scenario) => {
 		const body = bodyFor(key, pair);
 		const req = send(key, body, "create");
 		const res = http.post(req.url, req.body, req.params);
-		const outcome = classify(res.status, attemptOf(res).hasRetryAfter, "create");
+		const attempt = attemptOf(res);
+		const outcome = classify(res.status, attempt.hasRetryAfter, "create");
 		const tx = res.status === 201 ? parseTx(res) : undefined;
 		record("create", outcome, outcome === "ok" && (res.status !== 201 || !tx));
-		settle([attemptOf(res)]);
+		settle([attempt]);
 		if (tx) remember(key, body, tx, Date.now());
 	};
 
@@ -218,16 +219,17 @@ export const createVu = (run: RunFile, data: SeedData, scenario: Scenario) => {
 		const [a, b] = http.batch([send(key, body, "replay"), send(key, body, "replay")]);
 		if (!a || !b) throw new Error("batch returned fewer responses than requests");
 		const txs = [a, b].map(r => (r.status === 201 ? parseTx(r) : undefined));
+		const attempts = [attemptOf(a), attemptOf(b)];
 		const mismatch =
 			txs[0] !== undefined &&
 			txs[1] !== undefined &&
 			(txs[0].id !== txs[1].id || txs[0].entries !== txs[1].entries);
 		for (const [i, res] of [a, b].entries()) {
-			const outcome = classify(res.status, attemptOf(res).hasRetryAfter, "replay-pair");
+			const outcome = classify(res.status, attempts[i].hasRetryAfter, "replay-pair");
 			const badBody = outcome === "ok" && (res.status !== 201 || !txs[i]);
 			record("replay", outcome, badBody || mismatch);
 		}
-		settle([attemptOf(a), attemptOf(b)]);
+		settle(attempts);
 		const tx = txs[0] ?? txs[1];
 		if (tx) remember(key, body, tx, Date.now());
 	};
@@ -254,17 +256,8 @@ export const createVu = (run: RunFile, data: SeedData, scenario: Scenario) => {
 		record("read", classify(res.status, attemptOf(res).hasRetryAfter, "read"), false);
 	};
 
-	const prune = (nowMs: number): void => {
-		for (let first = confirmed[0]; first && nowMs - first.confirmedAtMs >= REPLAY_WINDOW_MS;) {
-			originals.delete(first.key);
-			confirmed.shift();
-			first = confirmed[0];
-		}
-	};
-
 	return (): void => {
 		const nowMs = Date.now();
-		prune(nowMs);
 		const action = nextAction(Math.random, scenario, {
 			confirmedKeys: confirmed,
 			nowMs,
