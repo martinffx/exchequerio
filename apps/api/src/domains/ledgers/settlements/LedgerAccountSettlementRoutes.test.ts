@@ -474,7 +474,6 @@ describe("Settlement routes", () => {
 			expect({
 				LedgerAccountSettlementRequest: schemas.LedgerAccountSettlementRequest,
 				LedgerAccountSettlementResponse: schemas.LedgerAccountSettlementResponse,
-				LedgerAccountSettlementResponse_1: schemas.LedgerAccountSettlementResponse_1,
 			}).toMatchSnapshot();
 		});
 
