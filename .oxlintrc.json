@@ -501,10 +501,10 @@
 										"origin": ["external", "core"],
 										"source": "effect",
 										"internalPath": [
-											"unstable/http",
-											"unstable/http/**",
-											"unstable/httpapi",
-											"unstable/httpapi/**"
+											"http",
+											"http/**",
+											"http-api",
+											"http-api/**"
 										]
 									}
 								}
@@ -560,10 +560,10 @@
 										"origin": ["external", "core"],
 										"source": "effect",
 										"internalPath": [
-											"unstable/http",
-											"unstable/http/**",
-											"unstable/httpapi",
-											"unstable/httpapi/**"
+											"http",
+											"http/**",
+											"http-api",
+											"http-api/**"
 										]
 									}
 								}
