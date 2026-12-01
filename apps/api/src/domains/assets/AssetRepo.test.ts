@@ -1,14 +1,19 @@
 import { TypeID } from "typeid-js";
 import { DateTime } from "luxon";
 import { encodeUuid } from "@/lib/utils";
-import { Effect, Layer, ManagedRuntime } from "effect";
+import { Deferred, Effect, Fiber, Layer, ManagedRuntime } from "effect";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Config } from "@/config";
 import { DatabaseTag, makeDatabaseLive, type Database } from "@/db";
 import { newOrgID, newLedgerID, newLedgerAccountID } from "@/lib/ids";
 import { AssetsTable, OrganizationsTable, LedgersTable, LedgerAccountsTable } from "@/db/schema";
-import { ConflictError, InternalServerError, NotFoundError } from "@/lib/errors";
+import {
+	ConflictError,
+	InternalServerError,
+	NotFoundError,
+	ServiceUnavailableError,
+} from "@/lib/errors";
 import { assetRepoLayer } from "./AssetRepo";
 import { AssetServiceTag, assetServiceLayer, type AssetService } from "./AssetService";
 
@@ -184,5 +189,40 @@ describe("Asset persistence", () => {
 		expect(await runtime.runPromise(Effect.flip(service.getAsset(orgId, asset.id)))).toBeInstanceOf(
 			NotFoundError
 		);
+	});
+});
+
+describe("Asset persistence when the pool is exhausted", () => {
+	it("maps a pool acquire timeout to a retryable ServiceUnavailableError", async () => {
+		const singleConnection = ManagedRuntime.make(
+			assetServiceLayer.pipe(
+				Layer.provide(assetRepoLayer),
+				Layer.provideMerge(makeDatabaseLive(new Config().databaseUrl, { maxConnections: 1 }))
+			)
+		);
+		try {
+			const pooledService = await singleConnection.runPromise(AssetServiceTag);
+			const pooledDatabase = await singleConnection.runPromise(DatabaseTag);
+			// A transaction on its own fiber holds the only connection, so the repository call cannot check one out.
+			const error = await singleConnection.runPromise(
+				Effect.gen(function* () {
+					const held = yield* Deferred.make<void>();
+					const release = yield* Deferred.make<void>();
+					const holder = yield* Effect.forkChild(
+						pooledDatabase.effectDb.transaction(() =>
+							Deferred.succeed(held, undefined).pipe(Effect.andThen(Deferred.await(release)))
+						)
+					);
+					yield* Deferred.await(held);
+					const failure = yield* Effect.flip(pooledService.listAssets(orgId, { offset: 0, limit: 20 }));
+					yield* Deferred.succeed(release, undefined);
+					yield* Fiber.join(holder);
+					return failure;
+				})
+			);
+			expect(error).toBeInstanceOf(ServiceUnavailableError);
+		} finally {
+			await singleConnection.dispose();
+		}
 	});
 });
