@@ -67,14 +67,11 @@ const record = Effect.runSync(
 const repo = () =>
 	({
 		listMonitors: vi.fn(() => Effect.succeed([record])),
-		// oxlint-disable-next-line unicorn/no-array-callback-reference -- Option.some constructs the optional result.
 		getMonitor: vi.fn(() => Effect.succeed(Option.some(record))),
 		createMonitor: vi.fn((value: LedgerAccountBalanceMonitorRecord) => Effect.succeed(value)),
 		updateMonitor: vi.fn<LedgerAccountBalanceMonitorRepo["updateMonitor"]>(() => {
-			// oxlint-disable-next-line unicorn/no-array-callback-reference -- Option.some constructs the optional result.
 			return Effect.succeed(Option.some(record));
 		}),
-		// oxlint-disable-next-line unicorn/no-array-callback-reference -- Option.some constructs the optional result.
 		deleteMonitor: vi.fn(() => Effect.succeed(Option.some(undefined))),
 	}) satisfies LedgerAccountBalanceMonitorRepo;
 describe("Balance monitor service", () => {
@@ -727,23 +724,23 @@ describe("Monitor processing", () => {
 	});
 });
 
-describe("Crossing decisions", () => {
-	const crossed = (condition: AlertCondition, before: BalanceSnapshot, after: BalanceSnapshot) =>
-		Effect.runSync(
-			deliverBalanceMonitor(
-				{
-					...monitorJob,
-					alertCondition: condition,
-					before,
-					after,
-					webhookSigningSecret: encryptSecret(request.webhook.signingSecret!, key),
-				},
-				key,
-				{ jobId: "job", attempt: 1 },
-				() => Effect.void
-			)
-		).matched;
+const crossed = (condition: AlertCondition, before: BalanceSnapshot, after: BalanceSnapshot) =>
+	Effect.runSync(
+		deliverBalanceMonitor(
+			{
+				...monitorJob,
+				alertCondition: condition,
+				before,
+				after,
+				webhookSigningSecret: encryptSecret(request.webhook.signingSecret!, key),
+			},
+			key,
+			{ jobId: "job", attempt: 1 },
+			() => Effect.void
+		)
+	).matched;
 
+describe("Crossing decisions", () => {
 	describe("LedgerAccountBalanceMonitor.crossed", () => {
 		it("emits once per crossing and rearms after recovery", () => {
 			const states = ["120", "90", "80", "110", "90"];
@@ -853,7 +850,6 @@ describe("Job adapter and operations", () => {
 			payload: { secret: "private" },
 			error: "private",
 		};
-		// oxlint-disable-next-line unicorn/no-array-callback-reference -- Effect Option constructor, not an iterator.
 		const getJob = vi.fn(() => Effect.succeed(Option.some(record)));
 		const result = await Effect.runPromise(
 			inspectBalanceMonitorJob("job").pipe(

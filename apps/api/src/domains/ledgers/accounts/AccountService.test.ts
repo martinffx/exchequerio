@@ -49,7 +49,6 @@ const account = LedgerAccount.fromCreateRequest(
 	asset,
 	created
 );
-// oxlint-disable-next-line unicorn/no-array-callback-reference -- Effect Option constructor, not an iterator.
 const someAccount = Option.some(account);
 
 const repo = vi.mocked<LedgerAccountRepo>({

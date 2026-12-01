@@ -53,9 +53,7 @@ const finalized = new LedgerAccountSettlementEntity({
 	targetStatus: undefined,
 	transaction: accounting,
 });
-// oxlint-disable-next-line unicorn/no-array-callback-reference -- Effect Option constructor, not an iterator.
 const replayClaim = Option.some(settlementId.toString());
-// oxlint-disable-next-line unicorn/no-array-callback-reference -- Effect Option constructor, not an iterator.
 const existingAccounting = Option.some(accounting);
 const request = {
 	settledAccountId: settledAccountId.toString(),

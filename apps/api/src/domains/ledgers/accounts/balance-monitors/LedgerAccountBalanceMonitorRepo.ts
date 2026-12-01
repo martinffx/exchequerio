@@ -134,7 +134,6 @@ export class LedgerAccountBalanceMonitorRepoLive {
 							.set({ ...changes, lockVersion: current.lockVersion + 1, updated: time })
 							.where(monitorWhere(scopeRow, id))
 							.returning();
-						// oxlint-disable-next-line unicorn/no-array-callback-reference -- Option.some constructs the optional result.
 						return Option.some(yield* LedgerAccountBalanceMonitor.fromRow(row));
 					})
 				)
@@ -156,7 +155,6 @@ export class LedgerAccountBalanceMonitorRepoLive {
 						const [current] = yield* tx.select().from(monitors).where(monitorWhere(scopeRow, id));
 						if (!current) return Option.none<void>();
 						yield* tx.delete(monitors).where(monitorWhere(scopeRow, id));
-						// oxlint-disable-next-line unicorn/no-array-callback-reference -- Option.some constructs the optional result.
 						return Option.some(undefined);
 					})
 				)

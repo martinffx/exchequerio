@@ -100,6 +100,24 @@ const count = async (path: "create" | "post" | "settlement") =>
 		(await Effect.runPromise(Metric.value(Metric.withAttributes(ledgerTransactionsPosted, { path }))))
 			.count
 	);
+
+const counts = async () => ({
+	create: await count("create"),
+	post: await count("post"),
+	settlement: await count("settlement"),
+});
+
+const delta = async (run: () => Promise<unknown>) => {
+	const before = await counts();
+	await run();
+	const after = await counts();
+	return {
+		create: after.create - before.create,
+		post: after.post - before.post,
+		settlement: after.settlement - before.settlement,
+	};
+};
+
 describe("LedgerTransactionRepoLive", () => {
 	const databaseLayer = makeDatabaseLive(new Config().databaseUrl);
 	const layer = Layer.merge(
@@ -695,80 +713,66 @@ describe("LedgerTransactionRepoLive", () => {
 		}
 	);
 
-	describe("posted transaction counter", () => {
-		const counts = async () => ({
-			create: await count("create"),
-			post: await count("post"),
-			settlement: await count("settlement"),
-		});
-		const delta = async (run: () => Promise<unknown>) => {
-			const before = await counts();
-			await run();
-			const after = await counts();
-			return {
-				create: after.create - before.create,
-				post: after.post - before.post,
-				settlement: after.settlement - before.settlement,
-			};
-		};
-		const setup = async () => {
-			const { organizationId, ledgerId } = await createLedger();
-			const debit = await createAccount(organizationId, ledgerId, "debit");
-			const credit = await createAccount(organizationId, ledgerId, "credit");
-			const entries = [
-				{ accountId: debit, direction: "debit", amount: "10" },
-				{ accountId: credit, direction: "credit", amount: "10" },
-			] as const;
-			const create = (status: "pending" | "posted") =>
-				runtime.runPromise(
-					persist(
-						repository,
-						organizationId,
-						ledgerId,
-						newLedgerTransactionID(),
-						request(status, entries)
-					)
-				);
-			const settlement = async (targetStatus: "pending" | "posted") => {
-				const settlementId = newLedgerAccountSettlementID();
-				await runtime.runPromise(
-					database.insert(LedgerAccountSettlementsTable).values({
-						id: settlementId.toUUID(),
-						organizationId: organizationId.toUUID(),
-						ledgerId: ledgerId.toUUID(),
-						settledAccountId: debit.toUUID(),
-						contraAccountId: credit.toUUID(),
-						assetId: TypeID.fromString(summary(debit).assetId).toUUID(),
-						status: "processing",
-						targetStatus,
-					})
-				);
-				const ordinary = Effect.runSync(
-					LedgerTransaction.fromCreateRequest(
-						newLedgerTransactionID(),
-						organizationId,
-						ledgerId,
-						request(targetStatus, entries)
-					)
-				);
-				const generated = Effect.runSync(LedgerTransaction.create({ ...ordinary, settlementId }));
-				return { settlementId, generated };
-			};
-			const setTarget = (
-				settlementId: ReturnType<typeof newLedgerAccountSettlementID>,
-				target: string
-			) =>
-				runtime.runPromise(
-					database
-						.update(LedgerAccountSettlementsTable)
-						.set({ targetStatus: target as "posted" })
-						.where(eq(LedgerAccountSettlementsTable.id, settlementId.toUUID()))
-				);
-			const postTx = (id: ReturnType<typeof newLedgerTransactionID>) =>
-				repository.postTransaction(organizationId, ledgerId, id, DateTime.utc());
-			return { organizationId, ledgerId, create, settlement, setTarget, postTx };
-		};
+	const setTarget = (
+		settlementId: ReturnType<typeof newLedgerAccountSettlementID>,
+		target: string
+	) =>
+		runtime.runPromise(
+			database
+				.update(LedgerAccountSettlementsTable)
+				.set({ targetStatus: target as "posted" })
+				.where(eq(LedgerAccountSettlementsTable.id, settlementId.toUUID()))
+		);
 
+	const setup = async () => {
+		const { organizationId, ledgerId } = await createLedger();
+		const debit = await createAccount(organizationId, ledgerId, "debit");
+		const credit = await createAccount(organizationId, ledgerId, "credit");
+		const entries = [
+			{ accountId: debit, direction: "debit", amount: "10" },
+			{ accountId: credit, direction: "credit", amount: "10" },
+		] as const;
+		const create = (status: "pending" | "posted") =>
+			runtime.runPromise(
+				persist(
+					repository,
+					organizationId,
+					ledgerId,
+					newLedgerTransactionID(),
+					request(status, entries)
+				)
+			);
+		const settlement = async (targetStatus: "pending" | "posted") => {
+			const settlementId = newLedgerAccountSettlementID();
+			await runtime.runPromise(
+				database.insert(LedgerAccountSettlementsTable).values({
+					id: settlementId.toUUID(),
+					organizationId: organizationId.toUUID(),
+					ledgerId: ledgerId.toUUID(),
+					settledAccountId: debit.toUUID(),
+					contraAccountId: credit.toUUID(),
+					assetId: TypeID.fromString(summary(debit).assetId).toUUID(),
+					status: "processing",
+					targetStatus,
+				})
+			);
+			const ordinary = Effect.runSync(
+				LedgerTransaction.fromCreateRequest(
+					newLedgerTransactionID(),
+					organizationId,
+					ledgerId,
+					request(targetStatus, entries)
+				)
+			);
+			const generated = Effect.runSync(LedgerTransaction.create({ ...ordinary, settlementId }));
+			return { settlementId, generated };
+		};
+		const postTx = (id: ReturnType<typeof newLedgerTransactionID>) =>
+			repository.postTransaction(organizationId, ledgerId, id, DateTime.utc());
+		return { organizationId, ledgerId, create, settlement, setTarget, postTx };
+	};
+
+	describe("posted transaction counter", () => {
 		it("counts a transaction created as posted, not as pending", async () => {
 			const f = await setup();
 			expect(await delta(() => f.create("posted"))).toEqual({ create: 1, post: 0, settlement: 0 });

@@ -82,7 +82,6 @@ class Ledger {
 				created: decoded.created,
 				updated: decoded.updated,
 			});
-			// eslint-disable-next-line unicorn/no-array-callback-reference -- Option.some receives a value.
 			return Option.some(ledger);
 		}).pipe(Effect.mapError(cause => new LedgerPersistenceDecodingFailure(cause)));
 	}

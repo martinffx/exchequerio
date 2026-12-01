@@ -305,6 +305,8 @@ describe("Effect HTTP edge", () => {
 	const request = makeRequest(token);
 	const call = request;
 
+	const accessLine = () => logs.find(entry => "http.status" in entry.annotations);
+
 	afterEach(() => {
 		logs.length = 0;
 	});
@@ -796,7 +798,13 @@ describe("Effect HTTP edge", () => {
 	describe("request logging", () => {
 		const path = `/api/organizations/${organizationId.toString()}`;
 		const uuidV7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-		const accessLine = () => logs.find(entry => "http.status" in entry.annotations);
+		const withId = (id?: string) =>
+			new Request(`http://localhost${path}`, {
+				headers: {
+					authorization: `Bearer ${token()}`,
+					...(id === undefined ? {} : { "x-request-id": id }),
+				},
+			});
 
 		describe("aborted requests", () => {
 			it("logs the status an aborted request produced, not a 499 or a 500", async () => {
@@ -828,14 +836,6 @@ describe("Effect HTTP edge", () => {
 		});
 
 		describe("request correlation", () => {
-			const withId = (id?: string) =>
-				new Request(`http://localhost${path}`, {
-					headers: {
-						authorization: `Bearer ${token()}`,
-						...(id === undefined ? {} : { "x-request-id": id }),
-					},
-				});
-
 			it("annotates the access line with a minted uuid when no id is supplied", async () => {
 				await build()(withId());
 				const annotations = accessLine()?.annotations;
@@ -895,18 +895,18 @@ describe("Effect HTTP edge", () => {
 	});
 });
 
-describe("Inbound trace context", () => {
-	const traceIdFor = async (headers: Record<string, string>) => {
-		const server = await listen();
-		try {
-			const response = await sendRequest(server.port, { path: "/api/nope", headers });
-			expect(response.status).toBe(404);
-			return (JSON.parse(response.body) as { traceId: string }).traceId;
-		} finally {
-			await server.close();
-		}
-	};
+const traceIdFor = async (headers: Record<string, string>) => {
+	const server = await listen();
+	try {
+		const response = await sendRequest(server.port, { path: "/api/nope", headers });
+		expect(response.status).toBe(404);
+		return (JSON.parse(response.body) as { traceId: string }).traceId;
+	} finally {
+		await server.close();
+	}
+};
 
+describe("Inbound trace context", () => {
 	it("continues a valid unsampled W3C trace", async () => {
 		const traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
 		expect(await traceIdFor({ traceparent: `00-${traceId}-00f067aa0ba902b7-00` })).toBe(traceId);
