@@ -1,0 +1,181 @@
+// Reads back the run's Ledger and checks its invariants. Exit 0 when clean, 1 on any Violation
+// or failure. Usage: tsx src/node/verify.ts [results-file]
+import { readdir, readFile, stat } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { parseResultsFile, parseRunFile } from "../core/files.ts";
+import { checkInvariants, type Totals } from "../core/invariants.ts";
+
+const RUN_FILE = new URL("../../run.json", import.meta.url);
+const RESULTS_DIR = new URL("../../results/", import.meta.url);
+const PAGE_SIZE = 100;
+const MAX_OFFSET = 10_000;
+const MAX_RETRIES = 10;
+const OFFSET_HINT =
+	"the target rejects list offsets over 10,000; apply prerequisite 2 (remove the offset maximum in apps/api/src/lib/ListQuery.ts) to verify runs larger than ~10,100 Ledger Transactions";
+
+const die = (message: string): never => {
+	console.error(message);
+	process.exit(1);
+};
+
+const concurrencyEnv = Number(process.env["LOADTEST_VERIFY_CONCURRENCY"] ?? 32);
+const CONCURRENCY = Number.isInteger(concurrencyEnv) && concurrencyEnv > 0 ? concurrencyEnv : 32;
+
+const run = parseRunFile(await readFile(RUN_FILE, "utf8"));
+
+const resultsPath = async (): Promise<string> => {
+	const arg = process.argv[2];
+	if (arg) return arg;
+	const names = (await readdir(RESULTS_DIR)).filter(n => n.endsWith(".json")).sort();
+	const newest = names.at(-1);
+	if (!newest) return die("no results file in results/");
+	const path = fileURLToPath(new URL(newest, RESULTS_DIR));
+	// k6 exits 0 without writing a file when handleSummary throws, so an older file means a failed run.
+	if ((await stat(path)).mtimeMs < (await stat(RUN_FILE)).mtimeMs) {
+		return die(
+			`stale results: ${newest} is older than run.json; the last k6 run wrote no results file`
+		);
+	}
+	return path;
+};
+
+const results = parseResultsFile(await readFile(await resultsPath(), "utf8"));
+
+const base = `${run.targetUrl}/api/ledgers/${results.ledgerId}`;
+const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+
+/** GET with retry on 429/503 honouring retry-after (seconds). Other non-2xx fails the run. */
+const getJson = async (url: string): Promise<{ status: number; body: unknown }> => {
+	for (let attempt = 0; ; attempt++) {
+		const response = await fetch(url, { headers: { authorization: `Bearer ${run.token}` } });
+		const text = await response.text();
+		if (response.ok) return { status: response.status, body: JSON.parse(text) as unknown };
+		if ((response.status === 429 || response.status === 503) && attempt < MAX_RETRIES) {
+			const seconds = Number(response.headers.get("retry-after"));
+			await sleep((Number.isFinite(seconds) && seconds > 0 ? seconds : 1) * 1000);
+			continue;
+		}
+		return { status: response.status, body: text };
+	}
+};
+
+const getOk = async (url: string): Promise<unknown> => {
+	const { status, body } = await getJson(url);
+	return status >= 200 && status < 300 ? body : die(`GET ${url} failed: ${status} ${String(body)}`);
+};
+
+const AMOUNT = /^[1-9]\d*$/;
+const BALANCE = /^(0|-?[1-9]\d*)$/;
+const parseBig = (value: unknown, pattern: RegExp, what: string): bigint =>
+	typeof value === "string" && pattern.test(value)
+		? BigInt(value)
+		: die(`${what}: invalid value ${JSON.stringify(value)}`);
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+	typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** Runs `fn` over `items` with at most `limit` in flight. */
+const pool = async <T>(items: readonly T[], limit: number, fn: (item: T) => Promise<void>) => {
+	let next = 0;
+	const worker = async () => {
+		while (next < items.length) await fn(items[next++] as T);
+	};
+	await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+};
+
+// 1. Page the list: dedupe ids, collect keys.
+const keyTransactions = new Map<string, string[]>();
+const seen = new Set<string>();
+let missingKeyCount = 0;
+for (let offset = 0; ; offset += PAGE_SIZE) {
+	const url = `${base}/transactions/?limit=${PAGE_SIZE}&offset=${offset}`;
+	const { status, body } = await getJson(url);
+	if (status === 400 && offset > MAX_OFFSET) die(`${OFFSET_HINT} (400 at offset ${offset})`);
+	if (status < 200 || status >= 300) die(`GET ${url} failed: ${status} ${String(body)}`);
+	if (!Array.isArray(body)) die(`GET ${url}: expected an array`);
+	const page = body as unknown[];
+	for (const item of page) {
+		if (!isRecord(item) || typeof item["id"] !== "string") die(`GET ${url}: item without id`);
+		const id = (item as { id: string }).id;
+		if (seen.has(id)) continue;
+		seen.add(id);
+		const metadata = (item as Record<string, unknown>)["metadata"];
+		const key = isRecord(metadata) ? metadata["loadtestKey"] : undefined;
+		if (typeof key === "string") {
+			const ids = keyTransactions.get(key);
+			if (ids) ids.push(id);
+			else keyTransactions.set(key, [id]);
+		} else {
+			missingKeyCount++;
+		}
+	}
+	if (page.length < PAGE_SIZE) break;
+}
+
+// 2. Fetch each transaction and fold its Ledger Entries.
+const entrySums = new Map<string, Totals>();
+let ledgerDebits = 0n;
+let ledgerCredits = 0n;
+await pool([...seen], CONCURRENCY, async id => {
+	const tx = await getOk(`${base}/transactions/${id}`);
+	const entries = isRecord(tx) ? tx["ledgerEntries"] : undefined;
+	if (!Array.isArray(entries)) return die(`transaction ${id} has no ledgerEntries`);
+	for (const entry of entries as unknown[]) {
+		if (!isRecord(entry)) return die(`transaction ${id} has a malformed entry`);
+		const accountId = String(entry["accountId"]);
+		const amount = parseBig(entry["amount"], AMOUNT, `transaction ${id} entry amount`);
+		const direction = entry["direction"];
+		if (direction !== "debit" && direction !== "credit") {
+			return die(`transaction ${id} has invalid entry direction ${JSON.stringify(direction)}`);
+		}
+		const sums = entrySums.get(accountId) ?? { debits: 0n, credits: 0n };
+		if (direction === "debit") {
+			sums.debits += amount;
+			ledgerDebits += amount;
+		} else {
+			sums.credits += amount;
+			ledgerCredits += amount;
+		}
+		entrySums.set(accountId, sums);
+	}
+});
+
+// 3. Read the posted balances.
+const apiBalances = new Map<string, Totals>();
+await pool(results.accountIds, CONCURRENCY, async accountId => {
+	const account = await getOk(`${base}/accounts/${accountId}`);
+	const balances = isRecord(account) ? account["balances"] : undefined;
+	const posted = Array.isArray(balances)
+		? (balances as unknown[]).find(b => isRecord(b) && b["balanceType"] === "posted")
+		: undefined;
+	if (!isRecord(posted)) return die(`account ${accountId} has no posted balance`);
+	apiBalances.set(accountId, {
+		debits: parseBig(posted["debits"], BALANCE, `account ${accountId} posted debits`),
+		credits: parseBig(posted["credits"], BALANCE, `account ${accountId} posted credits`),
+	});
+});
+
+const count = {
+	confirmed: results.confirmedCreates,
+	uncertain: results.uncertainCreates,
+	actual: seen.size,
+};
+const violations = checkInvariants({
+	apiBalances,
+	entrySums,
+	ledgerDebits,
+	ledgerCredits,
+	keyTransactions,
+	missingKeyCount,
+	count,
+});
+
+console.log(
+	`ledger=${results.ledgerId} transactions=${seen.size} accounts=${results.accountIds.length} confirmed=${count.confirmed} uncertain=${count.uncertain} actual=${count.actual}`
+);
+for (const v of violations) {
+	console.log(
+		JSON.stringify(v, (_k, value: unknown) => (typeof value === "bigint" ? value.toString() : value))
+	);
+}
+process.exit(violations.length > 0 ? 1 : 0);

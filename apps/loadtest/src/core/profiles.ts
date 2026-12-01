@@ -89,6 +89,7 @@ export const buildOptions = (input: ProfileInput): LoadtestOptions => {
 	// Tracking thresholds make k6 report per-level submetrics for handleSummary; hot has no SLO.
 	for (const [name] of levels) {
 		thresholds[`dropped_iterations{scenario:${name}}`] = ["count>=0"];
+		thresholds[`confirmed_creates{scenario:${name}}`] = ["count>=0"];
 		thresholds[`http_req_duration{op:create,scenario:${name}}`] =
 			scenario === "mixed" ? ["p(99)<500"] : ["max>=0"];
 	}
