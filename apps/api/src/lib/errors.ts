@@ -79,6 +79,19 @@ class BadRequestError extends HttpError.extend<BadRequestError>("BadRequestError
 	}
 }
 
+/** Rendered at the edge only (a body over the limit never reaches a handler), so no endpoint declares it. */
+class ContentTooLargeError extends HttpError.extend<ContentTooLargeError>("ContentTooLargeError")(
+	{}
+) {
+	readonly type = "CONTENT_TOO_LARGE";
+	readonly statusCode = 413;
+	readonly title = "Content Too Large";
+	constructor(message: string, options: HttpErrorOptions = {}) {
+		super({ detail: message, retryable: options.retryable });
+		initHttpError(this, message, options);
+	}
+}
+
 class UnauthorizedError extends HttpError.extend<UnauthorizedError>("UnauthorizedError")({}) {
 	readonly type = "UNAUTHORIZED";
 	readonly statusCode = 401;
@@ -174,6 +187,7 @@ export {
 	retryAfterHeaders,
 	BadRequestError,
 	ConflictError,
+	ContentTooLargeError,
 	ForbiddenError,
 	HttpError,
 	InternalServerError,

@@ -228,14 +228,12 @@ describe("Request lifecycle", () => {
 				headers: { ...authorization(), "content-type": "application/json" },
 				body: JSON.stringify({ name: "x".repeat(1_048_576 + 1024) }),
 			});
-			// An oversized body surfaces as a sanitised 500 problem, not 413, for parity with the pre-migration server.
-			expect(response.status).toBe(500);
+			expect(response.status).toBe(413);
 			// The socket is closed so Node does not read and discard the rest of the declared body.
 			expect(response.headers.connection).toBe("close");
 			expect(JSON.parse(response.body)).toMatchObject({
-				type: "INTERNAL_SERVER_ERROR",
-				status: 500,
-				detail: "Internal Server Error",
+				type: "CONTENT_TOO_LARGE",
+				status: 413,
 			});
 			expect(createOrganization).not.toHaveBeenCalled();
 		} finally {
@@ -250,7 +248,7 @@ describe("Request lifecycle", () => {
 		});
 		try {
 			// No content-length is sent, so only the MaxBodySize layer bounds the read.
-			const outcome = await sendRequest(port, {
+			const response = await sendRequest(port, {
 				method: "POST",
 				path: "/api/organizations",
 				headers: {
@@ -259,11 +257,9 @@ describe("Request lifecycle", () => {
 					"transfer-encoding": "chunked",
 				},
 				chunks: ['{"name":"', "x".repeat(600_000), "x".repeat(600_000), '"}'],
-			}).then(
-				response => response.status,
-				() => "connection closed" as const
-			);
-			expect(outcome).toBe("connection closed");
+			});
+			expect(response.status).toBe(413);
+			expect(JSON.parse(response.body)).toMatchObject({ type: "CONTENT_TOO_LARGE", status: 413 });
 			expect(createOrganization).not.toHaveBeenCalled();
 		} finally {
 			await close();
@@ -609,7 +605,7 @@ describe("Effect HTTP edge", () => {
 			)(call("GET", `/api/organizations/${organizationId.toString()}`));
 			expect(response.status).toBe(500);
 			expect(await response.json()).toMatchObject({ type: "INTERNAL_SERVER_ERROR" });
-			const server = () => spans.find(span => span.name.startsWith("http.server"));
+			const server = () => spans.find(span => span.kind === "server");
 			await until(() => server()?.status._tag === "Ended");
 			const status = server()?.status;
 			expect(status?._tag === "Ended" && status.exit._tag).toBe("Failure");
@@ -629,7 +625,7 @@ describe("Effect HTTP edge", () => {
 				Layer.mergeAll(capture, Layer.succeed(Tracer.Tracer, tracer))
 			)(call("GET", "/api/nope"));
 			expect(response.status).toBe(404);
-			const server = () => spans.find(span => span.name.startsWith("http.server"));
+			const server = () => spans.find(span => span.kind === "server");
 			await until(() => server()?.status._tag === "Ended");
 			const status = server()?.status;
 			expect(status?._tag === "Ended" && status.exit._tag).toBe("Success");
@@ -912,10 +908,10 @@ describe("Inbound trace context", () => {
 		expect(await traceIdFor({ traceparent: `00-${traceId}-00f067aa0ba902b7-00` })).toBe(traceId);
 	});
 
-	it("continues a valid B3 trace and pads a 64-bit trace id to 128 bits", async () => {
+	it("continues a valid B3 trace, a 64-bit trace id as sent", async () => {
 		expect(
 			await traceIdFor({ "x-b3-traceid": "463ac35c9f6413ad", "x-b3-spanid": "a2fb4a1d1a96d312" })
-		).toBe("0000000000000000463ac35c9f6413ad");
+		).toBe("463ac35c9f6413ad");
 		expect(await traceIdFor({ b3: "463ac35c9f6413ad463ac35c9f6413ad-a2fb4a1d1a96d312-1" })).toBe(
 			"463ac35c9f6413ad463ac35c9f6413ad"
 		);
