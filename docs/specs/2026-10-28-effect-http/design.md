@@ -1,11 +1,13 @@
 # Move the HTTP router layer from Fastify to Effect HttpApi
 
 ## Problem
+
 - The API edge runs on Fastify: 9 route modules (50 `/api` routes) plus `/health`, `/docs` and `/status`. Everything behind it (services, repositories, the `ManagedRuntime`) already runs on Effect.
 - Each route crosses the boundary by hand. It calls `runtime.runPromise(Effect.result(...))`, unwraps the `Result`, and rethrows into a Fastify error handler. Validation uses TypeBox/AJV, errors are `HttpError` classes outside Effect's typed error model, and OpenAPI is generated from TypeBox route schemas.
 - The people affected are maintainers, who work with two execution, schema and error models at the edge.
 
 ## Scope
+
 - **In scope:**
   - Serve all routes with Effect `HttpApi` on `@effect/platform-node`.
   - Convert request/response schemas from TypeBox to Effect Schema.
@@ -25,6 +27,7 @@
   - A generated API client.
 
 ## Listed behaviour changes
+
 This is a behaviour-preserving migration with these accepted exceptions. Anything else found during implementation stops the work for a split.
 
 1. `@fastify/under-pressure` and its `/status` route are removed. The unused `@fastify/rate-limit` dependency is deleted.
@@ -42,6 +45,7 @@ This is a behaviour-preserving migration with these accepted exceptions. Anythin
 13. (Withdrawn in review.) Reads were first registered interruptible, so a client abort made `@effect/sql-pg` cancel the read's query through the shared pool; a late `pg_cancel_backend` could fail an unrelated statement (SQLSTATE 57014) and, on a transaction write, keep its idempotency claim for 15 minutes. Every handler now runs to completion, as under the pre-migration server, which never interrupted database work on a client abort.
 
 ## User Stories
+
 - **US-1 (must) Single HTTP framework.** As a maintainer, I want every HTTP route served by Effect HttpApi on `@effect/platform-node`, so that the edge shares one runtime and error model with the services.
   - Given the migration is complete, then `rg -i fastify apps/api/src apps/api/test apps/api/package.json` returns nothing, and `pnpm run check` and `pnpm run test` pass.
   - Given the server starts, then it listens on `::`, port 3000, and `GET /health` returns 200 `{}` without auth.
@@ -60,7 +64,7 @@ This is a behaviour-preserving migration with these accepted exceptions. Anythin
   - Given the settlement service branch on client errors (`statusCode < 500`), then it behaves as before.
 - **US-4 (must) Auth parity.** As an organization user, I want the same authentication and authorization outcomes.
   - Given a missing or invalid JWT, or a `sub` that isn't a canonical `org_` ID, then the response is 401 "Invalid token".
-  - Given a token missing any one of the route's permissions, then the response is 403 with today's message. Permissions come from `scope[0]` only, and *all* listed permissions are required.
+  - Given a token missing any one of the route's permissions, then the response is 403 with today's message. Permissions come from `scope[0]` only, and _all_ listed permissions are required.
   - Given a settlement PATCH to `voided`, then `account:settlement:delete` is also required.
   - Organization routes stay unscoped; every other route uses the token's Organization.
 - **US-5 (must) Equivalent OpenAPI.** As an API consumer, I want an equivalent OpenAPI document at `/docs/json` and a docs UI at `/docs`.
@@ -71,6 +75,7 @@ This is a behaviour-preserving migration with these accepted exceptions. Anythin
   - Given a request is in a handler, when the client disconnects or the drain cap is reached, then the handler runs to completion. Every handler (all 50 routes) is registered with `{ uninterruptible: true }` via the shared `runToCompletion` constant in `lib/utils.ts`, as under Fastify, where reads also ran to completion. A route-registration test asserts that every route is uninterruptible.
 
 ## Constraints
+
 - `effect` and `@effect/platform-node` are pinned to exactly `4.0.0-rc.112`. The `effect/unstable/*` APIs may change between release candidates.
 - Wire parity bar: status codes, `Location`/`Retry-After` headers and problem-detail bodies match, except the listed changes.
 - One cutover: no period where Fastify and Effect HTTP both serve traffic, and no bridging code.
@@ -81,6 +86,7 @@ This is a behaviour-preserving migration with these accepted exceptions. Anythin
 ## Context
 
 ### Current edge
+
 - `src/server.ts:27-53` mounts the route plugins under `/api`, behind a JWT `preHandler`. Outside `/api`: `GET /health` (`{}`, no auth), Swagger UI at `/docs` with the spec at `/docs/json`, and `GET /status` from under-pressure (non-test environments only).
 - Routes follow one pattern: `parseId` → service → `toResponse()`, with failures rethrown to `globalErrorHandler` (`src/lib/errors.ts:140`). Exceptions are listed under "Parity hazards" below.
 - Every domain error already extends an `HttpError` subclass, and repositories map Postgres codes to them. There is no mapping at the edge.
@@ -93,6 +99,7 @@ This is a behaviour-preserving migration with these accepted exceptions. Anythin
 - `worker.ts` and `monitor-jobs.ts` are pure Effect and do not use Fastify.
 
 ### Parity hazards
+
 - Fastify validates before the auth `preHandler` runs, so a bad request returns 400 even without a token (listed change 3).
 - AJV is configured with `coerceTypes`, `useDefaults` and `removeAdditional`: query strings become integers, body defaults are injected (e.g. settlement `status:"pending"`), and unknown fields are stripped where `additionalProperties:false`. Asset rejects unknown fields through a `Value.Check` preValidation hook. AJV also coerces body values to the declared type (`123` → `"123"`, `null` → `""`, `"false"` → `false`); that coercion is dropped (listed change 8).
 - Responses are serialised through the per-status response schema, which strips undeclared fields.
@@ -105,6 +112,7 @@ This is a behaviour-preserving migration with these accepted exceptions. Anythin
 - On payload endpoints, malformed JSON and unsupported content types fall through the error handler to 500 today (inferred from the handler's code, not tested). On endpoints with no payload, Fastify's empty-JSON, malformed-JSON and unsupported-media-type errors also became 500s; `text/plain` is parsed by Fastify's built-in parser.
 
 ### Schema coupling
+
 - Outside route files, TypeBox is imported almost entirely as `import type` (`Static` types) in services, entities and repos.
 - Runtime coupling: `normalizeAssetCode` (`lib/AssetSchema`), `lib/amounts.ts` (mixes schemas with `parseAmount`/`assertInt64`), `export *` barrels in `settlements/index.ts` and `statements/index.ts`, and `src/db/schema.ts` importing `AlertCondition`.
 - The Category and Statement schema files import `FastifyRequest` types.
@@ -112,11 +120,13 @@ This is a behaviour-preserving migration with these accepted exceptions. Anythin
 - Two pagination schemas exist: `PaginationQuery` (unbounded `Number`) and `ListQuery` (bounded `Integer`).
 
 ### Tests today
+
 - Most route tests build a bare `fastify()` with `globalErrorHandler`, a stubbed service layer, a fake `request.token` and a `hasPermissions` spy. A few use `buildServer` with real `signJWT` tokens.
 - Three `__snapshots__` files (balance monitors, statements, categories) hold OpenAPI paths and response sets. Account, Asset, Ledger and Transaction tests assert OpenAPI inline.
 - `ServerRoutes.test.ts` covers error mapping, 500 sanitisation and the SIGTERM/SIGINT drain. It does not cover 404s, `/health`, `/docs`, auth or malformed JSON.
 
 ### Effect v4 rc.112 surface (`effect/unstable/httpapi`, `effect/unstable/http`)
+
 - **Declaring the API:** `HttpApi.make`, `HttpApiGroup.make` and `HttpApiEndpoint.get|post|put|patch|delete(id, path, { params, query, headers, payload, success, error })`. A group's `.middleware()` only reaches endpoints already added.
   - Status codes: `HttpApiSchema.status(n)`, `NoContent`, `Empty(n)`. Success defaults to 200 and errors to 500.
   - Response headers: `HttpApiSchema.WithHeaders` / `withHeaders` for successes and `encodeToWithHeaders` for errors. A handler may also return an `HttpServerResponse`, which bypasses encoding.
@@ -132,31 +142,34 @@ This is a behaviour-preserving migration with these accepted exceptions. Anythin
 - **Reference:** worked examples are in `node_modules/effect/ai-docs/src/51_http-server/`.
 
 ### Research
-| Concern | Existing solution | Decision | Current requirement |
-|---------|-------------------|----------|---------------------|
-| HTTP server and listen | Fastify `listen` | delete (replaced by `@effect/platform-node` `NodeHttpServer`, new dependency) | US-1 |
-| Route definitions | `*Routes.ts` Fastify plugins | modify (handlers in `HttpApiBuilder.group`) | US-1, US-2 |
-| Endpoint contracts | TypeBox route `schema` blocks | new (`<X>Api.ts` `HttpApiGroup` per domain; replaces the route schemas) | US-2, US-5 |
-| Request/response schemas | TypeBox `*Schema.ts` | modify (Effect Schema, same exported names and type aliases) | US-2 |
-| Problem body | `HttpError.toProblemDetail` | modify (Schema error classes via `encodeToWithHeaders`) | US-3 |
-| Domain error subclasses | ~50 classes extending `HttpError` subclasses | reuse | US-3 |
-| Error to response | `globalErrorHandler` | delete (declared errors plus a global defect/404 middleware) | US-3 |
-| JWT verification | `@fastify/jwt`, `fast-jwt` signer | modify (`fast-jwt` `createVerifier` in an `HttpApiMiddleware`) | US-4 |
-| `OrgToken`, `RolePermissions`, `signJWT` | `src/auth.ts` | reuse | US-4 |
-| Permission check | `hasPermissions` preHandler | modify (`requirePermissions` Effect in handlers) | US-4 |
-| OpenAPI and docs UI | `@fastify/swagger(-ui)` | delete (`OpenApi.fromApi` plus `HttpApiSwagger`) | US-5 |
-| Health | `server.get("/health")` | modify (`HttpRouter.add`) | US-1 |
-| Load shedding | under-pressure | delete (listed change 1) | n/a |
-| Service wiring | `makeServerRuntimeLayer` | reuse | US-1 |
-| Runtime wrapper | `ServerRuntime` (`ManagedRuntime` + `runPromise`) | delete if only the Fastify server uses it | US-1 |
-| Shutdown | `shutdown.ts` | delete or shrink (server finalizer) | US-6 |
-| Route test harness | `fastify().inject` | modify (`HttpRouter.toWebHandler`) | US-2 |
-| Idempotency header handling | `idempotency-key` read in routes | reuse the service; header declared on the endpoint | US-2 |
+
+| Concern                                  | Existing solution                                 | Decision                                                                      | Current requirement |
+| ---------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------- |
+| HTTP server and listen                   | Fastify `listen`                                  | delete (replaced by `@effect/platform-node` `NodeHttpServer`, new dependency) | US-1                |
+| Route definitions                        | `*Routes.ts` Fastify plugins                      | modify (handlers in `HttpApiBuilder.group`)                                   | US-1, US-2          |
+| Endpoint contracts                       | TypeBox route `schema` blocks                     | new (`<X>Api.ts` `HttpApiGroup` per domain; replaces the route schemas)       | US-2, US-5          |
+| Request/response schemas                 | TypeBox `*Schema.ts`                              | modify (Effect Schema, same exported names and type aliases)                  | US-2                |
+| Problem body                             | `HttpError.toProblemDetail`                       | modify (Schema error classes via `encodeToWithHeaders`)                       | US-3                |
+| Domain error subclasses                  | ~50 classes extending `HttpError` subclasses      | reuse                                                                         | US-3                |
+| Error to response                        | `globalErrorHandler`                              | delete (declared errors plus a global defect/404 middleware)                  | US-3                |
+| JWT verification                         | `@fastify/jwt`, `fast-jwt` signer                 | modify (`fast-jwt` `createVerifier` in an `HttpApiMiddleware`)                | US-4                |
+| `OrgToken`, `RolePermissions`, `signJWT` | `src/auth.ts`                                     | reuse                                                                         | US-4                |
+| Permission check                         | `hasPermissions` preHandler                       | modify (`requirePermissions` Effect in handlers)                              | US-4                |
+| OpenAPI and docs UI                      | `@fastify/swagger(-ui)`                           | delete (`OpenApi.fromApi` plus `HttpApiSwagger`)                              | US-5                |
+| Health                                   | `server.get("/health")`                           | modify (`HttpRouter.add`)                                                     | US-1                |
+| Load shedding                            | under-pressure                                    | delete (listed change 1)                                                      | n/a                 |
+| Service wiring                           | `makeServerRuntimeLayer`                          | reuse                                                                         | US-1                |
+| Runtime wrapper                          | `ServerRuntime` (`ManagedRuntime` + `runPromise`) | delete if only the Fastify server uses it                                     | US-1                |
+| Shutdown                                 | `shutdown.ts`                                     | delete or shrink (server finalizer)                                           | US-6                |
+| Route test harness                       | `fastify().inject`                                | modify (`HttpRouter.toWebHandler`)                                            | US-2                |
+| Idempotency header handling              | `idempotency-key` read in routes                  | reuse the service; header declared on the endpoint                            | US-2                |
 
 ## Architecture
+
 **Layer flow.** Routes (HttpApi handlers) → Services → Repositories and Entities → PostgreSQL. Only the transport edge, the schemas and the error base classes change. Services, repositories and entities keep their logic.
 
 ### Components
+
 1. **Problem error base classes (`src/lib/errors.ts`).**
    - The eight base classes become Schema error classes: BadRequest 400, Unauthorized 401, Forbidden 403, NotFound 404, Conflict 409, TooManyRequests 429, InternalServer 500 and ServiceUnavailable 503. `InvalidId` stays a BadRequest subclass.
    - Encoded fields are `detail` and optional `retryable`. `retryAfterSeconds` and `cause` are kept on the instance and never encoded.
@@ -176,6 +189,7 @@ This is a behaviour-preserving migration with these accepted exceptions. Anythin
    Shared contract helpers live in `lib/ApiContract.ts` (`commonErrors`, `throttledErrors`, `operation`, `describedOperation`).
 
    Contracts are separate from handlers so that `api.ts` → groups → handlers has no import cycle.
+
 4. **Handlers (`src/domains/**/<X>Routes.ts`, rewritten).** Each is `HttpApiBuilder.group(LedgerApi, "<group>", h => h.handle(...))`. A handler:
    1. calls `requirePermissions([...])`;
    2. reads `CurrentToken` (all domains except Organizations);
@@ -183,6 +197,7 @@ This is a behaviour-preserving migration with these accepted exceptions. Anythin
    4. calls the service and then `toResponse()`.
 
    The per-route oddities listed under "Parity hazards" stay where they live today. Every handler is registered with `runToCompletion` (`{ uninterruptible: true }`, from `lib/utils.ts`) so a client abort or the drain cap cannot interrupt one.
+
 5. **Schemas (`src/domains/**/<X>Schema.ts` and shared `src/lib/*`).**
    - Converted from TypeBox to Effect Schema, keeping the exported names and `type X = typeof X.Type` aliases so type-only imports in services and entities don't change.
    - Behaviour mapping:
@@ -208,16 +223,19 @@ This is a behaviour-preserving migration with these accepted exceptions. Anythin
 9. **Runtime (`src/runtime.ts`).** `makeServerRuntimeLayer` is reused as the services layer. `ServerRuntime` is deleted if nothing besides the Fastify server uses it.
 
 ### Lint boundaries
+
 The `.oxlintrc.json` boundary map classifies every api file and bans importing the test harness and the HTTP framework outside the transport layer.
 
 Two cross-slice edges are intended, not violations: `db/schema.ts` has a type-only import of the balance-monitor `AlertCondition` schema (api.md derives types from the canonical Schema), and the settlement service and composition use `LedgerTransactionRepo` (it shares the posting machinery with transaction writes).
 
 ### Where logic lives
+
 - **Business logic:** services and entities (unchanged).
 - **IO:** repositories, plus the server and JWT verification at the edge.
 - **Untrusted input:** parsed only by endpoint schemas (params, query, headers, payload) and the JWT verifier. Entities still own `fromRequest` and `fromRow`.
 
 ### Test seams
+
 - **Route tests.** Route suites use `useTestWebHandlers()` from `src/lib/testing.ts` (not `server.ts`), which wraps `makeTestWebHandler(stubs, extra)` (plain service stubs; a service left out dies if called) and disposes the handler after each test; `testServicesLayer(stubs, extra)` serves the real-socket tests. Both wrap `HttpRouter.toWebHandler` over the server layer. Tests send `new Request(...)` with real `signJWT` tokens against stubbed services. The `hasPermissions` spy assertions become behavioural tests: a role lacking the permission gets 403.
 - **OpenAPI tests** assert on `OpenApi.fromApi(LedgerApi)` directly. The three snapshots are regenerated and reviewed against the equivalence rule.
 - **`ServerRoutes.test.ts`** is ported to the new seam: error mapping, 500 sanitisation, the listed-change cases (404 body, malformed JSON, 415) and the SIGTERM drain against a real socket. Error encoding is covered through `ServerRoutes.test.ts` and the Routes suites; there is no standalone `lib/errors.test.ts`, `lib/ListQuery.test.ts` or `LedgerAccountCategoryApi.test.ts`, and Category OpenAPI assertions live in `LedgerAccountCategoryRoutes.test.ts`.
@@ -229,6 +247,7 @@ Two cross-slice edges are intended, not violations: `db/schema.ts` has a type-on
   3. Delete Fastify, its plugins, `pino-pretty` and TypeBox (once unused), and port the benches.
 
 ## API Design
+
 - **Endpoints.** The 50 `/api` routes keep their method, path, operationId, permissions, status and headers, so the route table in the current code is the contract. `/health` is unchanged. `/docs` serves the UI and `/docs/json` the spec. `/status` is removed (listed change 1).
 - **Request contracts.** Each TypeBox schema becomes an Effect Schema with the same constraints: ID patterns, date-time, min/max, `minItems`/`maxItems`/`uniqueItems`, literal unions, nullables, records and defaults. `Intersect`, `Composite` and `Omit` become `Struct` field spreads or unions of structs. The AssetSelector `Never` branches become a union of two structs, each with the other key optional and `Schema.Never`.
 - **Response contracts.** Responses are encoded through the declared success schema, so undeclared fields are stripped as today. Each success schema must accept every field `toResponse()` emits.
@@ -246,14 +265,16 @@ Two cross-slice edges are intended, not violations: `db/schema.ts` has a type-on
   - `fast-jwt` stays.
 
 ## Data Model
+
 No schema changes and no migrations. `src/db/schema.ts` keeps its `AlertCondition` import, which now resolves to the Effect Schema type.
 
 ## Trade-offs
+
 - **Alternatives rejected:**
-  - *HttpApi plus a problem adapter:* lower churn, but errors stay outside Effect Schema and a wrapper must map each one.
-  - *Raw `HttpRouter`, no HttpApi:* loses the generated OpenAPI, which US-5 requires.
-  - *Strangler, one spec per domain:* needs temporary bridging for auth, errors and merged OpenAPI.
-  - *Porting under-pressure as middleware:* infrastructure owns load shedding.
+  - _HttpApi plus a problem adapter:_ lower churn, but errors stay outside Effect Schema and a wrapper must map each one.
+  - _Raw `HttpRouter`, no HttpApi:_ loses the generated OpenAPI, which US-5 requires.
+  - _Strangler, one spec per domain:_ needs temporary bridging for auth, errors and merged OpenAPI.
+  - _Porting under-pressure as middleware:_ infrastructure owns load shedding.
 - **Why this approach wins:**
   - One typed error model from the repository to the wire.
   - OpenAPI derives from the same schemas that validate requests.
@@ -272,7 +293,9 @@ No schema changes and no migrations. `src/db/schema.ts` keeps its `AlertConditio
   - The category-balances benchmark fails its own assertions identically on the Fastify baseline (f651edd: 160 non-2xx on category reads) and on the Effect server.
 
 ## Open Questions
+
 None block the design. The first implementation batch is a spike that settles three risks before the work fans out. If a result invalidates an approved section, that section comes back for approval.
+
 1. Can the Schema error classes keep the `(message, options)` constructor, with `cause` and `retryAfterSeconds` outside the encoded shape? Fallback: a mechanical constructor change in the domain error files.
 2. Does the schema-error transform separate request kinds (Params, Headers, Query, Payload) from response kinds (Body, ResponseHeaders), so that response-encode failures render as a logged 500 problem?
 3. Does the `NodeHttpServer` finalizer drain in-flight requests on interruption, and how is `connection: close` set while draining? Fallback: a small middleware plus a `server.close` finalizer.

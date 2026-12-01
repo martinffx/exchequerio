@@ -107,9 +107,7 @@
 							"apps/api/src/domains/ledgers/settlements/LedgerAccountSettlementRepo.ts",
 							"apps/api/src/domains/ledgers/settlements/LedgerAccountSettlementRepo.test.ts"
 						],
-						"modify": [
-							"apps/api/src/domains/ledgers/settlements/index.ts"
-						]
+						"modify": ["apps/api/src/domains/ledgers/settlements/index.ts"]
 					},
 					"validation": {
 						"tests": [
@@ -148,9 +146,7 @@
 							"apps/api/src/domains/ledgers/settlements/LedgerAccountSettlementService.ts",
 							"apps/api/src/domains/ledgers/settlements/LedgerAccountSettlementService.test.ts"
 						],
-						"modify": [
-							"apps/api/src/domains/ledgers/settlements/index.ts"
-						]
+						"modify": ["apps/api/src/domains/ledgers/settlements/index.ts"]
 					},
 					"validation": {
 						"tests": [
@@ -191,10 +187,7 @@
 					"description": "Export one Settlement Layer and add it to the server runtime. Supply it with the existing database, Ledger, Account, Transaction, and shared Idempotency Layers. Do not create another runtime, database client, executor, lifecycle hook, or Settlement-specific override.",
 					"files": {
 						"create": [],
-						"modify": [
-							"apps/api/src/domains/ledgers/settlements/index.ts",
-							"apps/api/src/runtime.ts"
-						]
+						"modify": ["apps/api/src/domains/ledgers/settlements/index.ts", "apps/api/src/runtime.ts"]
 					},
 					"validation": {
 						"tests": [

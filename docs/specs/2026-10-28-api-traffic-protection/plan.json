@@ -65,7 +65,11 @@
 					],
 					"description": "Create RateLimit, an HttpApiMiddleware.Service that requires CurrentToken and declares TooManyRequestsApiError, and makeRateLimitLayer({ limit, window }) that builds its layer from RateLimiter. For each request consume one token keyed by the token's organizationId with the token-bucket algorithm and onExceeded fail. On success run the handler and set x-ratelimit-limit, x-ratelimit-remaining and x-ratelimit-reset (durations rounded up to whole seconds) on the response. Branch on error.reason._tag: RateLimitExceeded fails with TooManyRequestsError (retryable, retryAfterSeconds rounded up, at least 1); RateLimitStoreError runs the handler unchanged and logs only when fail-open starts and when it recovers. T2 and T3 land in one commit, so the middleware is wired by T3. Raise the default RATE_LIMIT_MAX to 500 and RATE_LIMIT_WINDOW_SECONDS to 1 in Config and its tests, because under a token-bucket the burst equals the limit. Add a lib-ratelimit element for src/lib/RateLimit.ts to .oxlintrc.json, allowed to import auth, lib-contract and lib-errors, and add the lib-ratelimit boundaries/external HTTP allow-list entry (it imports effect/unstable/http and httpapi) next to its element and rule.",
 					"files": {
-						"reuse": ["apps/api/src/auth.ts", "apps/api/src/lib/errors.ts", "apps/api/src/lib/ApiContract.ts"],
+						"reuse": [
+							"apps/api/src/auth.ts",
+							"apps/api/src/lib/errors.ts",
+							"apps/api/src/lib/ApiContract.ts"
+						],
 						"create": ["apps/api/src/lib/RateLimit.ts", "apps/api/src/lib/RateLimit.test.ts"],
 						"modify": [".oxlintrc.json", "apps/api/src/config.ts", "apps/api/src/config.test.ts"],
 						"delete": []
@@ -208,7 +212,11 @@
 							"A NaN histogram mean is overloaded",
 							"Resolution is subtracted from the mean before comparing"
 						],
-						"acceptance": ["sample is pure and has no I/O", "Boundaries lint passes", "pnpm run check passes"]
+						"acceptance": [
+							"sample is pure and has no I/O",
+							"Boundaries lint passes",
+							"pnpm run check passes"
+						]
 					}
 				},
 				{
@@ -224,7 +232,12 @@
 					"files": {
 						"reuse": ["apps/api/src/lib/errors.ts", "apps/api/src/server.ts"],
 						"create": [],
-						"modify": ["apps/api/src/lib/LoadShedding.ts", "apps/api/src/lib/LoadShedding.test.ts", "apps/api/src/server.ts", ".oxlintrc.json"],
+						"modify": [
+							"apps/api/src/lib/LoadShedding.ts",
+							"apps/api/src/lib/LoadShedding.test.ts",
+							"apps/api/src/server.ts",
+							".oxlintrc.json"
+						],
 						"delete": []
 					},
 					"new_abstractions": [

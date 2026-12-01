@@ -46,10 +46,7 @@
 							"A union of the [BadRequest, NotFound] schemas encodes an OrganizationNotFound as 404",
 							"Domain subclasses (OrganizationNotFound, InvalidId) stay instanceof HttpError with their status"
 						],
-						"acceptance": [
-							"The full existing suite passes unchanged",
-							"pnpm run check passes"
-						]
+						"acceptance": ["The full existing suite passes unchanged", "pnpm run check passes"]
 					}
 				},
 				{
@@ -71,10 +68,7 @@
 							"apps/api/src/domains/organizations/OrganizationService.ts",
 							"apps/api/src/lib/utils.ts"
 						],
-						"create": [
-							"apps/api/src/api.ts",
-							"apps/api/src/domains/organizations/OrganizationApi.ts"
-						],
+						"create": ["apps/api/src/api.ts", "apps/api/src/domains/organizations/OrganizationApi.ts"],
 						"modify": [
 							"apps/api/src/auth.ts",
 							"apps/api/src/server.ts",
@@ -89,7 +83,11 @@
 						{
 							"name": "LedgerApi",
 							"requirement": "US-1 and US-5: one API definition drives routing and OpenAPI",
-							"consumers": ["the 9 route groups", "OpenAPI generation at /docs/json", "route-test OpenAPI assertions"]
+							"consumers": [
+								"the 9 route groups",
+								"OpenAPI generation at /docs/json",
+								"route-test OpenAPI assertions"
+							]
 						},
 						{
 							"name": "CurrentToken and Authentication",
@@ -104,7 +102,12 @@
 						{
 							"name": "appLayer and makeServerLayer",
 							"requirement": "US-1: single composition of the HTTP app and service wiring",
-							"consumers": ["index.ts entrypoint", "the drain test", "transaction.bench.ts", "category-balances.bench.ts"]
+							"consumers": [
+								"index.ts entrypoint",
+								"the drain test",
+								"transaction.bench.ts",
+								"category-balances.bench.ts"
+							]
 						},
 						{
 							"name": "makeTestWebHandler",
@@ -156,10 +159,7 @@
 							"A stub whose response violates the success schema gets a 500 problem; an unknown route gets a 404 NOT_FOUND problem",
 							"/health returns 200 {} without auth; /docs returns 200 HTML; /docs/json contains info, servers, tags and a bearer scheme"
 						],
-						"acceptance": [
-							"pnpm run check passes",
-							"The full API suite passes"
-						]
+						"acceptance": ["pnpm run check passes", "The full API suite passes"]
 					}
 				},
 				{
@@ -304,9 +304,7 @@
 							"OpenAPI: POST /api/assets/ declares 409 and mentions minorUnitExponent",
 							"401 without token; 400 BAD_REQUEST type on a query error; per-route 403 detail via it.each"
 						],
-						"acceptance": [
-							"No fastify or typebox import in the Asset route and schema files"
-						]
+						"acceptance": ["No fastify or typebox import in the Asset route and schema files"]
 					}
 				},
 				{
@@ -340,9 +338,7 @@
 							"OpenAPI: 201, 204 and 409 present for the right operations and no 429 anywhere",
 							"401 without token; 400 BAD_REQUEST type; per-route 403 detail via it.each"
 						],
-						"acceptance": [
-							"No fastify or typebox import in the Account route and schema files"
-						]
+						"acceptance": ["No fastify or typebox import in the Account route and schema files"]
 					}
 				},
 				{
@@ -356,7 +352,10 @@
 					],
 					"description": "Convert LedgerTransactionSchema.ts (Omit becomes a struct without the field; entries 2-200 items; AssetSelector union; keep the AmountSchema re-export). Create LedgerTransactionApi.ts: list 200 +404; get 200 +404; create 201 + Location /api/ledgers/{lgr}/transactions/{id} +404, 409; update 200 +404, 409; POST /:transactionId/post 200 +404, 409 with no body; DELETE 204 +404, 409. idempotency-key header is required on create, update, post and void. A numeric amount gets 400 through Schema.String instead of requireStringAmounts. No 429 is declared. Rewrite handlers and register as in the group pattern. Update comment-only TypeBox mentions at LedgerTransaction.ts:102 and :150 and LedgerTransactionEntry.ts:90. Port the tests.",
 					"files": {
-						"reuse": ["apps/api/src/domains/ledgers/transactions/LedgerTransactionService.ts", "apps/api/src/lib/IdempotencyService.ts"],
+						"reuse": [
+							"apps/api/src/domains/ledgers/transactions/LedgerTransactionService.ts",
+							"apps/api/src/lib/IdempotencyService.ts"
+						],
 						"create": ["apps/api/src/domains/ledgers/transactions/LedgerTransactionApi.ts"],
 						"modify": [
 							"apps/api/src/domains/ledgers/transactions/LedgerTransactionSchema.ts",
@@ -378,9 +377,7 @@
 							"OpenAPI response sets and no 429 (positive assertions paired with negative ones)",
 							"401 without token; 400 BAD_REQUEST type; per-route 403 detail via it.each"
 						],
-						"acceptance": [
-							"No fastify or typebox import in the Transaction route and schema files"
-						]
+						"acceptance": ["No fastify or typebox import in the Transaction route and schema files"]
 					}
 				},
 				{
@@ -394,7 +391,10 @@
 					],
 					"description": "Convert LedgerAccountSettlementSchema.ts: defaults status 'pending' and allowEitherDirection false via withDecodingDefault; entries uniqueItems with 1-500 items; Null unions; $id annotations; keep the export * barrel working. Create LedgerAccountSettlementApi.ts for 7 routes, 429 declared on every route as today: list 200 (no 404); get 200 +404; create 201 + Location built from the raw ledgerId param +409 (no 404); PATCH /:settlementId 200 +404, 409; PATCH and DELETE /:settlementId/entries 204 +404, 409 (DELETE takes a body); GET /:settlementId/entries 200 +404. Idempotency header on the writes. Keep two sequential requirePermissions calls so a voided PATCH from org_user gets the delete-permission message. Spread payload entries into a mutable array in the handler rather than changing the service. Port the tests using stubbed services instead of the real database layer.",
 					"files": {
-						"reuse": ["apps/api/src/domains/ledgers/settlements/LedgerAccountSettlementService.ts", "apps/api/src/lib/IdempotencyService.ts"],
+						"reuse": [
+							"apps/api/src/domains/ledgers/settlements/LedgerAccountSettlementService.ts",
+							"apps/api/src/lib/IdempotencyService.ts"
+						],
 						"create": ["apps/api/src/domains/ledgers/settlements/LedgerAccountSettlementApi.ts"],
 						"modify": [
 							"apps/api/src/domains/ledgers/settlements/LedgerAccountSettlementSchema.ts",
@@ -481,9 +481,7 @@
 							"GET /api/ledgers/{id}/accounts/categories reaches the category list, not getLedgerAccount",
 							"401 without token; 400 BAD_REQUEST type; per-route 403 detail via it.each"
 						],
-						"acceptance": [
-							"No fastify or typebox import in the Category route and schema files"
-						]
+						"acceptance": ["No fastify or typebox import in the Category route and schema files"]
 					}
 				},
 				{
@@ -535,8 +533,12 @@
 					],
 					"description": "Convert LedgerAccountBalanceMonitorSchema.ts: Intersect for the ID params becomes a struct spread; writeOnly on signingSecret, uri format and minItems preserved in the OpenAPI output; the list query keeps PaginationQuery. Create LedgerAccountBalanceMonitorApi.ts for 5 routes with 429 declared on all: list 200 (no 404); get 200 +404; create 200 +404, 409; update 200 +404, 409; delete HttpApiSchema.Empty(200) +404, 409. Path ledgerId/accountId stay raw strings passed to the service inside {organizationId: orgId.toString(), ledgerId, accountId}. A numeric amount gets 400 through Schema.String. Rewrite handlers and register as in the group pattern. Port the tests and the response-body snapshots.",
 					"files": {
-						"reuse": ["apps/api/src/domains/ledgers/accounts/balance-monitors/LedgerAccountBalanceMonitorService.ts"],
-						"create": ["apps/api/src/domains/ledgers/accounts/balance-monitors/LedgerAccountBalanceMonitorApi.ts"],
+						"reuse": [
+							"apps/api/src/domains/ledgers/accounts/balance-monitors/LedgerAccountBalanceMonitorService.ts"
+						],
+						"create": [
+							"apps/api/src/domains/ledgers/accounts/balance-monitors/LedgerAccountBalanceMonitorApi.ts"
+						],
 						"modify": [
 							"apps/api/src/domains/ledgers/accounts/balance-monitors/LedgerAccountBalanceMonitorSchema.ts",
 							"apps/api/src/domains/ledgers/accounts/balance-monitors/LedgerAccountBalanceMonitorRoutes.ts",
@@ -588,9 +590,7 @@
 					},
 					"new_abstractions": [],
 					"validation": {
-						"tests": [
-							"Each bench file runs once to completion through the package bench script"
-						],
+						"tests": ["Each bench file runs once to completion through the package bench script"],
 						"acceptance": [
 							"Both bench files type-check under pnpm run check",
 							"Neither bench imports fastify or buildServer"
@@ -622,9 +622,7 @@
 					},
 					"new_abstractions": [],
 					"validation": {
-						"tests": [
-							"pnpm --filter=@exchequerio/api test passes in full"
-						],
+						"tests": ["pnpm --filter=@exchequerio/api test passes in full"],
 						"acceptance": [
 							"rg -i 'fastify|typebox' apps/api/src apps/api/test apps/api/package.json returns nothing",
 							"pnpm run check passes",
@@ -646,11 +644,7 @@
 					"files": {
 						"reuse": [],
 						"create": [],
-						"modify": [
-							"docs/standards/api.md",
-							"README.md",
-							"apps/api/docs/product/assets.md"
-						],
+						"modify": ["docs/standards/api.md", "README.md", "apps/api/docs/product/assets.md"],
 						"delete": []
 					},
 					"new_abstractions": [],

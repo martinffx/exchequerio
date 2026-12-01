@@ -75,20 +75,20 @@ Per-Organization rate limiting backed by Valkey, plus in-process load shedding, 
 
 ### Research
 
-| Concern | Existing solution | Decision | Current requirement |
-|---|---|---|---|
-| Limiter + atomic store | `RateLimiter.consume`, `layerStoreRedis`, `layerStoreMemory` | reuse | US-1, cross-instance counting, Valkey-free tests |
-| Effect `Redis.Redis` over ioredis | Inline layer in `makeJobStore` (`src/lib/queues.ts`) | modify: export as `makeRedisLayer(valkeyUrl, overrides?)`, use in both places | The limiter store needs `Redis.Redis` with different options; second current consumer |
-| Authenticated Organization | `Authentication` → `CurrentToken` (`src/auth.ts`) | reuse | Key by Organization; US-4 |
-| Middleware hook | `HttpApiMiddleware.Service` + `LedgerApi.middleware(...)` (`src/api.ts`) | reuse | Per-request check after auth |
-| 429 problem + header | `TooManyRequestsError` / `TooManyRequestsApiError` | reuse | US-1 |
-| Middleware layer wiring | `appLayer` provides `makeAuthenticationLayer` from `ServerConfigTag` | modify (+ rate-limit layer) | Wire the middleware |
-| Limiter provisioning | `makeServerRuntimeLayer` (`src/runtime.ts`); `testServicesLayer` (`src/lib/testing.ts`) | modify (Redis store in runtime; memory store in tests) | Production counting; route tests without Valkey |
-| Config | `Config` (`src/config.ts`) | modify (+ validated `rateLimitMax`, `rateLimitWindowSeconds`) | US-6 |
-| Load metrics | `node:perf_hooks` `monitorEventLoopDelay`, `process.memoryUsage()` | reuse | US-5 |
-| Load-shedding middleware | `EdgeMiddleware` global chain (`src/server.ts`) | modify (+ `shedLoad` step) | US-5 on every route |
-| 503 problem | `ServiceUnavailableError` + `problemResponse` | reuse | US-5 |
-| Pressure sampling | none | new: `src/lib/LoadShedding.ts` | US-5 |
+| Concern                           | Existing solution                                                                       | Decision                                                                      | Current requirement                                                                   |
+| --------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Limiter + atomic store            | `RateLimiter.consume`, `layerStoreRedis`, `layerStoreMemory`                            | reuse                                                                         | US-1, cross-instance counting, Valkey-free tests                                      |
+| Effect `Redis.Redis` over ioredis | Inline layer in `makeJobStore` (`src/lib/queues.ts`)                                    | modify: export as `makeRedisLayer(valkeyUrl, overrides?)`, use in both places | The limiter store needs `Redis.Redis` with different options; second current consumer |
+| Authenticated Organization        | `Authentication` → `CurrentToken` (`src/auth.ts`)                                       | reuse                                                                         | Key by Organization; US-4                                                             |
+| Middleware hook                   | `HttpApiMiddleware.Service` + `LedgerApi.middleware(...)` (`src/api.ts`)                | reuse                                                                         | Per-request check after auth                                                          |
+| 429 problem + header              | `TooManyRequestsError` / `TooManyRequestsApiError`                                      | reuse                                                                         | US-1                                                                                  |
+| Middleware layer wiring           | `appLayer` provides `makeAuthenticationLayer` from `ServerConfigTag`                    | modify (+ rate-limit layer)                                                   | Wire the middleware                                                                   |
+| Limiter provisioning              | `makeServerRuntimeLayer` (`src/runtime.ts`); `testServicesLayer` (`src/lib/testing.ts`) | modify (Redis store in runtime; memory store in tests)                        | Production counting; route tests without Valkey                                       |
+| Config                            | `Config` (`src/config.ts`)                                                              | modify (+ validated `rateLimitMax`, `rateLimitWindowSeconds`)                 | US-6                                                                                  |
+| Load metrics                      | `node:perf_hooks` `monitorEventLoopDelay`, `process.memoryUsage()`                      | reuse                                                                         | US-5                                                                                  |
+| Load-shedding middleware          | `EdgeMiddleware` global chain (`src/server.ts`)                                         | modify (+ `shedLoad` step)                                                    | US-5 on every route                                                                   |
+| 503 problem                       | `ServiceUnavailableError` + `problemResponse`                                           | reuse                                                                         | US-5                                                                                  |
+| Pressure sampling                 | none                                                                                    | new: `src/lib/LoadShedding.ts`                                                | US-5                                                                                  |
 
 ## Architecture
 
@@ -140,7 +140,7 @@ Only the `RateLimiter` store and the load-shedding sampler. The middleware funct
 3. `src/lib/LoadShedding.test.ts`:
    - a table test of `sample` at each threshold boundary, including NaN;
    - `shedLoad` with a fixed verdict (true → 503 + `retry-after: 50` and the handler is not run; false → passthrough).
-   The real sampler loop is not tested.
+     The real sampler loop is not tested.
 4. One integration test against the Valkey Testcontainer that the API test run starts goes through the real runtime layer and proves the Redis store wiring: the `exchequer:ratelimit:<org_id>` key and its `…:refill` key exist with a positive TTL. With a dead Valkey address the full runtime cannot be built (the balance-monitor job store calls Valkey while building), so that case builds the runtime's exported `makeRateLimiterLayer` and asserts a fast `RateLimitStoreError`; the pass-through itself is covered by seam 2. A second case points the same layer at a loopback server that completes ioredis's handshake and then never replies (a black-holed peer), and asserts that each request fails within about `commandTimeout` and that the socket is destroyed after `socketTimeout`. It does not repeat the 429 and header cases from seam 2.
 5. The benches run the real runtime under the limiter, so `.env.test` carries a very high `RATE_LIMIT_MAX`, and they assert that no response is a 429, so they cannot silently measure the limiter. They do not assert `non2xx === 0`: the write benches already return retryable 409s under contention.
 6. There is no route-level 429 test: `testServicesLayer` always reads `new Config()`, so a low limit would need a new harness parameter. Seam 2 covers the behaviour at module level, and route suites only assert the declared 429 in OpenAPI.
