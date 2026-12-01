@@ -40,7 +40,8 @@ A k6 suite that does not depend on any infrastructure provider. It measures how 
     - each Ledger Account's Posted Balance debits and credits equal the sum of its Ledger Entries;
     - Σ debits = Σ credits across the Ledger;
     - no idempotency key appears on more than one Ledger Transaction;
-    - the number of Ledger Transactions equals k6's count of distinct creates.
+    - every Ledger Transaction in the run's Ledger carries `metadata.loadtestKey`;
+    - the number of Ledger Transactions is at least k6's confirmed creates and at most confirmed plus uncertain creates.
   - Any violation is printed, and `verify` exits non-zero.
 - **US-5 (must):** As an operator, I want idempotent retries exercised under load, so that client retries are proven safe.
   - About 2% of creates replay a recent key.
@@ -103,9 +104,10 @@ Reusing an idempotency key with a different body is not detected. The API return
 apps/loadtest/
   src/core/        pure TypeScript, no k6 or Node imports; unit-tested with Vitest
     profiles.ts    profile name + env → k6 scenarios and thresholds
-    workload.ts    random source → next action (create | read | replay-seq | replay-concurrent) + account pair
-    classify.ts    (status, problem type, isReplay) → ok | replay-409 | lock-409 | unexpected | 5xx
-    invariants.ts  (accounts, transactions, distinctCreates) → Violation[]
+    files.ts       RunFile and ResultsFile shapes, parsers and serializers shared by token, k6 and verify
+    workload.ts    random source → next action (create | read | replay-seq | replay-pair) + account pair or target
+    classify.ts    (status, has retry-after, context) → ok | replay-409 | lock-409 | transport | unexpected | 5xx; settleKey → confirmed | uncertain | none
+    invariants.ts  folded totals (balances, entry sums, keys, counts) → Violation[]
   src/k6/
     main.ts        options from profiles; setup() seeds a fresh Ledger; default function drives workload; handleSummary
     client.ts      k6/http calls, idempotency headers, tags and metrics per classify outcome
@@ -152,8 +154,10 @@ There are no Ledger API changes in this spec. The contracts below belong to the 
 
   ```
   { label, profile, scenario, ledgerId, accountIds: string[],
-    distinctCreates: number,           // 201s for first-time keys
-    metrics: { tps, createP99Ms, unexpectedRate, count5xx, replay409, lock409 },
+    confirmedCreates: number,          // keys that got a 201
+    uncertainCreates: number,          // keys with no 201 but a transport error, 5xx or pending 409
+    levels: { rate, tps, createP99Ms, dropped }[],   // tps counts confirmed creates per level
+    unexpectedRate, count5xx, replay409, lock409,
     thresholdsPassed: boolean }
   ```
 
@@ -163,9 +167,9 @@ There are no Ledger API changes in this spec. The contracts below belong to the 
 
 - Every create sends `idempotency-key: <uuid>`, with the same value in `metadata.loadtestKey`.
 - Each Ledger Entry has `amount: "1"`. Amounts aren't significant, and 1 keeps the sums trivial. The Asset is referenced by `assetId`.
-- k6 tags are `op` (`create` \| `read` \| `replay`) and `outcome` (from `classify`).
+- Requests are tagged `op` (`create` \| `read` \| `replay`). The `outcome` tag (from `classify`) is on the suite's custom metrics, because k6 cannot tag built-in `http_req_*` samples after the response.
 - Thresholds:
-  - `http_req_duration{op:create}` p(99) < 500
+  - `http_req_duration{op:create,scenario:<level>}` p(99) < 500 per level (mixed only; hot keeps tracking-only thresholds)
   - `unexpected` rate < 0.001
   - `server_errors` count == 0
 
@@ -176,7 +180,8 @@ type Violation =
   | { kind: "account-mismatch"; accountId: string; balanceType: "posted"; field: "debits" | "credits"; expected: bigint; actual: bigint }
   | { kind: "unbalanced-ledger"; debits: bigint; credits: bigint }
   | { kind: "duplicate-key"; key: string; transactionIds: string[] }
-  | { kind: "count-mismatch"; expected: number; actual: number };
+  | { kind: "missing-key"; count: number }
+  | { kind: "count-mismatch"; min: number; max: number; actual: number };   // confirmed ≤ actual ≤ confirmed + uncertain
 ```
 
 `verify` prints every Violation and exits 1 if there is at least one.
