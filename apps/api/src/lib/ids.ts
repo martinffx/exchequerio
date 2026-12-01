@@ -46,11 +46,6 @@ function newLedgerAccountBalanceMonitorID(): LedgerAccountBalanceMonitorID {
 	return new TypeID<"lbm">("lbm") as LedgerAccountBalanceMonitorID;
 }
 
-type LedgerAccountStatementID = TypeID<"lst">;
-function newLedgerAccountStatementID(): LedgerAccountStatementID {
-	return new TypeID<"lst">("lst") as LedgerAccountStatementID;
-}
-
 export type {
 	AssetID,
 	LedgerID,
@@ -61,7 +56,6 @@ export type {
 	LedgerTransactionEntryID,
 	LedgerAccountSettlementID,
 	LedgerAccountBalanceMonitorID,
-	LedgerAccountStatementID,
 };
 export {
 	newAssetID,
@@ -69,7 +63,6 @@ export {
 	newLedgerAccountCategoryID,
 	newLedgerAccountID,
 	newLedgerAccountSettlementID,
-	newLedgerAccountStatementID,
 	newLedgerID,
 	newLedgerTransactionEntryID,
 	newLedgerTransactionID,

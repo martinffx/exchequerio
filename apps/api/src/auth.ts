@@ -23,9 +23,6 @@ const Permissions = [
 	"ledger:account:settlement:read",
 	"ledger:account:settlement:write",
 	"ledger:account:settlement:delete",
-	"ledger:account:statement:read",
-	"ledger:account:statement:write",
-	"ledger:account:statement:delete",
 	"ledger:account:balance_monitor:read",
 	"ledger:account:balance_monitor:write",
 	"ledger:account:balance_monitor:delete",
@@ -50,7 +47,6 @@ const OrgReadonlyPermissions = new Set<Permission>([
 	"ledger:account:read",
 	"ledger:account:category:read",
 	"ledger:account:settlement:read",
-	"ledger:account:statement:read",
 	"ledger:account:balance_monitor:read",
 	"ledger:transaction:read",
 	"ledger:transaction:entry:read",
@@ -64,7 +60,6 @@ const OrgUserPermissions = new Set<Permission>([
 	"ledger:account:write",
 	"ledger:account:category:write",
 	"ledger:account:settlement:write",
-	"ledger:account:statement:write",
 	"ledger:account:balance_monitor:write",
 ]);
 const OrgAdminPermissions = new Set<Permission>([
@@ -79,7 +74,6 @@ const OrgAdminPermissions = new Set<Permission>([
 	"ledger:account:delete",
 	"ledger:account:category:delete",
 	"ledger:account:settlement:delete",
-	"ledger:account:statement:delete",
 	"ledger:account:balance_monitor:delete",
 ]);
 const SuperAdminPermissions = new Set<Permission>([

@@ -81,9 +81,6 @@ from `GET /api/ledgers/:ledgerId/accounts/categories/:categoryId/balances`.
 Balance Monitors support individual Accounts only. Categories provide balances on demand and do
 not support alerts.
 
-Statement responses currently omit `startingBalances` and `endingBalances`. Statement Asset details
-come from the associated Account within the authenticated Organization.
-
 The Asset migration requires empty currency-bearing accounting tables. It locks and checks those
 tables, then fails without changing existing data when records remain. Use a fresh development
 database for this clean API cutover. There is no automatic currency mapping or legacy API adapter.

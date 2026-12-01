@@ -32,7 +32,6 @@ import { ServerConfigTag } from "@/runtime";
 import { AssetRoutes } from "@/domains/assets/AssetRoutes";
 import { AccountRoutes } from "@/domains/ledgers/accounts/AccountRoutes";
 import { LedgerAccountCategoryRoutes } from "@/domains/ledgers/accounts/categories/LedgerAccountCategoryRoutes";
-import { LedgerAccountStatementRoutes } from "@/domains/ledgers/accounts/statements/LedgerAccountStatementRoutes";
 import { LedgerAccountBalanceMonitorRoutes } from "@/domains/ledgers/accounts/balance-monitors/LedgerAccountBalanceMonitorRoutes";
 import { LedgerRoutes } from "@/domains/ledgers/LedgerRoutes";
 import { LedgerAccountSettlementRoutes } from "@/domains/ledgers/settlements/LedgerAccountSettlementRoutes";
@@ -107,7 +106,6 @@ const handlerLayers = Layer.mergeAll(
 	TransactionRoutes,
 	LedgerAccountSettlementRoutes,
 	LedgerAccountCategoryRoutes,
-	LedgerAccountStatementRoutes,
 	LedgerAccountBalanceMonitorRoutes
 );
 
