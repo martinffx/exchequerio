@@ -1,5 +1,6 @@
 {
 	"$schema": "https://turbo.build/schema.json",
+	"globalPassThroughEnv": ["DOCKER_HOST", "TESTCONTAINERS_*"],
 	"tasks": {
 		"build": {
 			"dependsOn": ["^build"],
