@@ -1,2636 +1,716 @@
 {
-  "version": "8",
+  "type": "diff",
+  "version": "10",
   "dialect": "postgres",
   "id": "a106823d-927c-4b1d-bfb1-3f1de70b70ee",
   "prevIds": [
     "d2374a0e-8f71-463a-8936-cd7d132e206d"
   ],
-  "ddl": [
+  "footprints": [
     {
-      "values": [
-        "debit",
-        "credit"
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ledger_account_categories"
       ],
-      "name": "ledger_entry_direction",
-      "entityType": "enums",
-      "schema": "public"
-    },
-    {
-      "values": [
-        "debit",
-        "credit"
+      "writes": [
+        "s|fk|public.ledger_account_categories.ledger_account_categories_ledger_id_ledgers_id_fk",
+        "n|fk|public.ledger_account_categories.ledger_account_categories_ledger_id_ledgers_id_fk",
+        "e|fk|public.ledger_account_categories.ledger_account_categories_ledger_id_ledgers_id_fk",
+        "n|con|public.ledger_account_categories.ledger_account_categories_ledger_id_ledgers_id_fk"
       ],
-      "name": "ledger_normal_balance",
-      "entityType": "enums",
-      "schema": "public"
+      "reads": [
+        "n|tbl|public.ledger_account_categories",
+        "n|sch|public",
+        "e|col|public.ledger_account_categories.ledger_id"
+      ]
     },
     {
-      "values": [
-        "drafting",
-        "processing",
-        "pending",
-        "posted",
-        "archiving",
-        "archived"
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ledger_account_category_accounts"
       ],
-      "name": "ledger_settlement_status",
-      "entityType": "enums",
-      "schema": "public"
-    },
-    {
-      "values": [
-        "pending",
-        "posted",
-        "voided"
+      "writes": [
+        "s|fk|public.ledger_account_category_accounts.ledger_account_category_accounts_category_id_ledger_account_cat",
+        "n|fk|public.ledger_account_category_accounts.ledger_account_category_accounts_category_id_ledger_account_cat",
+        "e|fk|public.ledger_account_category_accounts.ledger_account_category_accounts_category_id_ledger_account_cat",
+        "n|con|public.ledger_account_category_accounts.ledger_account_category_accounts_category_id_ledger_account_cat"
       ],
-      "name": "ledger_transaction_status",
-      "entityType": "enums",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": false,
-      "name": "ledger_account_balance_monitors",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": false,
-      "name": "ledger_account_categories",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": false,
-      "name": "ledger_account_category_accounts",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": false,
-      "name": "ledger_account_category_parents",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": false,
-      "name": "ledger_account_settlement_entries",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": false,
-      "name": "ledger_account_settlements",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": false,
-      "name": "ledger_account_statements",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": false,
-      "name": "ledger_accounts",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": false,
-      "name": "ledger_transaction_entries",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": false,
-      "name": "ledger_transactions",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": false,
-      "name": "ledgers",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": false,
-      "name": "organizations_table",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_balance_monitors"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "account_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_balance_monitors"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_balance_monitors"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "description",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_balance_monitors"
-    },
-    {
-      "type": "numeric(20,4)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'0'",
-      "generated": null,
-      "identity": null,
-      "name": "alert_threshold",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_balance_monitors"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "1",
-      "generated": null,
-      "identity": null,
-      "name": "is_active",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_balance_monitors"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "metadata",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_balance_monitors"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_balance_monitors"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "updated",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_balance_monitors"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_categories"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "organization_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_categories"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "ledger_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_categories"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_categories"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "description",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_categories"
-    },
-    {
-      "type": "ledger_normal_balance",
-      "typeSchema": "public",
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "normal_balance",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_categories"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "parent_category_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_categories"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "metadata",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_categories"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_categories"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "updated",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_categories"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "organization_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_category_accounts"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "ledger_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_category_accounts"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "category_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_category_accounts"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "account_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_category_accounts"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_category_accounts"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "organization_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_category_parents"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "ledger_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_category_parents"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "category_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_category_parents"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "parent_category_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_category_parents"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_category_parents"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "settlement_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_settlement_entries"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "entry_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_settlement_entries"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_settlement_entries"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_settlements"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "organization_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_settlements"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "transaction_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_settlements"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "settled_account_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_settlements"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "contra_account_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_settlements"
-    },
-    {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "0",
-      "generated": null,
-      "identity": null,
-      "name": "amount",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_settlements"
-    },
-    {
-      "type": "ledger_normal_balance",
-      "typeSchema": "public",
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "normal_balance",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_settlements"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "currency",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_settlements"
-    },
-    {
-      "type": "ledger_settlement_status",
-      "typeSchema": "public",
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'drafting'",
-      "generated": null,
-      "identity": null,
-      "name": "status",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_settlements"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "description",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_settlements"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "external_reference",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_settlements"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "effective_at_upper_bound",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_settlements"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "metadata",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_settlements"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_settlements"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "updated",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_settlements"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_statements"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "ledger_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_statements"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "account_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_statements"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "statement_date",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_statements"
-    },
-    {
-      "type": "numeric(20,4)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'0'",
-      "generated": null,
-      "identity": null,
-      "name": "opening_balance",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_statements"
-    },
-    {
-      "type": "numeric(20,4)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'0'",
-      "generated": null,
-      "identity": null,
-      "name": "closing_balance",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_statements"
-    },
-    {
-      "type": "numeric(20,4)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'0'",
-      "generated": null,
-      "identity": null,
-      "name": "total_credits",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_statements"
-    },
-    {
-      "type": "numeric(20,4)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'0'",
-      "generated": null,
-      "identity": null,
-      "name": "total_debits",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_statements"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "0",
-      "generated": null,
-      "identity": null,
-      "name": "transaction_count",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_statements"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "metadata",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_statements"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_statements"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "updated",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_account_statements"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "organization_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "ledger_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "description",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "type": "ledger_normal_balance",
-      "typeSchema": "public",
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "normal_balance",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "currency_code",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "0",
-      "generated": null,
-      "identity": null,
-      "name": "pending_amount",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "0",
-      "generated": null,
-      "identity": null,
-      "name": "posted_amount",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "0",
-      "generated": null,
-      "identity": null,
-      "name": "available_amount",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "0",
-      "generated": null,
-      "identity": null,
-      "name": "pending_credits",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "0",
-      "generated": null,
-      "identity": null,
-      "name": "pending_debits",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "0",
-      "generated": null,
-      "identity": null,
-      "name": "posted_credits",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "0",
-      "generated": null,
-      "identity": null,
-      "name": "posted_debits",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "0",
-      "generated": null,
-      "identity": null,
-      "name": "available_credits",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "0",
-      "generated": null,
-      "identity": null,
-      "name": "available_debits",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "1",
-      "generated": null,
-      "identity": null,
-      "name": "lock_version",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "metadata",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "updated",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_transaction_entries"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "transaction_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_transaction_entries"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "account_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_transaction_entries"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "organization_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_transaction_entries"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "ledger_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_transaction_entries"
-    },
-    {
-      "type": "ledger_entry_direction",
-      "typeSchema": "public",
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "direction",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_transaction_entries"
-    },
-    {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "amount",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_transaction_entries"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "currency",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_transaction_entries"
-    },
-    {
-      "type": "ledger_transaction_status",
-      "typeSchema": "public",
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "status",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_transaction_entries"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "metadata",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_transaction_entries"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_transaction_entries"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_transactions"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "ledger_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_transactions"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "organization_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_transactions"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "description",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_transactions"
-    },
-    {
-      "type": "ledger_transaction_status",
-      "typeSchema": "public",
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'pending'",
-      "generated": null,
-      "identity": null,
-      "name": "status",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_transactions"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "posted_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_transactions"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "metadata",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_transactions"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "1",
-      "generated": null,
-      "identity": null,
-      "name": "lock_version",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_transactions"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_transactions"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "updated",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledger_transactions"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledgers"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "organization_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledgers"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledgers"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "description",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledgers"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "metadata",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledgers"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledgers"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "updated",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ledgers"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "organizations_table"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "organizations_table"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "description",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "organizations_table"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "created",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "organizations_table"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "updated",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "organizations_table"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "account_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
+      "reads": [
+        "n|tbl|public.ledger_account_category_accounts",
+        "n|sch|public",
+        "e|col|public.ledger_account_category_accounts.category_id"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ledger_account_category_accounts"
       ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "idx_category_accounts_account",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "ledger_account_category_accounts"
+      "writes": [
+        "s|fk|public.ledger_account_category_accounts.ledger_account_category_accounts_account_id_ledger_accounts_id_",
+        "n|fk|public.ledger_account_category_accounts.ledger_account_category_accounts_account_id_ledger_accounts_id_",
+        "e|fk|public.ledger_account_category_accounts.ledger_account_category_accounts_account_id_ledger_accounts_id_",
+        "n|con|public.ledger_account_category_accounts.ledger_account_category_accounts_account_id_ledger_accounts_id_"
+      ],
+      "reads": [
+        "n|tbl|public.ledger_account_category_accounts",
+        "n|sch|public",
+        "e|col|public.ledger_account_category_accounts.account_id"
+      ]
     },
     {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "parent_category_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ledger_account_category_parents"
       ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "idx_category_parents_parent",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "ledger_account_category_parents"
+      "writes": [
+        "s|fk|public.ledger_account_category_parents.ledger_account_category_parents_category_id_ledger_account_cate",
+        "n|fk|public.ledger_account_category_parents.ledger_account_category_parents_category_id_ledger_account_cate",
+        "e|fk|public.ledger_account_category_parents.ledger_account_category_parents_category_id_ledger_account_cate",
+        "n|con|public.ledger_account_category_parents.ledger_account_category_parents_category_id_ledger_account_cate"
+      ],
+      "reads": [
+        "n|tbl|public.ledger_account_category_parents",
+        "n|sch|public",
+        "e|col|public.ledger_account_category_parents.category_id"
+      ]
     },
     {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "entry_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ledger_account_category_parents"
       ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "idx_settlement_entries_entry",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "ledger_account_settlement_entries"
+      "writes": [
+        "s|fk|public.ledger_account_category_parents.ledger_account_category_parents_parent_category_id_ledger_accou",
+        "n|fk|public.ledger_account_category_parents.ledger_account_category_parents_parent_category_id_ledger_accou",
+        "e|fk|public.ledger_account_category_parents.ledger_account_category_parents_parent_category_id_ledger_accou",
+        "n|con|public.ledger_account_category_parents.ledger_account_category_parents_parent_category_id_ledger_accou"
+      ],
+      "reads": [
+        "n|tbl|public.ledger_account_category_parents",
+        "n|sch|public",
+        "e|col|public.ledger_account_category_parents.parent_category_id"
+      ]
     },
     {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "organization_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "idx_settlements_org",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "ledger_account_settlements"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "status",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "idx_settlements_status",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "ledger_account_settlements"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "settled_account_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "idx_settlements_settled_account",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "ledger_account_settlements"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "organization_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "idx_ledger_accounts_organization",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "ledger_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        },
-        {
-          "value": "name",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": true,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "unique_account_name_per_ledger",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "ledger_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        },
-        {
-          "value": "posted_amount",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "idx_ledger_accounts_posted_balance",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "ledger_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        },
-        {
-          "value": "available_amount",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "idx_ledger_accounts_available_balance",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "organization_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "idx_ledger_transaction_entries_organization",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "ledger_transaction_entries"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "account_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "idx_ledger_transaction_entries_account",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "ledger_transaction_entries"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "transaction_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "idx_ledger_transaction_entries_transaction",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "ledger_transaction_entries"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "organization_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "idx_ledger_transactions_organization",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "ledger_transactions"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "status",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "idx_ledger_transactions_status",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "ledger_transactions"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "ledger_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        },
-        {
-          "value": "created",
-          "isExpression": false,
-          "asc": false,
-          "nullsFirst": false,
-          "opclass": null
-        },
-        {
-          "value": "id",
-          "isExpression": false,
-          "asc": false,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "idx_ledger_transactions_ledger_created_id",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "ledger_transactions"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "organization_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "idx_ledgers_organization",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "ledgers"
-    },
-    {
-      "nameExplicit": false,
-      "columns": [
-        "account_id"
-      ],
-      "schemaTo": "public",
-      "tableTo": "ledger_accounts",
-      "columnsTo": [
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
-      "name": "ledger_account_balance_monitors_account_id_ledger_accounts_id_f",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledger_account_balance_monitors"
-    },
-    {
-      "nameExplicit": false,
-      "columns": [
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "ledger_account_categories",
         "organization_id"
       ],
-      "schemaTo": "public",
-      "tableTo": "organizations_table",
-      "columnsTo": [
-        "id"
+      "writes": [
+        "s|col|public.ledger_account_categories.organization_id",
+        "n|col|public.ledger_account_categories.organization_id",
+        "e|col|public.ledger_account_categories.organization_id"
       ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
-      "name": "ledger_account_categories_10ZpzutUYSZO_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledger_account_categories"
+      "reads": [
+        "n|tbl|public.ledger_account_categories",
+        "n|sch|public"
+      ]
     },
     {
-      "nameExplicit": true,
-      "columns": [
-        "organization_id",
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "ledger_account_category_accounts",
+        "organization_id"
+      ],
+      "writes": [
+        "s|col|public.ledger_account_category_accounts.organization_id",
+        "n|col|public.ledger_account_category_accounts.organization_id",
+        "e|col|public.ledger_account_category_accounts.organization_id"
+      ],
+      "reads": [
+        "n|tbl|public.ledger_account_category_accounts",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "ledger_account_category_accounts",
         "ledger_id"
       ],
-      "schemaTo": "public",
-      "tableTo": "ledgers",
-      "columnsTo": [
-        "organization_id",
-        "id"
+      "writes": [
+        "s|col|public.ledger_account_category_accounts.ledger_id",
+        "n|col|public.ledger_account_category_accounts.ledger_id",
+        "e|col|public.ledger_account_category_accounts.ledger_id"
       ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
-      "name": "ledger_account_categories_organization_ledger_fk",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledger_account_categories"
+      "reads": [
+        "n|tbl|public.ledger_account_category_accounts",
+        "n|sch|public"
+      ]
     },
     {
-      "nameExplicit": false,
-      "columns": [
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "ledger_account_category_parents",
         "organization_id"
       ],
-      "schemaTo": "public",
-      "tableTo": "organizations_table",
-      "columnsTo": [
-        "id"
+      "writes": [
+        "s|col|public.ledger_account_category_parents.organization_id",
+        "n|col|public.ledger_account_category_parents.organization_id",
+        "e|col|public.ledger_account_category_parents.organization_id"
       ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
-      "name": "ledger_account_category_accounts_z2oJDWm1j0ll_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledger_account_category_accounts"
+      "reads": [
+        "n|tbl|public.ledger_account_category_parents",
+        "n|sch|public"
+      ]
     },
     {
-      "nameExplicit": true,
-      "columns": [
-        "organization_id",
-        "ledger_id",
-        "category_id"
-      ],
-      "schemaTo": "public",
-      "tableTo": "ledger_account_categories",
-      "columnsTo": [
-        "organization_id",
-        "ledger_id",
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "name": "ledger_account_category_accounts_category_ownership_fk",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledger_account_category_accounts"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        "organization_id",
-        "ledger_id",
-        "account_id"
-      ],
-      "schemaTo": "public",
-      "tableTo": "ledger_accounts",
-      "columnsTo": [
-        "organization_id",
-        "ledger_id",
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "name": "ledger_account_category_accounts_account_ownership_fk",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledger_account_category_accounts"
-    },
-    {
-      "nameExplicit": false,
-      "columns": [
-        "organization_id"
-      ],
-      "schemaTo": "public",
-      "tableTo": "organizations_table",
-      "columnsTo": [
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
-      "name": "ledger_account_category_parents_EjxA1DFRZvSc_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledger_account_category_parents"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        "organization_id",
-        "ledger_id",
-        "category_id"
-      ],
-      "schemaTo": "public",
-      "tableTo": "ledger_account_categories",
-      "columnsTo": [
-        "organization_id",
-        "ledger_id",
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "name": "ledger_account_category_parents_child_ownership_fk",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledger_account_category_parents"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        "organization_id",
-        "ledger_id",
-        "parent_category_id"
-      ],
-      "schemaTo": "public",
-      "tableTo": "ledger_account_categories",
-      "columnsTo": [
-        "organization_id",
-        "ledger_id",
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "name": "ledger_account_category_parents_parent_ownership_fk",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledger_account_category_parents"
-    },
-    {
-      "nameExplicit": false,
-      "columns": [
-        "settlement_id"
-      ],
-      "schemaTo": "public",
-      "tableTo": "ledger_account_settlements",
-      "columnsTo": [
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "name": "ledger_account_settlement_entries_settlement_id_ledger_account_",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledger_account_settlement_entries"
-    },
-    {
-      "nameExplicit": false,
-      "columns": [
-        "entry_id"
-      ],
-      "schemaTo": "public",
-      "tableTo": "ledger_transaction_entries",
-      "columnsTo": [
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "name": "ledger_account_settlement_entries_entry_id_ledger_transaction_e",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledger_account_settlement_entries"
-    },
-    {
-      "nameExplicit": false,
-      "columns": [
-        "organization_id"
-      ],
-      "schemaTo": "public",
-      "tableTo": "organizations_table",
-      "columnsTo": [
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
-      "name": "ledger_account_settlements_organization_id_organizations_table_",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledger_account_settlements"
-    },
-    {
-      "nameExplicit": false,
-      "columns": [
-        "transaction_id"
-      ],
-      "schemaTo": "public",
-      "tableTo": "ledger_transactions",
-      "columnsTo": [
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
-      "name": "ledger_account_settlements_transaction_id_ledger_transactions_i",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledger_account_settlements"
-    },
-    {
-      "nameExplicit": false,
-      "columns": [
-        "settled_account_id"
-      ],
-      "schemaTo": "public",
-      "tableTo": "ledger_accounts",
-      "columnsTo": [
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
-      "name": "ledger_account_settlements_settled_account_id_ledger_accounts_i",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledger_account_settlements"
-    },
-    {
-      "nameExplicit": false,
-      "columns": [
-        "contra_account_id"
-      ],
-      "schemaTo": "public",
-      "tableTo": "ledger_accounts",
-      "columnsTo": [
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
-      "name": "ledger_account_settlements_contra_account_id_ledger_accounts_id",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledger_account_settlements"
-    },
-    {
-      "nameExplicit": false,
-      "columns": [
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "ledger_account_category_parents",
         "ledger_id"
       ],
-      "schemaTo": "public",
-      "tableTo": "ledgers",
-      "columnsTo": [
-        "id"
+      "writes": [
+        "s|col|public.ledger_account_category_parents.ledger_id",
+        "n|col|public.ledger_account_category_parents.ledger_id",
+        "e|col|public.ledger_account_category_parents.ledger_id"
       ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
-      "name": "ledger_account_statements_ledger_id_ledgers_id_fk",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledger_account_statements"
+      "reads": [
+        "n|tbl|public.ledger_account_category_parents",
+        "n|sch|public"
+      ]
     },
     {
-      "nameExplicit": false,
-      "columns": [
-        "account_id"
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "ledger_account_categories"
       ],
-      "schemaTo": "public",
-      "tableTo": "ledger_accounts",
-      "columnsTo": [
-        "id"
+      "writes": [
+        "s|uq|public.ledger_account_categories.unique_ledger_account_categories_organization_ledger_id",
+        "n|uq|public.ledger_account_categories.unique_ledger_account_categories_organization_ledger_id",
+        "e|uq|public.ledger_account_categories.unique_ledger_account_categories_organization_ledger_id",
+        "n|con|public.ledger_account_categories.unique_ledger_account_categories_organization_ledger_id",
+        "n|rel|public.unique_ledger_account_categories_organization_ledger_id"
       ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
-      "name": "ledger_account_statements_account_id_ledger_accounts_id_fk",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledger_account_statements"
+      "reads": [
+        "n|tbl|public.ledger_account_categories",
+        "n|sch|public",
+        "n|col|public.ledger_account_categories.organization_id",
+        "n|col|public.ledger_account_categories.ledger_id",
+        "n|col|public.ledger_account_categories.id"
+      ]
     },
     {
-      "nameExplicit": false,
-      "columns": [
-        "organization_id"
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ledger_account_categories"
       ],
-      "schemaTo": "public",
-      "tableTo": "organizations_table",
-      "columnsTo": [
-        "id"
+      "writes": [
+        "s|fk|public.ledger_account_categories.ledger_account_categories_10ZpzutUYSZO_fkey",
+        "n|fk|public.ledger_account_categories.ledger_account_categories_10ZpzutUYSZO_fkey",
+        "e|fk|public.ledger_account_categories.ledger_account_categories_10ZpzutUYSZO_fkey",
+        "n|con|public.ledger_account_categories.ledger_account_categories_10ZpzutUYSZO_fkey"
       ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
-      "name": "ledger_accounts_organization_id_organizations_table_id_fk",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledger_accounts"
+      "reads": [
+        "n|tbl|public.ledger_account_categories",
+        "n|sch|public",
+        "n|tbl|public.organizations_table",
+        "n|sch|public",
+        "n|col|public.ledger_account_categories.organization_id",
+        "n|col|public.organizations_table.id",
+        "e|uniqueness|public.organizations_table.id"
+      ]
     },
     {
-      "nameExplicit": true,
-      "columns": [
-        "organization_id",
-        "ledger_id"
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ledger_account_categories"
       ],
-      "schemaTo": "public",
-      "tableTo": "ledgers",
-      "columnsTo": [
-        "organization_id",
-        "id"
+      "writes": [
+        "s|fk|public.ledger_account_categories.ledger_account_categories_organization_ledger_fk",
+        "n|fk|public.ledger_account_categories.ledger_account_categories_organization_ledger_fk",
+        "e|fk|public.ledger_account_categories.ledger_account_categories_organization_ledger_fk",
+        "n|con|public.ledger_account_categories.ledger_account_categories_organization_ledger_fk"
       ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
-      "name": "ledger_accounts_organization_ledger_fk",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledger_accounts"
+      "reads": [
+        "n|tbl|public.ledger_account_categories",
+        "n|sch|public",
+        "n|tbl|public.ledgers",
+        "n|sch|public",
+        "n|col|public.ledger_account_categories.organization_id",
+        "n|col|public.ledger_account_categories.ledger_id",
+        "n|col|public.ledgers.organization_id",
+        "n|col|public.ledgers.id",
+        "e|uniqueness|public.ledgers.id.organization_id"
+      ]
     },
     {
-      "nameExplicit": false,
-      "columns": [
-        "organization_id"
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ledger_account_category_accounts"
       ],
-      "schemaTo": "public",
-      "tableTo": "organizations_table",
-      "columnsTo": [
-        "id"
+      "writes": [
+        "s|fk|public.ledger_account_category_accounts.ledger_account_category_accounts_z2oJDWm1j0ll_fkey",
+        "n|fk|public.ledger_account_category_accounts.ledger_account_category_accounts_z2oJDWm1j0ll_fkey",
+        "e|fk|public.ledger_account_category_accounts.ledger_account_category_accounts_z2oJDWm1j0ll_fkey",
+        "n|con|public.ledger_account_category_accounts.ledger_account_category_accounts_z2oJDWm1j0ll_fkey"
       ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
-      "name": "ledger_transaction_entries_organization_id_organizations_table_",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledger_transaction_entries"
+      "reads": [
+        "n|tbl|public.ledger_account_category_accounts",
+        "n|sch|public",
+        "n|tbl|public.organizations_table",
+        "n|sch|public",
+        "n|col|public.ledger_account_category_accounts.organization_id",
+        "n|col|public.organizations_table.id",
+        "e|uniqueness|public.organizations_table.id"
+      ]
     },
     {
-      "nameExplicit": true,
-      "columns": [
-        "organization_id",
-        "ledger_id",
-        "transaction_id"
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ledger_account_category_accounts"
       ],
-      "schemaTo": "public",
-      "tableTo": "ledger_transactions",
-      "columnsTo": [
-        "organization_id",
-        "ledger_id",
-        "id"
+      "writes": [
+        "s|fk|public.ledger_account_category_accounts.ledger_account_category_accounts_category_ownership_fk",
+        "n|fk|public.ledger_account_category_accounts.ledger_account_category_accounts_category_ownership_fk",
+        "e|fk|public.ledger_account_category_accounts.ledger_account_category_accounts_category_ownership_fk",
+        "n|con|public.ledger_account_category_accounts.ledger_account_category_accounts_category_ownership_fk"
       ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
-      "name": "ledger_transaction_entries_transaction_ownership_fk",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledger_transaction_entries"
+      "reads": [
+        "n|tbl|public.ledger_account_category_accounts",
+        "n|sch|public",
+        "n|tbl|public.ledger_account_categories",
+        "n|sch|public",
+        "n|col|public.ledger_account_category_accounts.organization_id",
+        "n|col|public.ledger_account_category_accounts.ledger_id",
+        "n|col|public.ledger_account_category_accounts.category_id",
+        "n|col|public.ledger_account_categories.organization_id",
+        "n|col|public.ledger_account_categories.ledger_id",
+        "n|col|public.ledger_account_categories.id",
+        "e|uniqueness|public.ledger_account_categories.id.ledger_id.organization_id"
+      ]
     },
     {
-      "nameExplicit": true,
-      "columns": [
-        "organization_id",
-        "ledger_id",
-        "account_id"
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ledger_account_category_accounts"
       ],
-      "schemaTo": "public",
-      "tableTo": "ledger_accounts",
-      "columnsTo": [
-        "organization_id",
-        "ledger_id",
-        "id"
+      "writes": [
+        "s|fk|public.ledger_account_category_accounts.ledger_account_category_accounts_account_ownership_fk",
+        "n|fk|public.ledger_account_category_accounts.ledger_account_category_accounts_account_ownership_fk",
+        "e|fk|public.ledger_account_category_accounts.ledger_account_category_accounts_account_ownership_fk",
+        "n|con|public.ledger_account_category_accounts.ledger_account_category_accounts_account_ownership_fk"
       ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
-      "name": "ledger_transaction_entries_account_ownership_fk",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledger_transaction_entries"
+      "reads": [
+        "n|tbl|public.ledger_account_category_accounts",
+        "n|sch|public",
+        "n|tbl|public.ledger_accounts",
+        "n|sch|public",
+        "n|col|public.ledger_account_category_accounts.organization_id",
+        "n|col|public.ledger_account_category_accounts.ledger_id",
+        "n|col|public.ledger_account_category_accounts.account_id",
+        "n|col|public.ledger_accounts.organization_id",
+        "n|col|public.ledger_accounts.ledger_id",
+        "n|col|public.ledger_accounts.id",
+        "e|uniqueness|public.ledger_accounts.id.ledger_id.organization_id"
+      ]
     },
     {
-      "nameExplicit": false,
-      "columns": [
-        "organization_id"
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ledger_account_category_parents"
       ],
-      "schemaTo": "public",
-      "tableTo": "organizations_table",
-      "columnsTo": [
-        "id"
+      "writes": [
+        "s|fk|public.ledger_account_category_parents.ledger_account_category_parents_EjxA1DFRZvSc_fkey",
+        "n|fk|public.ledger_account_category_parents.ledger_account_category_parents_EjxA1DFRZvSc_fkey",
+        "e|fk|public.ledger_account_category_parents.ledger_account_category_parents_EjxA1DFRZvSc_fkey",
+        "n|con|public.ledger_account_category_parents.ledger_account_category_parents_EjxA1DFRZvSc_fkey"
       ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
-      "name": "ledger_transactions_organization_id_organizations_table_id_fk",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledger_transactions"
+      "reads": [
+        "n|tbl|public.ledger_account_category_parents",
+        "n|sch|public",
+        "n|tbl|public.organizations_table",
+        "n|sch|public",
+        "n|col|public.ledger_account_category_parents.organization_id",
+        "n|col|public.organizations_table.id",
+        "e|uniqueness|public.organizations_table.id"
+      ]
     },
     {
-      "nameExplicit": true,
-      "columns": [
-        "organization_id",
-        "ledger_id"
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ledger_account_category_parents"
       ],
-      "schemaTo": "public",
-      "tableTo": "ledgers",
-      "columnsTo": [
-        "organization_id",
-        "id"
+      "writes": [
+        "s|fk|public.ledger_account_category_parents.ledger_account_category_parents_child_ownership_fk",
+        "n|fk|public.ledger_account_category_parents.ledger_account_category_parents_child_ownership_fk",
+        "e|fk|public.ledger_account_category_parents.ledger_account_category_parents_child_ownership_fk",
+        "n|con|public.ledger_account_category_parents.ledger_account_category_parents_child_ownership_fk"
       ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
-      "name": "ledger_transactions_organization_ledger_fk",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledger_transactions"
+      "reads": [
+        "n|tbl|public.ledger_account_category_parents",
+        "n|sch|public",
+        "n|tbl|public.ledger_account_categories",
+        "n|sch|public",
+        "n|col|public.ledger_account_category_parents.organization_id",
+        "n|col|public.ledger_account_category_parents.ledger_id",
+        "n|col|public.ledger_account_category_parents.category_id",
+        "n|col|public.ledger_account_categories.organization_id",
+        "n|col|public.ledger_account_categories.ledger_id",
+        "n|col|public.ledger_account_categories.id",
+        "e|uniqueness|public.ledger_account_categories.id.ledger_id.organization_id"
+      ]
     },
     {
-      "nameExplicit": false,
-      "columns": [
-        "organization_id"
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ledger_account_category_parents"
       ],
-      "schemaTo": "public",
-      "tableTo": "organizations_table",
-      "columnsTo": [
-        "id"
+      "writes": [
+        "s|fk|public.ledger_account_category_parents.ledger_account_category_parents_parent_ownership_fk",
+        "n|fk|public.ledger_account_category_parents.ledger_account_category_parents_parent_ownership_fk",
+        "e|fk|public.ledger_account_category_parents.ledger_account_category_parents_parent_ownership_fk",
+        "n|con|public.ledger_account_category_parents.ledger_account_category_parents_parent_ownership_fk"
       ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
-      "name": "ledgers_organization_id_organizations_table_id_fk",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "ledgers"
-    },
-    {
-      "columns": [
-        "category_id",
-        "account_id"
-      ],
-      "nameExplicit": false,
-      "name": "ledger_account_category_accounts_category_id_account_id_pk",
-      "entityType": "pks",
-      "schema": "public",
-      "table": "ledger_account_category_accounts"
-    },
-    {
-      "columns": [
-        "category_id",
-        "parent_category_id"
-      ],
-      "nameExplicit": false,
-      "name": "ledger_account_category_parents_category_id_parent_category_id_pk",
-      "entityType": "pks",
-      "schema": "public",
-      "table": "ledger_account_category_parents"
-    },
-    {
-      "columns": [
-        "settlement_id",
-        "entry_id"
-      ],
-      "nameExplicit": false,
-      "name": "ledger_account_settlement_entries_settlement_id_entry_id_pk",
-      "entityType": "pks",
-      "schema": "public",
-      "table": "ledger_account_settlement_entries"
-    },
-    {
-      "columns": [
-        "id"
-      ],
-      "nameExplicit": false,
-      "name": "ledger_account_balance_monitors_pkey",
-      "schema": "public",
-      "table": "ledger_account_balance_monitors",
-      "entityType": "pks"
-    },
-    {
-      "columns": [
-        "id"
-      ],
-      "nameExplicit": false,
-      "name": "ledger_account_categories_pkey",
-      "schema": "public",
-      "table": "ledger_account_categories",
-      "entityType": "pks"
-    },
-    {
-      "columns": [
-        "id"
-      ],
-      "nameExplicit": false,
-      "name": "ledger_account_settlements_pkey",
-      "schema": "public",
-      "table": "ledger_account_settlements",
-      "entityType": "pks"
-    },
-    {
-      "columns": [
-        "id"
-      ],
-      "nameExplicit": false,
-      "name": "ledger_account_statements_pkey",
-      "schema": "public",
-      "table": "ledger_account_statements",
-      "entityType": "pks"
-    },
-    {
-      "columns": [
-        "id"
-      ],
-      "nameExplicit": false,
-      "name": "ledger_accounts_pkey",
-      "schema": "public",
-      "table": "ledger_accounts",
-      "entityType": "pks"
-    },
-    {
-      "columns": [
-        "id"
-      ],
-      "nameExplicit": false,
-      "name": "ledger_transaction_entries_pkey",
-      "schema": "public",
-      "table": "ledger_transaction_entries",
-      "entityType": "pks"
-    },
-    {
-      "columns": [
-        "id"
-      ],
-      "nameExplicit": false,
-      "name": "ledger_transactions_pkey",
-      "schema": "public",
-      "table": "ledger_transactions",
-      "entityType": "pks"
-    },
-    {
-      "columns": [
-        "id"
-      ],
-      "nameExplicit": false,
-      "name": "ledgers_pkey",
-      "schema": "public",
-      "table": "ledgers",
-      "entityType": "pks"
-    },
-    {
-      "columns": [
-        "id"
-      ],
-      "nameExplicit": false,
-      "name": "organizations_table_pkey",
-      "schema": "public",
-      "table": "organizations_table",
-      "entityType": "pks"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        "organization_id",
-        "ledger_id",
-        "id"
-      ],
-      "nullsNotDistinct": false,
-      "name": "unique_ledger_account_categories_organization_ledger_id",
-      "entityType": "uniques",
-      "schema": "public",
-      "table": "ledger_account_categories"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        "organization_id",
-        "ledger_id",
-        "id"
-      ],
-      "nullsNotDistinct": false,
-      "name": "unique_ledger_accounts_organization_ledger_id",
-      "entityType": "uniques",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        "organization_id",
-        "ledger_id",
-        "id"
-      ],
-      "nullsNotDistinct": false,
-      "name": "unique_ledger_transactions_organization_ledger_id",
-      "entityType": "uniques",
-      "schema": "public",
-      "table": "ledger_transactions"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        "organization_id",
-        "id"
-      ],
-      "nullsNotDistinct": false,
-      "name": "unique_ledgers_organization_id_id",
-      "entityType": "uniques",
-      "schema": "public",
-      "table": "ledgers"
-    },
-    {
-      "value": "\"category_id\" <> \"parent_category_id\"",
-      "name": "no_self_reference",
-      "entityType": "checks",
-      "schema": "public",
-      "table": "ledger_account_category_parents"
-    },
-    {
-      "value": "\"settled_account_id\" <> \"contra_account_id\"",
-      "name": "no_self_settle",
-      "entityType": "checks",
-      "schema": "public",
-      "table": "ledger_account_settlements"
-    },
-    {
-      "value": "btrim(\"currency_code\") <> ''",
-      "name": "ledger_accounts_currency_code_not_blank",
-      "entityType": "checks",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "value": "\"pending_amount\" BETWEEN -9007199254740991 AND 9007199254740991\n\t\t\t\tAND \"posted_amount\" BETWEEN -9007199254740991 AND 9007199254740991\n\t\t\t\tAND \"available_amount\" BETWEEN -9007199254740991 AND 9007199254740991\n\t\t\t\tAND \"pending_credits\" BETWEEN -9007199254740991 AND 9007199254740991\n\t\t\t\tAND \"pending_debits\" BETWEEN -9007199254740991 AND 9007199254740991\n\t\t\t\tAND \"posted_credits\" BETWEEN -9007199254740991 AND 9007199254740991\n\t\t\t\tAND \"posted_debits\" BETWEEN -9007199254740991 AND 9007199254740991\n\t\t\t\tAND \"available_credits\" BETWEEN -9007199254740991 AND 9007199254740991\n\t\t\t\tAND \"available_debits\" BETWEEN -9007199254740991 AND 9007199254740991",
-      "name": "ledger_accounts_balances_safe_integers",
-      "entityType": "checks",
-      "schema": "public",
-      "table": "ledger_accounts"
-    },
-    {
-      "value": "\"amount\" > 0 AND \"amount\" <= 9007199254740991",
-      "name": "ledger_transaction_entries_amount_positive_and_safe",
-      "entityType": "checks",
-      "schema": "public",
-      "table": "ledger_transaction_entries"
+      "reads": [
+        "n|tbl|public.ledger_account_category_parents",
+        "n|sch|public",
+        "n|tbl|public.ledger_account_categories",
+        "n|sch|public",
+        "n|col|public.ledger_account_category_parents.organization_id",
+        "n|col|public.ledger_account_category_parents.ledger_id",
+        "n|col|public.ledger_account_category_parents.parent_category_id",
+        "n|col|public.ledger_account_categories.organization_id",
+        "n|col|public.ledger_account_categories.ledger_id",
+        "n|col|public.ledger_account_categories.id",
+        "e|uniqueness|public.ledger_account_categories.id.ledger_id.organization_id"
+      ]
     }
   ],
-  "renames": []
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ledger_account_categories",
+        "name": "organization_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ledger_account_category_accounts",
+        "name": "organization_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ledger_account_category_accounts",
+        "name": "ledger_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ledger_account_category_parents",
+        "name": "organization_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ledger_account_category_parents",
+        "name": "ledger_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ledger_account_categories",
+        "name": "ledger_account_categories_10ZpzutUYSZO_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "organization_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "organizations_table",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ledger_account_categories",
+        "name": "ledger_account_categories_organization_ledger_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "ledger_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "ledgers",
+        "columnsTo": [
+          "organization_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ledger_account_category_accounts",
+        "name": "ledger_account_category_accounts_z2oJDWm1j0ll_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "organization_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "organizations_table",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ledger_account_category_accounts",
+        "name": "ledger_account_category_accounts_category_ownership_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "ledger_id",
+          "category_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "ledger_account_categories",
+        "columnsTo": [
+          "organization_id",
+          "ledger_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ledger_account_category_accounts",
+        "name": "ledger_account_category_accounts_account_ownership_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "ledger_id",
+          "account_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "ledger_accounts",
+        "columnsTo": [
+          "organization_id",
+          "ledger_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ledger_account_category_parents",
+        "name": "ledger_account_category_parents_EjxA1DFRZvSc_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "organization_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "organizations_table",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ledger_account_category_parents",
+        "name": "ledger_account_category_parents_child_ownership_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "ledger_id",
+          "category_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "ledger_account_categories",
+        "columnsTo": [
+          "organization_id",
+          "ledger_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ledger_account_category_parents",
+        "name": "ledger_account_category_parents_parent_ownership_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "ledger_id",
+          "parent_category_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "ledger_account_categories",
+        "columnsTo": [
+          "organization_id",
+          "ledger_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ledger_account_categories",
+        "name": "unique_ledger_account_categories_organization_ledger_id",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "ledger_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"ledger_account_categories\",\"ledger_account_categories_ledger_id_ledgers_id_fk\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"ledger_account_category_accounts\",\"ledger_account_category_accounts_category_id_ledger_account_cat\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"ledger_account_category_accounts\",\"ledger_account_category_accounts_account_id_ledger_accounts_id_\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"ledger_account_category_parents\",\"ledger_account_category_parents_category_id_ledger_account_cate\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"ledger_account_category_parents\",\"ledger_account_category_parents_parent_category_id_ledger_accou\"]"
+    }
+  ]
 }

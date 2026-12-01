@@ -7,10 +7,10 @@ import { DateTimeString, MetadataSchema, OmittedWhenUndefined } from "@/lib/sche
 import { LedgerIdSchema } from "../LedgerSchema";
 
 const TransactionIdSchema = Schema.String.check(
-	Schema.isPattern(/^ltr_[0-7][0-9a-hjkmnp-tv-z]{25}$/)
+	Schema.isPattern(/^ltr_[0-7][0-9a-hjkmnp-tv-z]{25}$/u)
 );
-const AccountIdSchema = Schema.String.check(Schema.isPattern(/^lat_[0-7][0-9a-hjkmnp-tv-z]{25}$/));
-const EntryIdSchema = Schema.String.check(Schema.isPattern(/^lte_[0-7][0-9a-hjkmnp-tv-z]{25}$/));
+const AccountIdSchema = Schema.String.check(Schema.isPattern(/^lat_[0-7][0-9a-hjkmnp-tv-z]{25}$/u));
+const EntryIdSchema = Schema.String.check(Schema.isPattern(/^lte_[0-7][0-9a-hjkmnp-tv-z]{25}$/u));
 
 const TransactionCollectionParameters = Schema.Struct({ ledgerId: LedgerIdSchema });
 const TransactionItemParameters = Schema.Struct({

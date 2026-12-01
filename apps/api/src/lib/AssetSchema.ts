@@ -1,10 +1,10 @@
 import { Schema } from "effect";
 
-const AssetIdSchema = Schema.String.check(Schema.isPattern(/^ast_[0-7][0-9a-hjkmnp-tv-z]{25}$/));
+const AssetIdSchema = Schema.String.check(Schema.isPattern(/^ast_[0-7][0-9a-hjkmnp-tv-z]{25}$/u));
 const AssetCodeSchema = Schema.String.check(
 	Schema.isMinLength(1),
 	Schema.isMaxLength(64),
-	Schema.isPattern(/^[A-Za-z0-9._:-]+$/)
+	Schema.isPattern(/^[A-Za-z0-9._:-]+$/u)
 );
 const MinorUnitExponentSchema = Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 18 }));
 const AssetSelectorSchema = Schema.Union([

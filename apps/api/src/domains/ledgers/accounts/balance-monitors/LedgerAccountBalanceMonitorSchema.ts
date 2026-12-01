@@ -5,7 +5,7 @@ import { MetadataSchema, OmittedWhenUndefined, PaginationQuery } from "@/lib/sch
 import { AccountIdSchema, AccountItemParameters } from "../AccountSchema";
 
 const LedgerAccountBalanceMonitorId = Schema.String.check(
-	Schema.isPattern(/^lbm_[0-7][0-9a-hjkmnp-tv-z]{25}$/)
+	Schema.isPattern(/^lbm_[0-7][0-9a-hjkmnp-tv-z]{25}$/u)
 );
 const LedgerAccountBalanceMonitorIdParameters = Schema.Struct({
 	...AccountItemParameters.fields,
@@ -42,7 +42,7 @@ const UriString = Schema.String.annotate({ format: "uri" }).check(
 		value => (NOT_URI_FRAGMENT.test(value) && URI.test(value)) || "Expected a valid URI"
 	)
 );
-const signingSecretPattern = /^whsec_[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/;
+const signingSecretPattern = /^whsec_[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/u;
 const SigningSecret = Schema.String.annotate({ writeOnly: true }).check(
 	Schema.isPattern(signingSecretPattern)
 );

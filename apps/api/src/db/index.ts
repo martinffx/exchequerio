@@ -1,4 +1,4 @@
-export type { EffectDrizzleDatabase, PoolFactory } from "./database";
+export type { DatabaseOptions, EffectDrizzleDatabase } from "./database";
 export { Database, DatabaseLive, DatabaseTag, makeDatabaseLive } from "./database";
 export { isPostgresUnavailable, postgresErrorCode } from "./errors";
 export type { RedisFactory } from "./valkey";

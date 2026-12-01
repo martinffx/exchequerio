@@ -15,7 +15,7 @@ const LedgerAccountId = AccountIdSchema.annotate({ description: "The ledger acco
 
 const LedgerAccountCategoryId = Schema.String.annotate({
 	description: "Unique identifier for the ledger account category.",
-}).check(Schema.isPattern(/^lac_[0-7][0-9a-hjkmnp-tv-z]{25}$/));
+}).check(Schema.isPattern(/^lac_[0-7][0-9a-hjkmnp-tv-z]{25}$/u));
 type LedgerAccountCategoryId = typeof LedgerAccountCategoryId.Type;
 /** Ledger and Category identifiers in an item route. */
 const LedgerAccountCategoryIdParameters = Schema.Struct({

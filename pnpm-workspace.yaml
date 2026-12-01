@@ -12,4 +12,4 @@ allowBuilds:
 
 overrides:
   tsx: "4.23.15"
-  "@effect/platform-node-shared": "4.0.0-rc.112"
+  "@effect/platform-node-shared": "4.1.7"

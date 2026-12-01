@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { HttpApiBuilder, HttpApiSchema } from "effect/unstable/httpapi";
+import { HttpApiBuilder, HttpApiSchema } from "effect/http-api";
 import { LedgerApi } from "@/api";
 import { requirePermissions } from "@/auth";
 import type { OrgID } from "@/lib/ids";

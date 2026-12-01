@@ -2,7 +2,7 @@ import { Schema } from "effect";
 import { defaultedQueryNumber } from "@/lib/ListQuery";
 import { OmittedWhenUndefined } from "@/lib/schema";
 
-const OrganizationIdSchema = Schema.String.check(Schema.isPattern(/^org_[0-9a-z]{26}$/));
+const OrganizationIdSchema = Schema.String.check(Schema.isPattern(/^org_[0-9a-z]{26}$/u));
 const OrganizationIdParameters = Schema.Struct({ orgId: OrganizationIdSchema });
 const OrganizationListQuery = Schema.Struct({
 	offset: defaultedQueryNumber(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)), 0),

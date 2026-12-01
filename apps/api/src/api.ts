@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { HttpApi, HttpApiMiddleware, OpenApi, type HttpApiError } from "effect/unstable/httpapi";
+import { HttpApi, HttpApiMiddleware, OpenApi, type HttpApiError } from "effect/http-api";
 import { Authentication } from "@/auth";
 import { CategoriesApi } from "@/domains/ledgers/accounts/categories/LedgerAccountCategoryApi";
 import { AccountsApi } from "@/domains/ledgers/accounts/AccountApi";

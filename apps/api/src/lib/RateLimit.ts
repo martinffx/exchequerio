@@ -1,7 +1,7 @@
 import { Duration, Effect, Layer } from "effect";
-import { HttpApiMiddleware } from "effect/unstable/httpapi";
-import { HttpServerResponse } from "effect/unstable/http";
-import { RateLimiter } from "effect/unstable/persistence";
+import { HttpApiMiddleware } from "effect/http-api";
+import { HttpServerResponse } from "effect/http";
+import { RateLimiter } from "effect/persistence";
 import { CurrentToken } from "@/auth";
 import { TooManyRequestsApiError } from "@/lib/ApiContract";
 import { TooManyRequestsError } from "@/lib/errors";

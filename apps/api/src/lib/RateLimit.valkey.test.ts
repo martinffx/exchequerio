@@ -1,6 +1,6 @@
 import { type AddressInfo, createServer, type Socket } from "node:net";
 import { Effect, ManagedRuntime } from "effect";
-import { RateLimiter } from "effect/unstable/persistence";
+import { RateLimiter } from "effect/persistence";
 import Redis from "ioredis";
 import { describe, expect, it } from "vitest";
 import { Config } from "@/config";

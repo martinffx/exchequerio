@@ -5,11 +5,11 @@ const INT64_MIN = -9223372036854775808n;
 const INT64_MAX = 9223372036854775807n;
 const amountPattern = "^(0|-?[1-9][0-9]*)$";
 const AmountSchema = Schema.String.check(
-	Schema.isPattern(new RegExp(amountPattern)),
+	Schema.isPattern(new RegExp(amountPattern, "u")),
 	Schema.isMaxLength(20)
 ).annotate({ description: "Signed 64-bit integer minor units, encoded as a decimal string." });
 const PositiveAmountSchema = Schema.String.check(
-	Schema.isPattern(/^[1-9][0-9]*$/),
+	Schema.isPattern(/^[1-9][0-9]*$/u),
 	Schema.isMaxLength(19)
 ).annotate({
 	description:
@@ -17,7 +17,7 @@ const PositiveAmountSchema = Schema.String.check(
 });
 
 function parseAmount(value: string): bigint {
-	if (!new RegExp(amountPattern).test(value) || value.length > 20) {
+	if (!new RegExp(amountPattern, "u").test(value) || value.length > 20) {
 		throw new BadRequestError("Amount must be a canonical decimal integer string");
 	}
 	const amount = BigInt(value);

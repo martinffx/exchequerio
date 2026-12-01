@@ -6,7 +6,7 @@ import { MetadataSchema, OmittedWhenUndefined } from "@/lib/schema";
 import { LedgerIdSchema } from "../LedgerSchema";
 
 /** Canonical Account TypeID used by Account and Settlement routes. */
-const AccountIdSchema = Schema.String.check(Schema.isPattern(/^lat_[0-7][0-9a-hjkmnp-tv-z]{25}$/));
+const AccountIdSchema = Schema.String.check(Schema.isPattern(/^lat_[0-7][0-9a-hjkmnp-tv-z]{25}$/u));
 const AccountCollectionParameters = Schema.Struct({ ledgerId: LedgerIdSchema });
 const AccountItemParameters = Schema.Struct({
 	ledgerId: LedgerIdSchema,

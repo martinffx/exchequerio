@@ -1,5 +1,5 @@
-import { Effect, Fiber, Layer } from "effect";
-import { Redis } from "effect/unstable/persistence";
+import { Context, Effect, Fiber, Layer, Tracer } from "effect";
+import { Redis } from "effect/persistence";
 import { RedisJobStore } from "effect-mq/redis";
 import { Redis as IoRedis, type RedisOptions } from "ioredis";
 
@@ -12,13 +12,26 @@ export const withValkeySpan = <A, E, R>(
 	effect: Effect.Effect<A, E, R>
 ): Effect.Effect<A, E, R> =>
 	Effect.suspend(() => {
-		if (Fiber.getCurrent()?.currentSpan === undefined) return effect;
+		const fiber = Fiber.getCurrent();
+		if (fiber === undefined || Context.getOrUndefined(fiber.context, Tracer.ParentSpan) === undefined)
+			return effect;
 		const operation = command.toUpperCase();
 		return Effect.withSpan(effect, `valkey.${operation}`, {
 			kind: "client",
 			attributes: { "db.system.name": "valkey", "db.operation.name": operation },
 		});
 	});
+
+const sendWith =
+	(connection: IoRedis) =>
+	<A = unknown>(command: string, ...args: ReadonlyArray<string>) =>
+		withValkeySpan(
+			command,
+			Effect.tryPromise({
+				try: () => connection.call(command, ...args) as Promise<A>,
+				catch: cause => new Redis.RedisError({ cause }),
+			})
+		);
 
 /** Builds the Effect Redis layer over ioredis; `overrides` are merged over the default options. */
 export const makeRedisLayer = (valkeyUrl: string, overrides: RedisOptions = {}) =>
@@ -40,14 +53,13 @@ export const makeRedisLayer = (valkeyUrl: string, overrides: RedisOptions = {}) 
 				connection => Effect.sync(() => connection.disconnect())
 			);
 			return yield* Redis.make({
-				send: <A = unknown>(command: string, ...args: ReadonlyArray<string>) =>
-					withValkeySpan(
-						command,
-						Effect.tryPromise({
-							try: () => client.call(command, ...args) as Promise<A>,
-							catch: cause => new Redis.RedisError({ cause }),
-						})
-					),
+				send: sendWith(client),
+				// Dedicated connections behind `reserve`; closing one fails its in-flight command.
+				connect: Effect.sync(() => {
+					const connection = client.duplicate();
+					connection.on("error", () => undefined);
+					return { send: sendWith(connection), close: Effect.sync(() => connection.disconnect()) };
+				}),
 				subscribe: (channel, onMessage) =>
 					Effect.gen(function* () {
 						const subscriber = yield* Effect.acquireRelease(

@@ -1,12 +1,10 @@
 import { PgClient } from "@effect/sql-pg";
 import * as PgDrizzle from "drizzle-orm/effect-postgres";
-import { Context, Effect, Layer } from "effect";
-import { Pool, types } from "pg";
+import { Context, Effect, Layer, Redacted } from "effect";
+import * as Reactivity from "effect/reactivity/Reactivity";
 import { schemaRelations } from "./schema";
 
 type EffectDrizzleDatabase = PgDrizzle.EffectPgDatabase<typeof schemaRelations>;
-
-const drizzleParsedTypeIds = new Set([1184, 1114, 1082, 1186, 1231, 1115, 1185, 1187, 1182]);
 
 abstract class Database {
 	abstract readonly effectDb: EffectDrizzleDatabase;
@@ -14,57 +12,38 @@ abstract class Database {
 
 const DatabaseTag = Context.Service<Database>("Database");
 
-type PoolFactory = (connectionString: string) => Pool;
-
-const defaultPoolFactory: PoolFactory = connectionString =>
-	new Pool({ connectionString, connectionTimeoutMillis: 2_000 });
+type DatabaseOptions = {
+	/** Upper bound on pooled connections; defaults to 10. */
+	readonly maxConnections?: number;
+};
 
 class DatabaseLive extends Database {
-	constructor(
-		private readonly pool: Pool,
-		readonly effectDb: EffectDrizzleDatabase
-	) {
+	constructor(readonly effectDb: EffectDrizzleDatabase) {
 		super();
-	}
-
-	close(): Effect.Effect<void> {
-		return Effect.tryPromise({
-			try: () => this.pool.end(),
-			catch: error => error,
-		}).pipe(Effect.catch(error => Effect.logWarning("PostgreSQL pool shutdown failed", { error })));
 	}
 }
 
-const makeDatabaseLive = (connectionString: string, createPool: PoolFactory = defaultPoolFactory) =>
+/**
+ * The pool is owned by the layer scope and closes with it. `acquireTimeout` bounds a checkout
+ * including opening a new connection, so an unreachable database fails in 2 seconds.
+ * Drizzle casts timestamp, date and interval columns to text itself, so no custom type codecs are registered.
+ */
+const makeDatabaseLive = (connectionString: string, options: DatabaseOptions = {}) =>
 	Layer.effect(
 		DatabaseTag,
 		Effect.gen(function* () {
-			const pool = yield* Effect.acquireRelease(
-				Effect.sync(() => createPool(connectionString)),
-				pool =>
-					Effect.tryPromise({
-						try: () => pool.end(),
-						catch: error => error,
-					}).pipe(Effect.catch(error => Effect.logWarning("PostgreSQL pool shutdown failed", { error })))
-			);
-			const pgClientLayer = PgClient.layerFrom(
-				PgClient.fromPool({
-					acquire: Effect.succeed(pool),
-					types: {
-						getTypeParser: (typeId, format) => {
-							const parser = types.getTypeParser(typeId, format) as (value: string) => unknown;
-							return drizzleParsedTypeIds.has(typeId) ? (value: string) => value : parser;
-						},
-					},
-				})
-			);
+			const pgClient = yield* PgClient.make({
+				url: Redacted.make(connectionString),
+				maxConnections: options.maxConnections ?? 10,
+				acquireTimeout: "2 seconds",
+			}).pipe(Effect.provide(Reactivity.layer), Effect.orDie);
 			const effectDb = yield* PgDrizzle.makeWithDefaults({ relations: schemaRelations }).pipe(
-				Effect.provide(pgClientLayer),
+				Effect.provideService(PgClient.PgClient, pgClient),
 				Effect.orDie
 			);
-			return new DatabaseLive(pool, effectDb);
+			return new DatabaseLive(effectDb);
 		})
 	);
 
-export type { EffectDrizzleDatabase, PoolFactory };
+export type { DatabaseOptions, EffectDrizzleDatabase };
 export { Database, DatabaseLive, DatabaseTag, makeDatabaseLive };
