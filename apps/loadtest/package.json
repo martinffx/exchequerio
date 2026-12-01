@@ -6,7 +6,7 @@
 	"scripts": {
 		"token": "tsx src/node/token.ts",
 		"smoke": "mkdir -p results && K6_NEW_MACHINE_READABLE_SUMMARY=false LOADTEST_PROFILE=${LOADTEST_PROFILE:-smoke} k6 run src/k6/main.ts",
-		"run": "pnpm run token && pnpm run smoke && pnpm run verify",
+		"run": "pnpm run token && { pnpm run smoke; k=$?; pnpm run verify; v=$?; [ $k -eq 0 ] && [ $v -eq 0 ]; }",
 		"verify": "tsx src/node/verify.ts",
 		"test": "vitest run",
 		"test:ci": "vitest run",
