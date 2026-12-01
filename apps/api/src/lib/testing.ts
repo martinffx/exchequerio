@@ -25,7 +25,7 @@ import {
 } from "@/domains/ledgers/transactions/LedgerTransactionService";
 import { type OrganizationService, OrganizationServiceTag } from "@/domains/organizations";
 import { ServerConfigTag } from "@/runtime";
-import { appLayer } from "@/server";
+import { appLayer, routerServeOptions } from "@/server";
 
 /** Partial service stubs by service; a test casts what it supplies (`as unknown as XService`). */
 type TestStubs = {
@@ -80,7 +80,7 @@ const makeTestWebHandler = (
 ) =>
 	HttpRouter.toWebHandler(
 		Layer.provideMerge(appLayer.pipe(Layer.provide(testServicesLayer(stubs))), extra),
-		{ disableLogger: true }
+		routerServeOptions
 	);
 
 /** Builds scoped bearer tokens for one organization. */
