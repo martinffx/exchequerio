@@ -89,7 +89,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -145,7 +146,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -201,7 +203,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -258,7 +260,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -315,7 +317,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -372,7 +374,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -428,7 +431,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -485,7 +488,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -589,7 +592,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -645,7 +649,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -701,7 +706,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -758,7 +763,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -815,7 +820,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -872,7 +877,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -928,7 +934,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -985,7 +991,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -1082,7 +1088,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -1138,7 +1145,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -1194,7 +1202,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -1251,7 +1259,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -1308,7 +1316,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -1365,7 +1373,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -1421,7 +1430,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -1478,7 +1487,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -1582,7 +1591,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -1638,7 +1648,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -1694,7 +1705,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -1751,7 +1762,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -1808,7 +1819,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -1864,7 +1876,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -1921,7 +1933,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -2028,7 +2040,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -2084,7 +2097,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -2140,7 +2154,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -2197,7 +2211,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -2254,7 +2268,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -2311,7 +2325,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -2367,7 +2382,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -2424,7 +2439,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -2531,7 +2546,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -2587,7 +2603,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -2643,7 +2660,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -2700,7 +2717,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -2757,7 +2774,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -2814,7 +2831,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -2870,7 +2888,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -2927,7 +2945,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -2963,7 +2981,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "offset",
         "required": false,
         "schema": {
-          "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+          "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
           "type": "string",
         },
       },
@@ -2972,7 +2990,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "limit",
         "required": false,
         "schema": {
-          "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+          "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
           "type": "string",
         },
       },
@@ -3042,7 +3060,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -3098,7 +3117,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -3154,7 +3174,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -3211,7 +3231,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -3268,7 +3288,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -3324,7 +3345,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -3381,7 +3402,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -3488,7 +3509,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -3544,7 +3566,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -3600,7 +3623,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -3657,7 +3680,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -3714,7 +3737,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -3771,7 +3794,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -3827,7 +3851,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -3884,7 +3908,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -3991,7 +4015,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -4047,7 +4072,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -4103,7 +4129,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -4160,7 +4186,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -4217,7 +4243,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -4274,7 +4300,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -4330,7 +4357,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -4387,7 +4414,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -4501,7 +4528,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -4557,7 +4585,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -4613,7 +4642,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -4670,7 +4699,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -4727,7 +4756,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -4784,7 +4813,8 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "type": "integer",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
             },
           },
         },
@@ -4840,7 +4870,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },
@@ -4897,7 +4927,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           "retry-after": {
             "required": false,
             "schema": {
-              "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
               "type": "string",
             },
           },

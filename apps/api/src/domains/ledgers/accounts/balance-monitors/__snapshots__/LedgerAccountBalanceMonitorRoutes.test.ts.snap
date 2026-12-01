@@ -30,7 +30,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
           "name": "offset",
           "required": false,
           "schema": {
-            "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+            "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
             "type": "string",
           },
         },
@@ -39,7 +39,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
           "name": "limit",
           "required": false,
           "schema": {
-            "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+            "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
             "type": "string",
           },
         },
@@ -129,6 +129,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
                       "type": "string",
                     },
                     "lockVersion": {
+                      "maximum": 9007199254740991,
                       "minimum": 1,
                       "type": "integer",
                     },
@@ -225,7 +226,8 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "type": "integer",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+                "type": "string",
               },
             },
           },
@@ -281,7 +283,8 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "type": "integer",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+                "type": "string",
               },
             },
           },
@@ -337,7 +340,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
                 "type": "string",
               },
             },
@@ -394,7 +397,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
                 "type": "string",
               },
             },
@@ -451,7 +454,8 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "type": "integer",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+                "type": "string",
               },
             },
           },
@@ -507,7 +511,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
                 "type": "string",
               },
             },
@@ -564,7 +568,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
                 "type": "string",
               },
             },
@@ -791,6 +795,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
                     "type": "string",
                   },
                   "lockVersion": {
+                    "maximum": 9007199254740991,
                     "minimum": 1,
                     "type": "integer",
                   },
@@ -885,7 +890,8 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "type": "integer",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+                "type": "string",
               },
             },
           },
@@ -941,7 +947,8 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "type": "integer",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+                "type": "string",
               },
             },
           },
@@ -997,7 +1004,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
                 "type": "string",
               },
             },
@@ -1054,7 +1061,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
                 "type": "string",
               },
             },
@@ -1111,7 +1118,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
                 "type": "string",
               },
             },
@@ -1168,7 +1175,8 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "type": "integer",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+                "type": "string",
               },
             },
           },
@@ -1224,7 +1232,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
                 "type": "string",
               },
             },
@@ -1281,7 +1289,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
                 "type": "string",
               },
             },
@@ -1387,7 +1395,8 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "type": "integer",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+                "type": "string",
               },
             },
           },
@@ -1443,7 +1452,8 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "type": "integer",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+                "type": "string",
               },
             },
           },
@@ -1499,7 +1509,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
                 "type": "string",
               },
             },
@@ -1556,7 +1566,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
                 "type": "string",
               },
             },
@@ -1613,7 +1623,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
                 "type": "string",
               },
             },
@@ -1670,7 +1680,8 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "type": "integer",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+                "type": "string",
               },
             },
           },
@@ -1726,7 +1737,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
                 "type": "string",
               },
             },
@@ -1783,7 +1794,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
                 "type": "string",
               },
             },
@@ -1916,6 +1927,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
                     "type": "string",
                   },
                   "lockVersion": {
+                    "maximum": 9007199254740991,
                     "minimum": 1,
                     "type": "integer",
                   },
@@ -2010,7 +2022,8 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "type": "integer",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+                "type": "string",
               },
             },
           },
@@ -2066,7 +2079,8 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "type": "integer",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+                "type": "string",
               },
             },
           },
@@ -2122,7 +2136,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
                 "type": "string",
               },
             },
@@ -2179,7 +2193,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
                 "type": "string",
               },
             },
@@ -2236,7 +2250,8 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "type": "integer",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+                "type": "string",
               },
             },
           },
@@ -2292,7 +2307,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
                 "type": "string",
               },
             },
@@ -2349,7 +2364,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
                 "type": "string",
               },
             },
@@ -2584,6 +2599,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
                     "type": "string",
                   },
                   "lockVersion": {
+                    "maximum": 9007199254740991,
                     "minimum": 1,
                     "type": "integer",
                   },
@@ -2678,7 +2694,8 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "type": "integer",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+                "type": "string",
               },
             },
           },
@@ -2734,7 +2751,8 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "type": "integer",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+                "type": "string",
               },
             },
           },
@@ -2790,7 +2808,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
                 "type": "string",
               },
             },
@@ -2847,7 +2865,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
                 "type": "string",
               },
             },
@@ -2904,7 +2922,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
                 "type": "string",
               },
             },
@@ -2961,7 +2979,8 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "type": "integer",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+                "type": "string",
               },
             },
           },
@@ -3017,7 +3036,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
                 "type": "string",
               },
             },
@@ -3074,7 +3093,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
             "retry-after": {
               "required": false,
               "schema": {
-                "pattern": "^[+-]?\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?$",
+                "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
                 "type": "string",
               },
             },
