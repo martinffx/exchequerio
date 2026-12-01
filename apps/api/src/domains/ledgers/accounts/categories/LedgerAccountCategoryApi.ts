@@ -5,6 +5,7 @@ import {
 	NotFoundApiError,
 	operation,
 	throttledErrors,
+	throttledPayloadErrors,
 } from "@/lib/ApiContract";
 import { PaginationQuery } from "@/lib/schema";
 import { Schema } from "effect";
@@ -54,7 +55,7 @@ const CategoriesApi = HttpApiGroup.make("categories")
 			params: LedgerIdParameters,
 			payload: LedgerAccountCategoryRequest,
 			success: LedgerAccountCategoryResponse,
-			error: [NotFoundApiError, ConflictApiError, ...throttledErrors],
+			error: [NotFoundApiError, ConflictApiError, ...throttledPayloadErrors],
 		}).annotateMerge(
 			describedOperation("createLedgerAccountCategory", "Create Ledger Account Category")
 		),
@@ -62,7 +63,7 @@ const CategoriesApi = HttpApiGroup.make("categories")
 			params: LedgerAccountCategoryIdParams,
 			payload: LedgerAccountCategoryRequest,
 			success: LedgerAccountCategoryResponse,
-			error: [NotFoundApiError, ConflictApiError, ...throttledErrors],
+			error: [NotFoundApiError, ConflictApiError, ...throttledPayloadErrors],
 		}).annotateMerge(
 			describedOperation("updateLedgerAccountCategory", "Update Ledger Account Category")
 		),

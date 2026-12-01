@@ -1,6 +1,12 @@
 import { Schema } from "effect";
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
-import { commonErrors, ConflictApiError, NotFoundApiError, operation } from "@/lib/ApiContract";
+import {
+	commonErrors,
+	ConflictApiError,
+	NotFoundApiError,
+	operation,
+	payloadErrors,
+} from "@/lib/ApiContract";
 import {
 	TransactionCollectionParameters,
 	TransactionCreateHeaders,
@@ -32,14 +38,14 @@ const TransactionsApi = HttpApiGroup.make("transactions")
 			success: HttpApiSchema.WithHeaders(TransactionResponse.pipe(HttpApiSchema.status(201)), {
 				location: Schema.String,
 			}),
-			error: [NotFoundApiError, ConflictApiError, ...commonErrors],
+			error: [NotFoundApiError, ConflictApiError, ...payloadErrors],
 		}).annotateMerge(operation("createLedgerTransaction", "Create a Ledger Transaction")),
 		HttpApiEndpoint.put("update", "/ledgers/:ledgerId/transactions/:transactionId", {
 			params: TransactionItemParameters,
 			headers: TransactionCreateHeaders,
 			payload: TransactionUpdateRequest,
 			success: TransactionResponse,
-			error: [NotFoundApiError, ConflictApiError, ...commonErrors],
+			error: [NotFoundApiError, ConflictApiError, ...payloadErrors],
 		}).annotateMerge(operation("updateLedgerTransaction", "Update a Ledger Transaction")),
 		HttpApiEndpoint.post("post", "/ledgers/:ledgerId/transactions/:transactionId/post", {
 			params: TransactionItemParameters,

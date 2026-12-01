@@ -1,6 +1,12 @@
 import { Schema } from "effect";
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
-import { ConflictApiError, NotFoundApiError, operation, throttledErrors } from "@/lib/ApiContract";
+import {
+	ConflictApiError,
+	NotFoundApiError,
+	operation,
+	throttledErrors,
+	throttledPayloadErrors,
+} from "@/lib/ApiContract";
 import {
 	LedgerAccountSettlementCollectionParameters,
 	LedgerAccountSettlementEntriesRequest,
@@ -50,7 +56,7 @@ const SettlementsApi = HttpApiGroup.make("settlements")
 				{ location: Schema.String }
 			),
 			// The service fails with 404 when the settled Account is missing.
-			error: [NotFoundApiError, ConflictApiError, ...throttledErrors],
+			error: [NotFoundApiError, ConflictApiError, ...throttledPayloadErrors],
 		}).annotateMerge(
 			operation(
 				"createLedgerAccountSettlement",
@@ -63,7 +69,7 @@ const SettlementsApi = HttpApiGroup.make("settlements")
 			headers: LedgerAccountSettlementWriteHeaders,
 			payload: LedgerAccountSettlementPatchRequest,
 			success: LedgerAccountSettlementResponse,
-			error: [NotFoundApiError, ConflictApiError, ...throttledErrors],
+			error: [NotFoundApiError, ConflictApiError, ...throttledPayloadErrors],
 		}).annotateMerge(
 			operation(
 				"patchLedgerAccountSettlement",
@@ -76,7 +82,7 @@ const SettlementsApi = HttpApiGroup.make("settlements")
 			headers: LedgerAccountSettlementWriteHeaders,
 			payload: LedgerAccountSettlementEntriesRequest,
 			success: HttpApiSchema.NoContent,
-			error: [NotFoundApiError, ConflictApiError, ...throttledErrors],
+			error: [NotFoundApiError, ConflictApiError, ...throttledPayloadErrors],
 		}).annotateMerge(
 			operation(
 				"addLedgerAccountSettlementEntries",
@@ -89,7 +95,7 @@ const SettlementsApi = HttpApiGroup.make("settlements")
 			headers: LedgerAccountSettlementWriteHeaders,
 			payload: LedgerAccountSettlementEntriesRequest,
 			success: HttpApiSchema.NoContent,
-			error: [NotFoundApiError, ConflictApiError, ...throttledErrors],
+			error: [NotFoundApiError, ConflictApiError, ...throttledPayloadErrors],
 		}).annotateMerge(
 			operation(
 				"removeLedgerAccountSettlementEntries",

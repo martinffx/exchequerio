@@ -4,6 +4,7 @@ import { HttpApiSchema, OpenApi } from "effect/http-api";
 import {
 	BadRequestError,
 	ConflictError,
+	ContentTooLargeError,
 	ForbiddenError,
 	type HttpError,
 	type HttpErrorOptions,
@@ -103,6 +104,12 @@ const ConflictApiError = encodeProblem(
 	409,
 	(m, o) => new ConflictError(m, o)
 );
+const ContentTooLargeApiError = encodeProblem(
+	ContentTooLargeError,
+	"CONTENT_TOO_LARGE",
+	413,
+	(m, o) => new ContentTooLargeError(m, o)
+);
 const TooManyRequestsApiError = encodeProblem(
 	TooManyRequestsError,
 	"TOO_MANY_REQUESTS",
@@ -145,6 +152,10 @@ const throttledErrors = [
 	ServiceUnavailableApiError,
 ] as const;
 
+/** Operations that take a payload also declare the 413 the edge renders for a body over the limit. */
+const payloadErrors = [ContentTooLargeApiError, ...commonErrors] as const;
+const throttledPayloadErrors = [ContentTooLargeApiError, ...throttledErrors] as const;
+
 /** Renders an HttpError as an RFC 9457 problem response, with retry-after when the error carries one. */
 const problemResponse = (error: HttpError) =>
 	HttpServerResponse.jsonUnsafe(error.toProblemDetail(), {
@@ -167,14 +178,17 @@ export {
 	BadRequestApiError,
 	commonErrors,
 	ConflictApiError,
+	ContentTooLargeApiError,
 	describedOperation,
 	ForbiddenApiError,
 	InternalServerApiError,
 	NotFoundApiError,
 	operation,
+	payloadErrors,
 	problemResponse,
 	ServiceUnavailableApiError,
 	throttledErrors,
+	throttledPayloadErrors,
 	TooManyRequestsApiError,
 	UnauthorizedApiError,
 };

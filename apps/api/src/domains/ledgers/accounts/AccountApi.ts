@@ -1,6 +1,12 @@
 import { Schema } from "effect";
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
-import { commonErrors, ConflictApiError, NotFoundApiError, operation } from "@/lib/ApiContract";
+import {
+	commonErrors,
+	ConflictApiError,
+	NotFoundApiError,
+	operation,
+	payloadErrors,
+} from "@/lib/ApiContract";
 import {
 	AccountCollectionParameters,
 	AccountCreateRequest,
@@ -29,13 +35,13 @@ const AccountsApi = HttpApiGroup.make("accounts")
 			success: HttpApiSchema.WithHeaders(AccountResponse.pipe(HttpApiSchema.status(201)), {
 				location: Schema.String,
 			}),
-			error: [NotFoundApiError, ConflictApiError, ...commonErrors],
+			error: [NotFoundApiError, ConflictApiError, ...payloadErrors],
 		}).annotateMerge(operation("createLedgerAccount", "Create a Ledger Account")),
 		HttpApiEndpoint.put("update", "/ledgers/:ledgerId/accounts/:accountId", {
 			params: AccountItemParameters,
 			payload: AccountUpdateRequest,
 			success: AccountResponse,
-			error: [NotFoundApiError, ConflictApiError, ...commonErrors],
+			error: [NotFoundApiError, ConflictApiError, ...payloadErrors],
 		}).annotateMerge(operation("updateLedgerAccount", "Replace a Ledger Account")),
 		HttpApiEndpoint.delete("delete", "/ledgers/:ledgerId/accounts/:accountId", {
 			params: AccountItemParameters,
