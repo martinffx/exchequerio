@@ -69,7 +69,8 @@ they do not perform I/O. Code that owns I/O also owns its operational failure tr
 - Public documentation uses Docusaurus under `apps/docs`.
 
 API import boundaries are linted from `.oxlintrc.json`. New API source files must be classified
-into an element there; `boundaries/no-unknown-files` fails lint for any unclassified file. Only
+into a file category in `boundaries/files`, with their allowed imports added as a
+`boundaries/dependencies` policy; `boundaries/no-unknown-files` fails lint for any unclassified file. Only
 tests and benchmarks may import the test harness, and only API contracts, routes, and application
 shell modules may import the HTTP transport framework.
 

@@ -12,7 +12,7 @@ Real-time double-entry ledger systems for PSPs, Marketplaces, and anyone who nee
 ## Quick Start
 
 ```bash
-# Prerequisites: Node.js 24, pnpm 11.18+, Docker
+# Prerequisites: Node.js 26, pnpm 11.18+, Docker
 
 pnpm install
 cp apps/api/.env.example apps/api/.env
