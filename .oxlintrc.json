@@ -2025,6 +2025,13 @@
 				"boundaries/no-unknown-files": "off",
 				"boundaries/no-unknown-dependencies": "off"
 			}
+		},
+		{
+			"files": ["apps/loadtest/**/*"],
+			"rules": {
+				"boundaries/no-unknown-files": "off",
+				"boundaries/no-unknown": "off"
+			}
 		}
 	]
 }
