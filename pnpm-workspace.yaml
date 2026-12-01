@@ -11,5 +11,5 @@ allowBuilds:
   unrs-resolver: false
 
 overrides:
-  tsx: "4.20.6"
+  tsx: "4.23.15"
   "@effect/platform-node-shared": "4.0.0-rc.112"

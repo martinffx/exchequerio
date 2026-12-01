@@ -174,15 +174,14 @@ class LedgerAccountCategoryRepoLive implements LedgerAccountCategoryRepo {
 			)
 		).pipe(
 			Effect.mapError(mapCategoryInfrastructureError),
-			Effect.flatMap(
-				(rows): Effect.Effect<CategoryBalances, CategoryBalancesRepositoryError> =>
-					rows.length === 0
-						? Effect.fail(new CategoryNotFound(`Category not found: ${categoryId.toString()}`))
-						: Effect.try({
-								try: () => LedgerAccountCategoryEntity.balancesFromRecord(rows[0]),
-								catch: cause =>
-									cause instanceof ConflictError ? cause : new CategoryPersistenceDecodingFailure(cause),
-							})
+			Effect.flatMap((rows): Effect.Effect<CategoryBalances, CategoryBalancesRepositoryError> =>
+				rows.length === 0
+					? Effect.fail(new CategoryNotFound(`Category not found: ${categoryId.toString()}`))
+					: Effect.try({
+							try: () => LedgerAccountCategoryEntity.balancesFromRecord(rows[0]),
+							catch: cause =>
+								cause instanceof ConflictError ? cause : new CategoryPersistenceDecodingFailure(cause),
+						})
 			),
 			Effect.withSpan("LedgerAccountCategoryRepo.getLedgerAccountCategoryBalances")
 		);

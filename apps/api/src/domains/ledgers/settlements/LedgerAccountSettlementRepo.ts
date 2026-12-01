@@ -532,11 +532,13 @@ class LedgerAccountSettlementRepoLive {
 							new ConflictError("Settlement accounting has not completed the intended transition")
 						);
 					if (target === "voided") yield* db.delete(Links).where(eq(Links.settlementId, encodeUuid(id)));
-					yield* db
-						.update(Settlements)
-						// oxlint-disable-next-line unicorn/no-null -- Clear the persisted processing target.
-						.set({ status: target, targetStatus: null, updated: now.toJSDate() })
-						.where(scope(org, ledger, id));
+					yield* (
+						db
+							.update(Settlements)
+							// oxlint-disable-next-line unicorn/no-null -- Clear the persisted processing target.
+							.set({ status: target, targetStatus: null, updated: now.toJSDate() })
+							.where(scope(org, ledger, id))
+					);
 					return new LedgerAccountSettlementEntity({
 						...settlement.data,
 						status: target,
