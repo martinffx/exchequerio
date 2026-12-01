@@ -1,0 +1,29 @@
+{
+	"name": "@exchequerio/loadtest",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"token": "tsx src/node/token.ts",
+		"smoke": "K6_NEW_MACHINE_READABLE_SUMMARY=false LOADTEST_PROFILE=smoke k6 run src/k6/main.ts",
+		"run": "pnpm run token && pnpm run smoke && pnpm run verify",
+		"verify": "tsx src/node/verify.ts",
+		"test": "vitest run --passWithNoTests",
+		"test:ci": "vitest run --passWithNoTests",
+		"lint": "oxlint -c ../../.oxlintrc.json ./src --max-warnings 0 --report-unused-disable-directives",
+		"format": "oxfmt ./src",
+		"format:check": "oxfmt --check ./src",
+		"types": "tsc --noEmit -p tsconfig.core.json && tsc --noEmit -p tsconfig.k6.json && tsc --noEmit -p tsconfig.node.json"
+	},
+	"dependencies": {
+		"fast-jwt": "^6.0.2",
+		"typeid-js": "^1.2.0"
+	},
+	"devDependencies": {
+		"@exchequerio/typescript-config": "workspace:*",
+		"@types/k6": "^2.4.1",
+		"@types/node": "^24.10.1",
+		"tsx": "4.20.6",
+		"vitest": "^4.0.14"
+	}
+}

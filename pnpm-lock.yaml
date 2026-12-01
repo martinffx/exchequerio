@@ -168,6 +168,31 @@ importers:
         specifier: npm:@typescript/typescript6@6.0.2
         version: '@typescript/typescript6@6.0.2'
 
+  apps/loadtest:
+    dependencies:
+      fast-jwt:
+        specifier: ^6.0.2
+        version: 6.3.1
+      typeid-js:
+        specifier: ^1.2.0
+        version: 1.2.0
+    devDependencies:
+      '@exchequerio/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@types/k6':
+        specifier: ^2.4.1
+        version: 2.4.1
+      '@types/node':
+        specifier: ^24.10.1
+        version: 24.13.3
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      vitest:
+        specifier: ^4.0.14
+        version: 4.1.10(@types/node@24.13.3)(@vitest/coverage-v8@4.1.10)(vite@6.4.3(@types/node@24.13.3)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.49.0)(tsx@4.20.6)(yaml@2.9.0))
+
   packages/typescript-config:
     devDependencies:
       '@tsconfig/node-lts':
@@ -2900,6 +2925,9 @@ packages:
 
   '@types/json5@0.0.29':
     resolution: {integrity: sha512-dRLjCWHYg4oaA77cxO64oO+7JwCwnIzkZPdrrC71jQmQtlhM556pwKo5bUzqvZndkVbeFLIIi+9TC40JNF5hNQ==}
+
+  '@types/k6@2.4.1':
+    resolution: {integrity: sha512-kzF2cGnkZJML9Nk2hIgU0d2gdCvuT5Ux/7pk3bw/rd5i5RaqbO3N28l+eFcF+vHJOwU5HoYC7LP2idtmQhi4SQ==}
 
   '@types/luxon@3.7.3':
     resolution: {integrity: sha512-pE7BSbKHiojpl4v7iEzdfFLXXJaH5RPJxI3Wr4x3HU59l83PJfhcUx4mGPWq245+DCAENAzRF/+ZoYr2tJCe/g==}
@@ -12112,6 +12140,8 @@ snapshots:
 
   '@types/json5@0.0.29':
     optional: true
+
+  '@types/k6@2.4.1': {}
 
   '@types/luxon@3.7.3': {}
 
