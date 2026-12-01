@@ -125,10 +125,6 @@ _Avoid_: Invalid balance, insufficient-funds error
 
 ## Operational ledger concepts
 
-**Statement**:
-Not a Ledger concept. Statements, invoices and other account reports are built outside the Ledger from its point-in-time Balance and Entry reads; the Ledger stores no statement snapshots.
-_Avoid_: Ledger Account Statement
-
 **Ledger Account Settlement**:
 A netting operation that selects previously unsettled Posted Entries from one Account and links them to an offsetting Ledger Transaction between that Account and a contra Account. Entries not selected remain eligible, each Entry belongs to at most one active or Posted Settlement, and voiding a Pending Settlement releases its Entries.
 _Avoid_: Bank settlement, payment settlement
@@ -162,6 +158,10 @@ _Avoid_: Credit mint, reserve account
 
 **External Settlement**:
 The completion state of a payment, bank transfer, or security trade in the system responsible for that activity. It may be linked to Ledger resources by External Reference but is not a Ledger Transaction status or timestamp.
+
+**Statement**:
+A periodic report of an Account's Entries and Balances produced by a system built on the Ledger, such as billing. The Ledger stores no statement snapshots; Statement is not a Ledger primitive.
+_Avoid_: Ledger Account Statement
 
 **Valuation**:
 The external conversion of an Asset Amount into another Asset or reporting currency using a market price or exchange rate. The Ledger stores balanced Amounts by Asset and does not calculate valuation, foreign-exchange rates, or mark-to-market positions.
