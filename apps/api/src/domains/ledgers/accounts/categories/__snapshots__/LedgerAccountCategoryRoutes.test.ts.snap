@@ -826,6 +826,63 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           },
         },
       },
+      "413": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "detail": {
+                  "type": "string",
+                },
+                "instance": {
+                  "type": "string",
+                },
+                "retryable": {
+                  "type": "boolean",
+                },
+                "status": {
+                  "enum": [
+                    413,
+                  ],
+                  "type": "number",
+                },
+                "title": {
+                  "type": "string",
+                },
+                "traceId": {
+                  "type": "string",
+                },
+                "type": {
+                  "enum": [
+                    "CONTENT_TOO_LARGE",
+                  ],
+                  "type": "string",
+                },
+              },
+              "required": [
+                "type",
+                "status",
+                "title",
+                "detail",
+                "instance",
+                "traceId",
+              ],
+              "type": "object",
+            },
+          },
+        },
+        "description": "ContentTooLargeError",
+        "headers": {
+          "retry-after": {
+            "required": false,
+            "schema": {
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
+            },
+          },
+        },
+      },
       "429": {
         "content": {
           "application/json": {
@@ -4752,6 +4809,63 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
           },
         },
         "description": "ConflictError",
+        "headers": {
+          "retry-after": {
+            "required": false,
+            "schema": {
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
+              "type": "string",
+            },
+          },
+        },
+      },
+      "413": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "detail": {
+                  "type": "string",
+                },
+                "instance": {
+                  "type": "string",
+                },
+                "retryable": {
+                  "type": "boolean",
+                },
+                "status": {
+                  "enum": [
+                    413,
+                  ],
+                  "type": "number",
+                },
+                "title": {
+                  "type": "string",
+                },
+                "traceId": {
+                  "type": "string",
+                },
+                "type": {
+                  "enum": [
+                    "CONTENT_TOO_LARGE",
+                  ],
+                  "type": "string",
+                },
+              },
+              "required": [
+                "type",
+                "status",
+                "title",
+                "detail",
+                "instance",
+                "traceId",
+              ],
+              "type": "object",
+            },
+          },
+        },
+        "description": "ContentTooLargeError",
         "headers": {
           "retry-after": {
             "required": false,

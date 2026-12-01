@@ -1,6 +1,12 @@
 import { Schema } from "effect";
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
-import { commonErrors, ConflictApiError, NotFoundApiError, operation } from "@/lib/ApiContract";
+import {
+	commonErrors,
+	ConflictApiError,
+	NotFoundApiError,
+	operation,
+	payloadErrors,
+} from "@/lib/ApiContract";
 import {
 	OrganizationCreateRequest,
 	OrganizationIdParameters,
@@ -26,13 +32,13 @@ const OrganizationApi = HttpApiGroup.make("organizations")
 			success: HttpApiSchema.WithHeaders(OrganizationResponse.pipe(HttpApiSchema.status(201)), {
 				location: Schema.String,
 			}),
-			error: commonErrors,
+			error: payloadErrors,
 		}).annotateMerge(operation("createOrganization", "Create an Organization")),
 		HttpApiEndpoint.put("update", "/organizations/:orgId", {
 			params: OrganizationIdParameters,
 			payload: OrganizationUpdateRequest,
 			success: OrganizationResponse,
-			error: [NotFoundApiError, ...commonErrors],
+			error: [NotFoundApiError, ...payloadErrors],
 		}).annotateMerge(operation("updateOrganization", "Update an Organization")),
 		HttpApiEndpoint.delete("delete", "/organizations/:orgId", {
 			params: OrganizationIdParameters,

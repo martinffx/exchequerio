@@ -1,6 +1,12 @@
 import { Schema } from "effect";
 import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
-import { commonErrors, ConflictApiError, NotFoundApiError, operation } from "@/lib/ApiContract";
+import {
+	commonErrors,
+	ConflictApiError,
+	NotFoundApiError,
+	operation,
+	payloadErrors,
+} from "@/lib/ApiContract";
 import {
 	AssetCreateRequest,
 	AssetIdParameters,
@@ -28,24 +34,21 @@ const AssetsApi = HttpApiGroup.make("assets")
 			success: HttpApiSchema.WithHeaders(AssetResponse.pipe(HttpApiSchema.status(201)), {
 				location: Schema.String,
 			}),
-			error: [NotFoundApiError, ConflictApiError, ...commonErrors],
-		})
-			.annotate(HttpApi.PayloadParseOptions, { onExcessProperty: "error" })
-			.annotateMerge(operation("createAsset", "Create an Asset")),
+			error: [NotFoundApiError, ConflictApiError, ...payloadErrors],
+		}).annotateMerge(operation("createAsset", "Create an Asset")),
 		HttpApiEndpoint.put("update", "/assets/:assetId", {
 			params: AssetIdParameters,
 			payload: AssetUpdateRequest,
 			success: AssetResponse,
-			error: [NotFoundApiError, ConflictApiError, ...commonErrors],
-		})
-			.annotate(HttpApi.PayloadParseOptions, { onExcessProperty: "error" })
-			.annotateMerge(operation("updateAsset", "Replace an Asset")),
+			error: [NotFoundApiError, ConflictApiError, ...payloadErrors],
+		}).annotateMerge(operation("updateAsset", "Replace an Asset")),
 		HttpApiEndpoint.delete("delete", "/assets/:assetId", {
 			params: AssetIdParameters,
 			success: HttpApiSchema.NoContent,
 			error: [NotFoundApiError, ConflictApiError, ...commonErrors],
 		}).annotateMerge(operation("deleteAsset", "Delete an Asset"))
 	)
+	.annotate(HttpApi.PayloadParseOptions, { onExcessProperty: "error" })
 	.annotateMerge(OpenApi.annotations({ title: "Assets" }));
 
 export { AssetsApi };

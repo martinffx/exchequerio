@@ -2,6 +2,7 @@ import { Schema } from "effect";
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
 import {
 	ConflictApiError,
+	ContentTooLargeApiError,
 	describedOperation,
 	NotFoundApiError,
 	throttledErrors,
@@ -43,7 +44,7 @@ const BalanceMonitorsApi = HttpApiGroup.make("balanceMonitors")
 			params: AccountItemParameters,
 			payload: LedgerAccountBalanceMonitorRequest,
 			success: LedgerAccountBalanceMonitorResponse,
-			error: writeErrors,
+			error: [ContentTooLargeApiError, ...writeErrors],
 		}).annotateMerge(
 			describedOperation("createLedgerAccountBalanceMonitor", "Create Ledger Account Balance Monitor")
 		),
@@ -51,7 +52,7 @@ const BalanceMonitorsApi = HttpApiGroup.make("balanceMonitors")
 			params: LedgerAccountBalanceMonitorIdParameters,
 			payload: LedgerAccountBalanceMonitorUpdateRequest,
 			success: LedgerAccountBalanceMonitorResponse,
-			error: writeErrors,
+			error: [ContentTooLargeApiError, ...writeErrors],
 		}).annotateMerge(
 			describedOperation("updateLedgerAccountBalanceMonitor", "Update Ledger Account Balance Monitor")
 		),

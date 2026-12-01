@@ -20,6 +20,7 @@ type ProblemDetail = {
 const spanOf = (fiber: Fiber.Fiber<unknown, unknown> | undefined) =>
 	fiber && Context.getOrUndefined(fiber.context, Tracer.ParentSpan);
 
+// review-decision: B3 trace ids are continued as Effect parses them — all-zero B3 ids are accepted and a 64-bit id is shown unpadded here while the exporter pads it to 32 characters. Reconsider if B3 callers need to search traces by a problem or log traceId, or if all-zero ids appear in traffic.
 /** The current span's trace id; a fresh W3C-format id (32 hex characters) when running outside any span. */
 const currentTraceId = (): string =>
 	spanOf(Fiber.getCurrent())?.traceId ?? randomBytes(16).toString("hex");
@@ -79,7 +80,7 @@ class BadRequestError extends HttpError.extend<BadRequestError>("BadRequestError
 	}
 }
 
-/** Rendered at the edge only (a body over the limit never reaches a handler), so no endpoint declares it. */
+/** Rendered at the edge (a body over the limit never reaches a handler); operations that take a payload declare it. */
 class ContentTooLargeError extends HttpError.extend<ContentTooLargeError>("ContentTooLargeError")(
 	{}
 ) {

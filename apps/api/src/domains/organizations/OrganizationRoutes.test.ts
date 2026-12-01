@@ -261,9 +261,9 @@ describe("OrganizationRoutes", () => {
 			const expected = (...codes: string[]) => [...codes, ...common].sort();
 
 			expect(statuses("/api/organizations/", "get")).toEqual(expected("200"));
-			expect(statuses("/api/organizations/", "post")).toEqual(expected("201"));
+			expect(statuses("/api/organizations/", "post")).toEqual(expected("201", "413"));
 			expect(statuses("/api/organizations/{orgId}", "get")).toEqual(expected("200", "404"));
-			expect(statuses("/api/organizations/{orgId}", "put")).toEqual(expected("200", "404"));
+			expect(statuses("/api/organizations/{orgId}", "put")).toEqual(expected("200", "404", "413"));
 			expect(statuses("/api/organizations/{orgId}", "delete")).toEqual(expected("204", "404", "409"));
 		});
 	});

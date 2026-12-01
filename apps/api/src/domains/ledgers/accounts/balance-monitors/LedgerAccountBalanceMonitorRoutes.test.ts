@@ -601,12 +601,31 @@ describe("LedgerAccountBalanceMonitorRoutes", () => {
 				"500",
 				"503",
 			]);
-			for (const id of [
-				"createLedgerAccountBalanceMonitor",
-				"updateLedgerAccountBalanceMonitor",
-				"deleteLedgerAccountBalanceMonitor",
-			])
-				expect(statuses(id)).toEqual(["200", "400", "401", "403", "404", "409", "429", "500", "503"]);
+			// Only the operations that take a body declare the 413.
+			for (const id of ["createLedgerAccountBalanceMonitor", "updateLedgerAccountBalanceMonitor"])
+				expect(statuses(id)).toEqual([
+					"200",
+					"400",
+					"401",
+					"403",
+					"404",
+					"409",
+					"413",
+					"429",
+					"500",
+					"503",
+				]);
+			expect(statuses("deleteLedgerAccountBalanceMonitor")).toEqual([
+				"200",
+				"400",
+				"401",
+				"403",
+				"404",
+				"409",
+				"429",
+				"500",
+				"503",
+			]);
 			for (const operation of operations)
 				expect(operation.tags).toEqual(["Ledger Account Balance Monitors"]);
 			expect(byId("deleteLedgerAccountBalanceMonitor")?.responses["200"]).not.toHaveProperty(
