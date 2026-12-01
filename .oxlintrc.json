@@ -29,413 +29,336 @@
 				"extensions": [".js", ".jsx", ".ts", ".tsx"]
 			}
 		},
-		"boundaries/elements": [
+		"boundaries/include": ["src/**/*", "test/bench/**/*"],
+		"boundaries/files": [
 			{
-				"type": "tests",
 				"pattern": "src/**/*.test.ts",
-				"mode": "full"
+				"category": "tests"
 			},
 			{
-				"type": "bench",
 				"pattern": "test/bench/**/*",
-				"mode": "full"
+				"category": "bench"
 			},
 			{
-				"type": "test-support",
 				"pattern": "src/lib/testing.ts",
-				"mode": "full"
+				"category": "test-support"
 			},
 			{
-				"type": "asset-composition",
 				"pattern": "src/domains/assets/index.ts",
-				"mode": "full"
+				"category": "asset-composition"
 			},
 			{
-				"type": "asset-domain",
 				"pattern": "src/domains/assets/Asset.ts",
-				"mode": "full"
+				"category": "asset-domain"
 			},
 			{
-				"type": "asset-transport",
 				"pattern": "src/domains/assets/AssetSchema.ts",
-				"mode": "full"
+				"category": "asset-transport"
 			},
 			{
-				"type": "asset-api",
 				"pattern": "src/domains/assets/AssetApi.ts",
-				"mode": "full"
+				"category": "asset-api"
 			},
 			{
-				"type": "asset-routes",
 				"pattern": "src/domains/assets/AssetRoutes.ts",
-				"mode": "full"
+				"category": "asset-routes"
 			},
 			{
-				"type": "asset-repo",
 				"pattern": "src/domains/assets/AssetRepo.ts",
-				"mode": "full"
+				"category": "asset-repo"
 			},
 			{
-				"type": "asset-service",
 				"pattern": "src/domains/assets/AssetService.ts",
-				"mode": "full"
+				"category": "asset-service"
 			},
 			{
-				"type": "category-composition",
 				"pattern": "src/domains/ledgers/accounts/categories/index.ts",
-				"mode": "full"
+				"category": "category-composition"
 			},
 			{
-				"type": "category-domain",
 				"pattern": [
 					"src/domains/ledgers/accounts/categories/LedgerAccountCategoryEntity.ts",
 					"src/domains/ledgers/accounts/categories/LedgerAccountCategoryErrors.ts"
 				],
-				"mode": "full"
+				"category": "category-domain"
 			},
 			{
-				"type": "category-repo",
 				"pattern": "src/domains/ledgers/accounts/categories/LedgerAccountCategoryRepo.ts",
-				"mode": "full"
+				"category": "category-repo"
 			},
 			{
-				"type": "category-service",
 				"pattern": "src/domains/ledgers/accounts/categories/LedgerAccountCategoryService.ts",
-				"mode": "full"
+				"category": "category-service"
 			},
 			{
-				"type": "category-routes",
 				"pattern": "src/domains/ledgers/accounts/categories/LedgerAccountCategoryRoutes.ts",
-				"mode": "full"
+				"category": "category-routes"
 			},
 			{
-				"type": "category-transport",
 				"pattern": "src/domains/ledgers/accounts/categories/LedgerAccountCategorySchema.ts",
-				"mode": "full"
+				"category": "category-transport"
 			},
 			{
-				"type": "category-api",
 				"pattern": "src/domains/ledgers/accounts/categories/LedgerAccountCategoryApi.ts",
-				"mode": "full"
+				"category": "category-api"
 			},
 			{
-				"type": "category-fixtures",
 				"pattern": "src/domains/ledgers/accounts/categories/fixtures.ts",
-				"mode": "full"
+				"category": "category-fixtures"
 			},
 			{
-				"type": "ledger-composition",
 				"pattern": "src/domains/ledgers/index.ts",
-				"mode": "full"
+				"category": "ledger-composition"
 			},
 			{
-				"type": "ledger-routes",
 				"pattern": "src/domains/ledgers/LedgerRoutes.ts",
-				"mode": "full"
+				"category": "ledger-routes"
 			},
 			{
-				"type": "ledger-service",
 				"pattern": "src/domains/ledgers/LedgerService.ts",
-				"mode": "full"
+				"category": "ledger-service"
 			},
 			{
-				"type": "ledger-repo",
 				"pattern": "src/domains/ledgers/LedgerRepo.ts",
-				"mode": "full"
+				"category": "ledger-repo"
 			},
 			{
-				"type": "ledger-domain",
 				"pattern": ["src/domains/ledgers/Ledger.ts", "src/domains/ledgers/LedgerErrors.ts"],
-				"mode": "full"
+				"category": "ledger-domain"
 			},
 			{
-				"type": "ledger-transport",
 				"pattern": "src/domains/ledgers/LedgerSchema.ts",
-				"mode": "full"
+				"category": "ledger-transport"
 			},
 			{
-				"type": "ledger-api",
 				"pattern": "src/domains/ledgers/LedgerApi.ts",
-				"mode": "full"
+				"category": "ledger-api"
 			},
 			{
-				"type": "account-composition",
 				"pattern": "src/domains/ledgers/accounts/index.ts",
-				"mode": "full"
+				"category": "account-composition"
 			},
 			{
-				"type": "account-routes",
 				"pattern": "src/domains/ledgers/accounts/AccountRoutes.ts",
-				"mode": "full"
+				"category": "account-routes"
 			},
 			{
-				"type": "account-service",
 				"pattern": "src/domains/ledgers/accounts/AccountService.ts",
-				"mode": "full"
+				"category": "account-service"
 			},
 			{
-				"type": "account-repo",
 				"pattern": "src/domains/ledgers/accounts/LedgerAccountRepo.ts",
-				"mode": "full"
+				"category": "account-repo"
 			},
 			{
-				"type": "account-domain",
 				"pattern": [
 					"src/domains/ledgers/accounts/LedgerAccount.ts",
 					"src/domains/ledgers/accounts/AccountErrors.ts"
 				],
-				"mode": "full"
+				"category": "account-domain"
 			},
 			{
-				"type": "account-transport",
 				"pattern": "src/domains/ledgers/accounts/AccountSchema.ts",
-				"mode": "full"
+				"category": "account-transport"
 			},
 			{
-				"type": "account-api",
 				"pattern": "src/domains/ledgers/accounts/AccountApi.ts",
-				"mode": "full"
+				"category": "account-api"
 			},
 			{
-				"type": "monitor-composition",
 				"pattern": "src/domains/ledgers/accounts/balance-monitors/index.ts",
-				"mode": "full"
+				"category": "monitor-composition"
 			},
 			{
-				"type": "monitor-routes",
 				"pattern": "src/domains/ledgers/accounts/balance-monitors/LedgerAccountBalanceMonitorRoutes.ts",
-				"mode": "full"
+				"category": "monitor-routes"
 			},
 			{
-				"type": "monitor-service",
 				"pattern": "src/domains/ledgers/accounts/balance-monitors/LedgerAccountBalanceMonitorService.ts",
-				"mode": "full"
+				"category": "monitor-service"
 			},
 			{
-				"type": "monitor-repo",
 				"pattern": "src/domains/ledgers/accounts/balance-monitors/LedgerAccountBalanceMonitorRepo.ts",
-				"mode": "full"
+				"category": "monitor-repo"
 			},
 			{
-				"type": "monitor-domain",
 				"pattern": [
 					"src/domains/ledgers/accounts/balance-monitors/LedgerAccountBalanceMonitor.ts",
 					"src/domains/ledgers/accounts/balance-monitors/LedgerAccountBalanceMonitorErrors.ts"
 				],
-				"mode": "full"
+				"category": "monitor-domain"
 			},
 			{
-				"type": "monitor-transport",
 				"pattern": "src/domains/ledgers/accounts/balance-monitors/LedgerAccountBalanceMonitorSchema.ts",
-				"mode": "full"
+				"category": "monitor-transport"
 			},
 			{
-				"type": "monitor-api",
 				"pattern": "src/domains/ledgers/accounts/balance-monitors/LedgerAccountBalanceMonitorApi.ts",
-				"mode": "full"
+				"category": "monitor-api"
 			},
 			{
-				"type": "monitor-capability",
 				"pattern": "src/domains/ledgers/accounts/balance-monitors/LedgerAccountBalanceMonitorJob.ts",
-				"mode": "full"
+				"category": "monitor-capability"
 			},
 			{
-				"type": "monitor-fixtures",
 				"pattern": "src/domains/ledgers/accounts/balance-monitors/fixtures.ts",
-				"mode": "full"
+				"category": "monitor-fixtures"
 			},
 			{
-				"type": "settlement-composition",
 				"pattern": "src/domains/ledgers/settlements/index.ts",
-				"mode": "full"
+				"category": "settlement-composition"
 			},
 			{
-				"type": "settlement-routes",
 				"pattern": "src/domains/ledgers/settlements/LedgerAccountSettlementRoutes.ts",
-				"mode": "full"
+				"category": "settlement-routes"
 			},
 			{
-				"type": "settlement-service",
 				"pattern": "src/domains/ledgers/settlements/LedgerAccountSettlementService.ts",
-				"mode": "full"
+				"category": "settlement-service"
 			},
 			{
-				"type": "settlement-repo",
 				"pattern": "src/domains/ledgers/settlements/LedgerAccountSettlementRepo.ts",
-				"mode": "full"
+				"category": "settlement-repo"
 			},
 			{
-				"type": "settlement-domain",
 				"pattern": [
 					"src/domains/ledgers/settlements/LedgerAccountSettlementEntity.ts",
 					"src/domains/ledgers/settlements/LedgerAccountSettlementErrors.ts"
 				],
-				"mode": "full"
+				"category": "settlement-domain"
 			},
 			{
-				"type": "settlement-transport",
 				"pattern": "src/domains/ledgers/settlements/LedgerAccountSettlementSchema.ts",
-				"mode": "full"
+				"category": "settlement-transport"
 			},
 			{
-				"type": "settlement-api",
 				"pattern": "src/domains/ledgers/settlements/LedgerAccountSettlementApi.ts",
-				"mode": "full"
+				"category": "settlement-api"
 			},
 			{
-				"type": "transaction-composition",
 				"pattern": "src/domains/ledgers/transactions/index.ts",
-				"mode": "full"
+				"category": "transaction-composition"
 			},
 			{
-				"type": "transaction-routes",
 				"pattern": "src/domains/ledgers/transactions/LedgerTransactionRoutes.ts",
-				"mode": "full"
+				"category": "transaction-routes"
 			},
 			{
-				"type": "transaction-service",
 				"pattern": "src/domains/ledgers/transactions/LedgerTransactionService.ts",
-				"mode": "full"
+				"category": "transaction-service"
 			},
 			{
-				"type": "transaction-repo",
 				"pattern": "src/domains/ledgers/transactions/LedgerTransactionRepo.ts",
-				"mode": "full"
+				"category": "transaction-repo"
 			},
 			{
-				"type": "transaction-capability",
 				"pattern": "src/domains/ledgers/transactions/LedgerTransactionIdemService.ts",
-				"mode": "full"
+				"category": "transaction-capability"
 			},
 			{
-				"type": "idempotency-capability",
 				"pattern": "src/lib/IdempotencyService.ts",
-				"mode": "full"
+				"category": "idempotency-capability"
 			},
 			{
-				"type": "transaction-domain",
 				"pattern": [
 					"src/domains/ledgers/transactions/LedgerTransaction.ts",
 					"src/domains/ledgers/transactions/LedgerTransactionEntry.ts",
 					"src/domains/ledgers/transactions/LedgerTransactionErrors.ts"
 				],
-				"mode": "full"
+				"category": "transaction-domain"
 			},
 			{
-				"type": "transaction-transport",
 				"pattern": "src/domains/ledgers/transactions/LedgerTransactionSchema.ts",
-				"mode": "full"
+				"category": "transaction-transport"
 			},
 			{
-				"type": "transaction-api",
 				"pattern": "src/domains/ledgers/transactions/LedgerTransactionApi.ts",
-				"mode": "full"
+				"category": "transaction-api"
 			},
 			{
-				"type": "organization-composition",
 				"pattern": "src/domains/organizations/index.ts",
-				"mode": "full"
+				"category": "organization-composition"
 			},
 			{
-				"type": "organization-routes",
 				"pattern": "src/domains/organizations/OrganizationRoutes.ts",
-				"mode": "full"
+				"category": "organization-routes"
 			},
 			{
-				"type": "organization-service",
 				"pattern": "src/domains/organizations/OrganizationService.ts",
-				"mode": "full"
+				"category": "organization-service"
 			},
 			{
-				"type": "organization-repo",
 				"pattern": "src/domains/organizations/OrganizationRepo.ts",
-				"mode": "full"
+				"category": "organization-repo"
 			},
 			{
-				"type": "organization-domain",
 				"pattern": [
 					"src/domains/organizations/Organization.ts",
 					"src/domains/organizations/OrganizationErrors.ts"
 				],
-				"mode": "full"
+				"category": "organization-domain"
 			},
 			{
-				"type": "organization-capability",
 				"pattern": "src/domains/organizations/OrganizationIdGenerator.ts",
-				"mode": "full"
+				"category": "organization-capability"
 			},
 			{
-				"type": "organization-transport",
 				"pattern": "src/domains/organizations/OrganizationSchema.ts",
-				"mode": "full"
+				"category": "organization-transport"
 			},
 			{
-				"type": "organization-api",
 				"pattern": "src/domains/organizations/OrganizationApi.ts",
-				"mode": "full"
+				"category": "organization-api"
 			},
 			{
-				"type": "persistence-schema",
 				"pattern": "src/db/schema.ts",
-				"mode": "full"
+				"category": "persistence-schema"
 			},
 			{
-				"type": "database",
 				"pattern": "src/db/**/*",
-				"mode": "full"
+				"category": "database"
 			},
 			{
-				"type": "api-composition",
 				"pattern": "src/api.ts",
-				"mode": "full"
+				"category": "api-composition"
 			},
 			{
-				"type": "auth",
 				"pattern": "src/auth.ts",
-				"mode": "full"
+				"category": "auth"
 			},
 			{
-				"type": "runtime",
 				"pattern": "src/runtime.ts",
-				"mode": "full"
+				"category": "runtime"
 			},
 			{
-				"type": "config",
 				"pattern": "src/config.ts",
-				"mode": "full"
+				"category": "config"
 			},
 			{
-				"type": "telemetry",
 				"pattern": "src/telemetry.ts",
-				"mode": "full"
+				"category": "telemetry"
 			},
 			{
-				"type": "server",
 				"pattern": "src/server.ts",
-				"mode": "full"
+				"category": "server"
 			},
 			{
-				"type": "entrypoint",
 				"pattern": ["src/index.ts", "src/worker.ts", "src/monitor-jobs.ts"],
-				"mode": "full"
+				"category": "entrypoint"
 			},
 			{
-				"type": "shared-ids",
 				"pattern": "src/lib/ids.ts",
-				"mode": "full"
+				"category": "shared-ids"
 			},
 			{
-				"type": "lib-errors",
 				"pattern": "src/lib/errors.ts",
-				"mode": "full"
+				"category": "lib-errors"
 			},
 			{
-				"type": "lib-contract",
 				"pattern": "src/lib/ApiContract.ts",
-				"mode": "full"
+				"category": "lib-contract"
 			},
 			{
-				"type": "lib-schema",
 				"pattern": [
 					"src/lib/schema.ts",
 					"src/lib/ListQuery.ts",
@@ -443,27 +366,31 @@
 					"src/lib/AssetSchema.ts",
 					"src/lib/IdempotencySchema.ts"
 				],
-				"mode": "full"
+				"category": "lib-schema"
 			},
 			{
-				"type": "lib-util",
 				"pattern": ["src/lib/utils.ts", "src/lib/crypto.ts", "src/lib/luxon.ts"],
-				"mode": "full"
+				"category": "lib-util"
 			},
 			{
-				"type": "lib-queues",
 				"pattern": "src/lib/queues.ts",
-				"mode": "full"
+				"category": "lib-queues"
 			},
 			{
-				"type": "lib-metrics",
 				"pattern": "src/lib/metrics.ts",
-				"mode": "full"
+				"category": "lib-metrics"
 			},
-			{ "type": "lib-ratelimit", "pattern": "src/lib/RateLimit.ts", "mode": "full" },
-			{ "type": "lib-loadshedding", "pattern": "src/lib/LoadShedding.ts", "mode": "full" }
+			{
+				"pattern": "src/lib/RateLimit.ts",
+				"category": "lib-ratelimit"
+			},
+			{
+				"pattern": "src/lib/LoadShedding.ts",
+				"category": "lib-loadshedding"
+			}
 		],
-		"boundaries/include": ["src/**/*", "test/bench/**/*"]
+		"boundaries/files-single-match": true,
+		"boundaries/dependency-nodes": ["import"]
 	},
 	"rules": {
 		"eqeqeq": "error",
@@ -540,696 +467,1563 @@
 		"typescript/restrict-template-expressions": "error",
 		"typescript/triple-slash-reference": "error",
 		"typescript/unbound-method": "off",
-		"boundaries/element-types": [
+		"boundaries/dependencies": [
 			"error",
 			{
+				"checkAllOrigins": true,
 				"default": "disallow",
-				"rules": [
-					{
-						"from": ["tests", "bench"],
-						"allow": ["*"]
-					},
-					{
-						"from": ["test-support"],
-						"allow": [
-							"auth",
-							"config",
-							"asset-service",
-							"account-service",
-							"monitor-service",
-							"category-service",
-							"ledger-service",
-							"settlement-service",
-							"transaction-service",
-							"organization-composition",
-							"runtime",
-							"server"
-						]
-					},
-					{
-						"from": ["asset-composition"],
-						"allow": ["asset-domain", "asset-repo", "asset-service"]
-					},
-					{
-						"from": ["asset-domain"],
-						"allow": [
-							"persistence-schema",
-							"lib-schema",
-							"lib-errors",
-							"shared-ids",
-							"lib-util",
-							"asset-transport"
-						]
-					},
-					{
-						"from": ["asset-transport"],
-						"allow": ["lib-schema"]
-					},
-					{
-						"from": ["asset-api"],
-						"allow": ["lib-errors", "lib-contract", "asset-transport"]
-					},
-					{
-						"from": ["asset-routes"],
-						"allow": ["api-composition", "auth", "shared-ids", "lib-util", "asset-service"]
-					},
-					{
-						"from": ["asset-repo"],
-						"allow": [
-							"lib-util",
-							"database",
-							"lib-errors",
-							"shared-ids",
-							"persistence-schema",
-							"asset-domain",
-							"asset-transport"
-						]
-					},
-					{
-						"from": ["asset-service"],
-						"allow": ["lib-schema", "shared-ids", "asset-domain", "asset-repo", "asset-transport"]
-					},
-					{
-						"from": ["category-composition"],
-						"allow": ["category-repo", "category-service"]
-					},
-					{
-						"from": ["category-domain"],
-						"allow": [
-							"lib-schema",
-							"persistence-schema",
-							"lib-util",
-							"category-transport",
-							"shared-ids",
-							"database",
-							"lib-errors"
-						]
-					},
-					{
-						"from": ["category-repo"],
-						"allow": [
-							"lib-errors",
-							"category-domain",
-							"lib-util",
-							"database",
-							"account-domain",
-							"ledger-domain",
-							"shared-ids",
-							"persistence-schema"
-						]
-					},
-					{
-						"from": ["category-service"],
-						"allow": [
-							"ledger-service",
-							"category-domain",
-							"shared-ids",
-							"category-repo",
-							"category-transport"
-						]
-					},
-					{
-						"from": ["category-routes"],
-						"allow": ["api-composition", "auth", "shared-ids", "lib-util", "category-service"]
-					},
-					{
-						"from": ["category-transport"],
-						"allow": ["lib-schema", "ledger-transport", "account-transport"]
-					},
-					{
-						"from": ["category-api"],
-						"allow": ["lib-contract", "lib-errors", "lib-schema", "category-transport"]
-					},
-					{
-						"from": ["category-fixtures"],
-						"allow": [
-							"organization-domain",
-							"organization-repo",
-							"ledger-domain",
-							"ledger-repo",
-							"account-domain",
-							"account-repo",
-							"shared-ids",
-							"lib-schema",
-							"category-domain"
-						]
-					},
-					{
-						"from": ["ledger-composition"],
-						"allow": ["ledger-repo", "ledger-service", "ledger-domain"]
-					},
-					{
-						"from": ["ledger-routes"],
-						"allow": ["api-composition", "auth", "lib-util", "ledger-service"]
-					},
-					{
-						"from": ["ledger-service"],
-						"allow": ["lib-errors", "shared-ids", "ledger-domain", "ledger-repo", "ledger-transport"]
-					},
-					{
-						"from": ["ledger-repo"],
-						"allow": [
-							"lib-util",
-							"database",
-							"organization-composition",
-							"shared-ids",
-							"persistence-schema",
-							"ledger-domain"
-						]
-					},
-					{
-						"from": ["ledger-domain"],
-						"allow": [
-							"lib-schema",
-							"shared-ids",
-							"persistence-schema",
-							"lib-util",
-							"ledger-transport",
-							"ledger-domain",
-							"database",
-							"lib-errors",
-							"organization-composition"
-						]
-					},
-					{
-						"from": ["ledger-transport"],
-						"allow": ["lib-schema"]
-					},
-					{
-						"from": ["ledger-api"],
-						"allow": ["lib-errors", "lib-contract", "ledger-transport"]
-					},
-					{
-						"from": ["account-composition"],
-						"allow": ["account-repo", "account-service", "account-domain", "account-transport"]
-					},
-					{
-						"from": ["account-routes"],
-						"allow": ["api-composition", "auth", "shared-ids", "lib-util", "account-service"]
-					},
-					{
-						"from": ["account-service"],
-						"allow": [
-							"asset-service",
-							"lib-errors",
-							"lib-util",
-							"shared-ids",
-							"ledger-service",
-							"account-domain",
-							"account-repo",
-							"account-transport"
-						]
-					},
-					{
-						"from": ["account-repo"],
-						"allow": [
-							"lib-util",
-							"database",
-							"lib-errors",
-							"shared-ids",
-							"persistence-schema",
-							"account-domain"
-						]
-					},
-					{
-						"from": ["account-domain"],
-						"allow": [
-							"database",
-							"ledger-domain",
-							"lib-errors",
-							"lib-schema",
-							"lib-util",
-							"shared-ids",
-							"persistence-schema",
-							"account-domain",
-							"account-transport"
-						]
-					},
-					{
-						"from": ["account-transport"],
-						"allow": ["lib-schema", "ledger-transport"]
-					},
-					{
-						"from": ["account-api"],
-						"allow": ["lib-errors", "lib-contract", "account-transport"]
-					},
-					{
-						"from": ["monitor-composition"],
-						"allow": ["monitor-repo", "monitor-service", "monitor-transport"]
-					},
-					{
-						"from": ["monitor-routes"],
-						"allow": ["api-composition", "auth", "monitor-service", "lib-util"]
-					},
-					{
-						"from": ["monitor-service"],
-						"allow": [
-							"lib-schema",
-							"lib-errors",
-							"lib-util",
-							"shared-ids",
-							"monitor-domain",
-							"monitor-repo",
-							"monitor-transport",
-							"monitor-capability"
-						]
-					},
-					{
-						"from": ["monitor-repo"],
-						"allow": [
-							"lib-util",
-							"database",
-							"lib-errors",
-							"shared-ids",
-							"persistence-schema",
-							"monitor-domain",
-							"monitor-transport"
-						]
-					},
-					{
-						"from": ["monitor-domain"],
-						"allow": [
-							"lib-schema",
-							"lib-util",
-							"shared-ids",
-							"persistence-schema",
-							"monitor-domain",
-							"monitor-transport",
-							"lib-errors"
-						]
-					},
-					{
-						"from": ["monitor-transport"],
-						"allow": ["lib-schema", "account-transport"]
-					},
-					{
-						"from": ["monitor-api"],
-						"allow": ["lib-errors", "lib-contract", "account-transport", "monitor-transport"]
-					},
-					{
-						"from": ["monitor-capability"],
-						"allow": ["lib-schema", "lib-queues"]
-					},
-					{
-						"from": ["monitor-fixtures"],
-						"allow": ["monitor-capability"]
-					},
-					{
-						"from": ["settlement-composition"],
-						"allow": [
-							"transaction-repo",
-							"settlement-repo",
-							"settlement-service",
-							"settlement-domain",
-							"settlement-transport"
-						]
-					},
-					{
-						"from": ["settlement-routes"],
-						"allow": ["api-composition", "auth", "shared-ids", "lib-util", "settlement-service"]
-					},
-					{
-						"from": ["settlement-service"],
-						"allow": [
-							"monitor-capability",
-							"monitor-service",
-							"account-service",
-							"transaction-repo",
-							"lib-errors",
-							"lib-util",
-							"shared-ids",
-							"idempotency-capability",
-							"settlement-domain",
-							"settlement-repo",
-							"settlement-transport"
-						]
-					},
-					{
-						"from": ["settlement-repo"],
-						"allow": [
-							"database",
-							"lib-errors",
-							"lib-util",
-							"shared-ids",
-							"persistence-schema",
-							"transaction-domain",
-							"settlement-domain",
-							"settlement-transport"
-						]
-					},
-					{
-						"from": ["settlement-domain"],
-						"allow": [
-							"lib-schema",
-							"transaction-domain",
-							"lib-errors",
-							"lib-util",
-							"shared-ids",
-							"persistence-schema",
-							"settlement-transport",
-							"settlement-domain"
-						]
-					},
-					{
-						"from": ["settlement-transport"],
-						"allow": ["lib-schema", "ledger-transport", "account-transport"]
-					},
-					{
-						"from": ["settlement-api"],
-						"allow": ["lib-errors", "lib-contract", "settlement-transport"]
-					},
-					{
-						"from": ["transaction-composition"],
-						"allow": ["transaction-repo", "transaction-service"]
-					},
-					{
-						"from": ["transaction-routes"],
-						"allow": ["api-composition", "auth", "shared-ids", "lib-util", "transaction-service"]
-					},
-					{
-						"from": ["transaction-service"],
-						"allow": [
-							"monitor-capability",
-							"monitor-service",
-							"asset-service",
-							"account-composition",
-							"ledger-service",
-							"lib-errors",
-							"lib-util",
-							"shared-ids",
-							"transaction-domain",
-							"idempotency-capability",
-							"transaction-repo",
-							"transaction-transport"
-						]
-					},
-					{
-						"from": ["transaction-repo"],
-						"allow": [
-							"monitor-capability",
-							"lib-util",
-							"lib-errors",
-							"lib-metrics",
-							"database",
-							"account-composition",
-							"shared-ids",
-							"persistence-schema",
-							"transaction-domain",
-							"transaction-transport"
-						]
-					},
-					{
-						"from": ["transaction-capability"],
-						"disallow": ["*"]
-					},
-					{
-						"from": ["idempotency-capability"],
-						"allow": ["lib-errors", "lib-metrics", "lib-queues", "shared-ids"]
-					},
-					{
-						"from": ["transaction-domain"],
-						"allow": [
-							"lib-schema",
-							"lib-util",
-							"shared-ids",
-							"persistence-schema",
-							"transaction-domain",
-							"transaction-transport",
-							"database",
-							"account-composition",
-							"lib-errors"
-						]
-					},
-					{
-						"from": ["transaction-transport"],
-						"allow": ["lib-schema", "ledger-transport"]
-					},
-					{
-						"from": ["transaction-api"],
-						"allow": ["lib-errors", "lib-contract", "transaction-transport"]
-					},
-					{
-						"from": ["organization-composition"],
-						"allow": [
-							"organization-capability",
-							"organization-repo",
-							"organization-service",
-							"organization-domain"
-						]
-					},
-					{
-						"from": ["organization-routes"],
-						"allow": ["api-composition", "auth", "shared-ids", "lib-util", "organization-service"]
-					},
-					{
-						"from": ["organization-service"],
-						"allow": [
-							"shared-ids",
-							"organization-domain",
-							"organization-capability",
-							"organization-repo",
-							"organization-transport"
-						]
-					},
-					{
-						"from": ["organization-repo"],
-						"allow": ["lib-util", "database", "shared-ids", "persistence-schema", "organization-domain"]
-					},
-					{
-						"from": ["organization-domain"],
-						"allow": [
-							"shared-ids",
-							"persistence-schema",
-							"organization-transport",
-							"organization-domain",
-							"lib-util",
-							"lib-errors"
-						]
-					},
-					{
-						"from": ["organization-capability"],
-						"allow": ["shared-ids", "lib-util"]
-					},
-					{
-						"from": ["organization-transport"],
-						"allow": ["lib-schema"]
-					},
-					{
-						"from": ["organization-api"],
-						"allow": ["lib-errors", "lib-contract", "organization-transport"]
-					},
-					{
-						"from": ["persistence-schema"],
-						"importKind": "type",
-						"allow": ["monitor-transport"]
-					},
-					{
-						"from": ["database"],
-						"allow": ["persistence-schema", "database"]
-					},
-					{
-						"from": ["api-composition"],
-						"allow": [
-							"auth",
-							"category-api",
-							"account-api",
-							"monitor-api",
-							"asset-api",
-							"settlement-api",
-							"transaction-api",
-							"ledger-api",
-							"organization-api",
-							"lib-contract",
-							"lib-errors",
-							"lib-ratelimit"
-						]
-					},
-					{
-						"from": ["auth"],
-						"allow": ["config", "lib-contract", "lib-errors", "lib-util", "shared-ids"]
-					},
-					{
-						"from": ["runtime"],
-						"allow": [
-							"monitor-capability",
-							"monitor-service",
-							"config",
-							"database",
-							"asset-composition",
-							"ledger-composition",
-							"account-composition",
-							"monitor-composition",
-							"settlement-composition",
-							"transaction-composition",
-							"organization-composition",
-							"category-composition",
-							"idempotency-capability",
-							"lib-queues"
-						]
-					},
-					{
-						"from": ["config"],
-						"disallow": ["*"]
-					},
-					{
-						"from": ["telemetry"],
-						"disallow": ["*"]
-					},
-					{
-						"from": ["server"],
-						"allow": [
-							"lib-util",
-							"api-composition",
-							"auth",
-							"config",
-							"lib-errors",
-							"runtime",
-							"asset-routes",
-							"account-routes",
-							"category-routes",
-							"monitor-routes",
-							"ledger-routes",
-							"settlement-routes",
-							"transaction-routes",
-							"organization-routes",
-							"lib-ratelimit",
-							"lib-loadshedding",
-							"lib-contract"
-						]
-					},
-					{
-						"from": ["entrypoint"],
-						"allow": [
-							"config",
-							"runtime",
-							"server",
-							"telemetry",
-							"monitor-capability",
-							"monitor-service",
-							"lib-util"
-						]
-					},
-					{
-						"from": ["shared-ids"],
-						"disallow": ["*"]
-					},
-					{
-						"from": ["lib-errors"],
-						"disallow": ["*"]
-					},
-					{
-						"from": ["lib-contract"],
-						"allow": ["lib-errors"]
-					},
-					{
-						"from": ["lib-schema"],
-						"allow": ["lib-errors", "lib-schema"]
-					},
-					{
-						"from": ["lib-util"],
-						"allow": ["lib-errors", "shared-ids", "lib-schema"]
-					},
-					{
-						"from": ["lib-queues"],
-						"disallow": ["*"]
-					},
-					{
-						"from": ["lib-metrics"],
-						"disallow": ["*"]
-					},
-					{ "from": ["lib-ratelimit"], "allow": ["auth", "lib-contract", "lib-errors"] },
-					{ "from": ["lib-loadshedding"], "allow": ["lib-contract", "lib-errors"] }
-				]
-			}
-		],
-		"boundaries/entry-point": "error",
-		"boundaries/external": [
-			"error",
-			{
-				"default": "allow",
-				"rules": [
-					{
-						"from": ["*"],
+				"policies": [
+					{
+						"from": {
+							"file": {
+								"categories": "*"
+							}
+						},
+						"allow": {
+							"to": {
+								"module": {
+									"origin": ["external", "core"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": ["*"]
+							}
+						},
 						"message": "HTTP transport framework imports are restricted to *-api, *-routes, api-composition, auth, server, entrypoint, telemetry, lib-contract, lib-ratelimit, lib-loadshedding, test-support, tests and bench elements",
 						"disallow": [
-							[
-								"effect",
-								{
-									"path": [
-										"/unstable/http",
-										"/unstable/http/**",
-										"/unstable/httpapi",
-										"/unstable/httpapi/**"
-									]
+							{
+								"to": {
+									"module": {
+										"origin": ["external", "core"],
+										"source": "effect",
+										"internalPath": [
+											"unstable/http",
+											"unstable/http/**",
+											"unstable/httpapi",
+											"unstable/httpapi/**"
+										]
+									}
 								}
-							],
-							"@effect/platform-node"
+							},
+							{
+								"to": {
+									"module": {
+										"origin": ["external", "core"],
+										"source": "@effect/platform-node"
+									}
+								}
+							}
 						]
 					},
 					{
-						"from": [
-							"tests",
-							"bench",
-							"test-support",
-							"asset-api",
-							"asset-routes",
-							"category-routes",
-							"category-api",
-							"ledger-routes",
-							"ledger-api",
-							"account-routes",
-							"account-api",
-							"monitor-routes",
-							"monitor-api",
-							"settlement-routes",
-							"settlement-api",
-							"transaction-routes",
-							"transaction-api",
-							"organization-routes",
-							"organization-api",
-							"api-composition",
-							"auth",
-							"server",
-							"entrypoint",
-							"telemetry",
-							"lib-contract",
-							"lib-ratelimit",
-							"lib-loadshedding"
-						],
+						"from": {
+							"file": {
+								"categories": [
+									"tests",
+									"bench",
+									"test-support",
+									"asset-api",
+									"asset-routes",
+									"category-routes",
+									"category-api",
+									"ledger-routes",
+									"ledger-api",
+									"account-routes",
+									"account-api",
+									"monitor-routes",
+									"monitor-api",
+									"settlement-routes",
+									"settlement-api",
+									"transaction-routes",
+									"transaction-api",
+									"organization-routes",
+									"organization-api",
+									"api-composition",
+									"auth",
+									"server",
+									"entrypoint",
+									"telemetry",
+									"lib-contract",
+									"lib-ratelimit",
+									"lib-loadshedding"
+								]
+							}
+						},
 						"allow": [
-							[
-								"effect",
-								{
-									"path": [
-										"/unstable/http",
-										"/unstable/http/**",
-										"/unstable/httpapi",
-										"/unstable/httpapi/**"
+							{
+								"to": {
+									"module": {
+										"origin": ["external", "core"],
+										"source": "effect",
+										"internalPath": [
+											"unstable/http",
+											"unstable/http/**",
+											"unstable/httpapi",
+											"unstable/httpapi/**"
+										]
+									}
+								}
+							},
+							{
+								"to": {
+									"module": {
+										"origin": ["external", "core"],
+										"source": "@effect/platform-node"
+									}
+								}
+							}
+						]
+					},
+					{
+						"from": {
+							"file": {
+								"categories": ["tests", "bench"]
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": "*"
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "test-support"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"auth",
+										"config",
+										"asset-service",
+										"account-service",
+										"monitor-service",
+										"category-service",
+										"ledger-service",
+										"settlement-service",
+										"transaction-service",
+										"organization-composition",
+										"runtime",
+										"server"
 									]
 								}
-							],
-							"@effect/platform-node"
-						]
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "asset-composition"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["asset-domain", "asset-repo", "asset-service"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "asset-domain"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"persistence-schema",
+										"lib-schema",
+										"lib-errors",
+										"shared-ids",
+										"lib-util",
+										"asset-transport"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "asset-transport"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": "lib-schema"
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "asset-api"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["lib-errors", "lib-contract", "asset-transport"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "asset-routes"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["api-composition", "auth", "shared-ids", "lib-util", "asset-service"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "asset-repo"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"lib-util",
+										"database",
+										"lib-errors",
+										"shared-ids",
+										"persistence-schema",
+										"asset-domain",
+										"asset-transport"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "asset-service"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["lib-schema", "shared-ids", "asset-domain", "asset-repo", "asset-transport"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "category-composition"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["category-repo", "category-service"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "category-domain"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"lib-schema",
+										"persistence-schema",
+										"lib-util",
+										"category-transport",
+										"shared-ids",
+										"database",
+										"lib-errors"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "category-repo"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"lib-errors",
+										"category-domain",
+										"lib-util",
+										"database",
+										"account-domain",
+										"ledger-domain",
+										"shared-ids",
+										"persistence-schema"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "category-service"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"ledger-service",
+										"category-domain",
+										"shared-ids",
+										"category-repo",
+										"category-transport"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "category-routes"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["api-composition", "auth", "shared-ids", "lib-util", "category-service"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "category-transport"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["lib-schema", "ledger-transport", "account-transport"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "category-api"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["lib-contract", "lib-errors", "lib-schema", "category-transport"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "category-fixtures"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"organization-domain",
+										"organization-repo",
+										"ledger-domain",
+										"ledger-repo",
+										"account-domain",
+										"account-repo",
+										"shared-ids",
+										"lib-schema",
+										"category-domain"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "ledger-composition"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["ledger-repo", "ledger-service", "ledger-domain"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "ledger-routes"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["api-composition", "auth", "lib-util", "ledger-service"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "ledger-service"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"lib-errors",
+										"shared-ids",
+										"ledger-domain",
+										"ledger-repo",
+										"ledger-transport"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "ledger-repo"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"lib-util",
+										"database",
+										"organization-composition",
+										"shared-ids",
+										"persistence-schema",
+										"ledger-domain"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "ledger-domain"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"lib-schema",
+										"shared-ids",
+										"persistence-schema",
+										"lib-util",
+										"ledger-transport",
+										"ledger-domain",
+										"database",
+										"lib-errors",
+										"organization-composition"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "ledger-transport"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": "lib-schema"
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "ledger-api"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["lib-errors", "lib-contract", "ledger-transport"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "account-composition"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["account-repo", "account-service", "account-domain", "account-transport"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "account-routes"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["api-composition", "auth", "shared-ids", "lib-util", "account-service"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "account-service"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"asset-service",
+										"lib-errors",
+										"lib-util",
+										"shared-ids",
+										"ledger-service",
+										"account-domain",
+										"account-repo",
+										"account-transport"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "account-repo"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"lib-util",
+										"database",
+										"lib-errors",
+										"shared-ids",
+										"persistence-schema",
+										"account-domain"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "account-domain"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"database",
+										"ledger-domain",
+										"lib-errors",
+										"lib-schema",
+										"lib-util",
+										"shared-ids",
+										"persistence-schema",
+										"account-domain",
+										"account-transport"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "account-transport"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["lib-schema", "ledger-transport"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "account-api"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["lib-errors", "lib-contract", "account-transport"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "monitor-composition"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["monitor-repo", "monitor-service", "monitor-transport"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "monitor-routes"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["api-composition", "auth", "monitor-service", "lib-util"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "monitor-service"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"lib-schema",
+										"lib-errors",
+										"lib-util",
+										"shared-ids",
+										"monitor-domain",
+										"monitor-repo",
+										"monitor-transport",
+										"monitor-capability"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "monitor-repo"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"lib-util",
+										"database",
+										"lib-errors",
+										"shared-ids",
+										"persistence-schema",
+										"monitor-domain",
+										"monitor-transport"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "monitor-domain"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"lib-schema",
+										"lib-util",
+										"shared-ids",
+										"persistence-schema",
+										"monitor-domain",
+										"monitor-transport",
+										"lib-errors"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "monitor-transport"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["lib-schema", "account-transport"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "monitor-api"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["lib-errors", "lib-contract", "account-transport", "monitor-transport"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "monitor-capability"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["lib-schema", "lib-queues"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "monitor-fixtures"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": "monitor-capability"
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "settlement-composition"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"transaction-repo",
+										"settlement-repo",
+										"settlement-service",
+										"settlement-domain",
+										"settlement-transport"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "settlement-routes"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["api-composition", "auth", "shared-ids", "lib-util", "settlement-service"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "settlement-service"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"monitor-capability",
+										"monitor-service",
+										"account-service",
+										"transaction-repo",
+										"lib-errors",
+										"lib-util",
+										"shared-ids",
+										"idempotency-capability",
+										"settlement-domain",
+										"settlement-repo",
+										"settlement-transport"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "settlement-repo"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"database",
+										"lib-errors",
+										"lib-util",
+										"shared-ids",
+										"persistence-schema",
+										"transaction-domain",
+										"settlement-domain",
+										"settlement-transport"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "settlement-domain"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"lib-schema",
+										"transaction-domain",
+										"lib-errors",
+										"lib-util",
+										"shared-ids",
+										"persistence-schema",
+										"settlement-transport",
+										"settlement-domain"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "settlement-transport"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["lib-schema", "ledger-transport", "account-transport"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "settlement-api"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["lib-errors", "lib-contract", "settlement-transport"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "transaction-composition"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["transaction-repo", "transaction-service"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "transaction-routes"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["api-composition", "auth", "shared-ids", "lib-util", "transaction-service"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "transaction-service"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"monitor-capability",
+										"monitor-service",
+										"asset-service",
+										"account-composition",
+										"ledger-service",
+										"lib-errors",
+										"lib-util",
+										"shared-ids",
+										"transaction-domain",
+										"idempotency-capability",
+										"transaction-repo",
+										"transaction-transport"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "transaction-repo"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"monitor-capability",
+										"lib-util",
+										"lib-errors",
+										"lib-metrics",
+										"database",
+										"account-composition",
+										"shared-ids",
+										"persistence-schema",
+										"transaction-domain",
+										"transaction-transport"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "transaction-capability"
+							}
+						},
+						"disallow": {
+							"to": {
+								"file": {
+									"categories": "*"
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "idempotency-capability"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["lib-errors", "lib-metrics", "lib-queues", "shared-ids"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "transaction-domain"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"lib-schema",
+										"lib-util",
+										"shared-ids",
+										"persistence-schema",
+										"transaction-domain",
+										"transaction-transport",
+										"database",
+										"account-composition",
+										"lib-errors"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "transaction-transport"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["lib-schema", "ledger-transport"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "transaction-api"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["lib-errors", "lib-contract", "transaction-transport"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "organization-composition"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"organization-capability",
+										"organization-repo",
+										"organization-service",
+										"organization-domain"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "organization-routes"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["api-composition", "auth", "shared-ids", "lib-util", "organization-service"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "organization-service"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"shared-ids",
+										"organization-domain",
+										"organization-capability",
+										"organization-repo",
+										"organization-transport"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "organization-repo"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"lib-util",
+										"database",
+										"shared-ids",
+										"persistence-schema",
+										"organization-domain"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "organization-domain"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"shared-ids",
+										"persistence-schema",
+										"organization-transport",
+										"organization-domain",
+										"lib-util",
+										"lib-errors"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "organization-capability"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["shared-ids", "lib-util"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "organization-transport"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": "lib-schema"
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "organization-api"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["lib-errors", "lib-contract", "organization-transport"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "persistence-schema"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": "monitor-transport"
+								}
+							},
+							"dependency": {
+								"kind": "type"
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "database"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["persistence-schema", "database"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "api-composition"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"auth",
+										"category-api",
+										"account-api",
+										"monitor-api",
+										"asset-api",
+										"settlement-api",
+										"transaction-api",
+										"ledger-api",
+										"organization-api",
+										"lib-contract",
+										"lib-errors",
+										"lib-ratelimit"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "auth"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["config", "lib-contract", "lib-errors", "lib-util", "shared-ids"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "runtime"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"monitor-capability",
+										"monitor-service",
+										"config",
+										"database",
+										"asset-composition",
+										"ledger-composition",
+										"account-composition",
+										"monitor-composition",
+										"settlement-composition",
+										"transaction-composition",
+										"organization-composition",
+										"category-composition",
+										"idempotency-capability",
+										"lib-queues"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "config"
+							}
+						},
+						"disallow": {
+							"to": {
+								"file": {
+									"categories": "*"
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "telemetry"
+							}
+						},
+						"disallow": {
+							"to": {
+								"file": {
+									"categories": "*"
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "server"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"lib-util",
+										"api-composition",
+										"auth",
+										"config",
+										"lib-errors",
+										"runtime",
+										"asset-routes",
+										"account-routes",
+										"category-routes",
+										"monitor-routes",
+										"ledger-routes",
+										"settlement-routes",
+										"transaction-routes",
+										"organization-routes",
+										"lib-ratelimit",
+										"lib-loadshedding",
+										"lib-contract"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "entrypoint"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": [
+										"config",
+										"runtime",
+										"server",
+										"telemetry",
+										"monitor-capability",
+										"monitor-service",
+										"lib-util"
+									]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "shared-ids"
+							}
+						},
+						"disallow": {
+							"to": {
+								"file": {
+									"categories": "*"
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "lib-errors"
+							}
+						},
+						"disallow": {
+							"to": {
+								"file": {
+									"categories": "*"
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "lib-contract"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": "lib-errors"
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "lib-schema"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["lib-errors", "lib-schema"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "lib-util"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["lib-errors", "shared-ids", "lib-schema"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "lib-queues"
+							}
+						},
+						"disallow": {
+							"to": {
+								"file": {
+									"categories": "*"
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "lib-metrics"
+							}
+						},
+						"disallow": {
+							"to": {
+								"file": {
+									"categories": "*"
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "lib-ratelimit"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["auth", "lib-contract", "lib-errors"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "lib-loadshedding"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": ["lib-contract", "lib-errors"]
+								}
+							}
+						}
 					}
 				]
 			}
 		],
 		"boundaries/no-unknown-files": "error",
-		"boundaries/no-unknown": "error"
+		"boundaries/no-unknown-dependencies": "error"
 	},
 	"overrides": [
-		{
-			"files": ["apps/api/src/**/*.test.ts"],
-			"rules": {
-				"boundaries/entry-point": "off"
-			}
-		},
 		{
 			"files": ["apps/docs/**/*"],
 			"rules": {
 				"boundaries/no-unknown-files": "off",
-				"boundaries/no-unknown": "off",
-				"boundaries/external": "off"
+				"boundaries/no-unknown-dependencies": "off"
 			}
 		}
 	]
