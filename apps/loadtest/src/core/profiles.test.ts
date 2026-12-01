@@ -98,7 +98,9 @@ describe("buildOptions thresholds", () => {
 			unexpected: ["rate<0.001"],
 			server_errors: ["count==0"],
 			"dropped_iterations{scenario:level_0_25}": ["count>=0"],
+			"confirmed_creates{scenario:level_0_25}": ["count>=0"],
 			"dropped_iterations{scenario:level_1_50}": ["count>=0"],
+			"confirmed_creates{scenario:level_1_50}": ["count>=0"],
 			"http_req_duration{op:create,scenario:level_0_25}": ["p(99)<500"],
 			"http_req_duration{op:create,scenario:level_1_50}": ["p(99)<500"],
 		});
@@ -111,7 +113,9 @@ describe("buildOptions thresholds", () => {
 			unexpected: ["rate<0.001"],
 			server_errors: ["count==0"],
 			"dropped_iterations{scenario:level_0_25}": ["count>=0"],
+			"confirmed_creates{scenario:level_0_25}": ["count>=0"],
 			"dropped_iterations{scenario:level_1_50}": ["count>=0"],
+			"confirmed_creates{scenario:level_1_50}": ["count>=0"],
 			"http_req_duration{op:create,scenario:level_0_25}": ["max>=0"],
 			"http_req_duration{op:create,scenario:level_1_50}": ["max>=0"],
 		});
