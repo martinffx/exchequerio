@@ -17,12 +17,6 @@ const unavailableCodes = new Set([
 	"EPIPE",
 ]);
 
-const unavailableMessages = [
-	"connection terminated unexpectedly",
-	"client has encountered a connection error and is not queryable",
-	"timeout exceeded when trying to connect",
-];
-
 const isRecord = (value: unknown): value is Record<PropertyKey, unknown> =>
 	typeof value === "object" && value !== null;
 
@@ -49,13 +43,9 @@ const isPostgresUnavailable = (cause: unknown, seen = new Set<object>()): boolea
 	) {
 		return true;
 	}
-	const causeMessage = cause.message;
-	if (
-		typeof causeMessage === "string" &&
-		unavailableMessages.some(message => causeMessage.toLowerCase().includes(message))
-	) {
-		return true;
-	}
+	// The native driver reports a pool acquire timeout and a closed connection as an SqlError whose
+	// reason is a ConnectionError; neither carries a SQLSTATE or errno code.
+	if (cause._tag === "ConnectionError") return true;
 	if (isPostgresUnavailable(cause.cause, seen)) return true;
 	return nestedErrors(cause).some(error => isPostgresUnavailable(error, seen));
 };
