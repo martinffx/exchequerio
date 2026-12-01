@@ -1,0 +1,11 @@
+# The API image needs only the root manifests, apps/api and packages/typescript-config
+# (see apps/api/Dockerfile). Dependencies are installed inside the image.
+**/node_modules
+**/dist
+**/.turbo
+**/coverage
+**/.env*
+.git
+.beads
+.worktrees
+apps/docs
