@@ -4,6 +4,7 @@ import path from "node:path";
 export default defineConfig({
 	test: {
 		globals: true,
+		clearMocks: false, // Vitest 5 defaults this to true; keep the Vitest 4 behaviour
 		setupFiles: ["./src/lib/luxon.ts", "./test.env.ts"],
 		environment: "node",
 		include: ["test/bench/**/*.bench.ts"],
