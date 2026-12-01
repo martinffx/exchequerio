@@ -153,7 +153,7 @@ There are no Ledger API changes in this spec. The contracts below belong to the 
 - **`results/<timestamp>-<profile>-<scenario>.json`** (gitignored, written by `handleSummary`, read by `verify`):
 
   ```
-  { label, profile, scenario, ledgerId, accountIds: string[],
+  { label, profile, scenario, orgId, ledgerId, accountIds: string[],
     confirmedCreates: number,          // keys that got a 201
     uncertainCreates: number,          // keys with no 201 but a transport error, 5xx or pending 409
     levels: { rate, tps, createP99Ms, dropped }[],   // tps counts confirmed creates per level
@@ -184,7 +184,7 @@ type Violation =
   | { kind: "count-mismatch"; min: number; max: number; actual: number };   // confirmed ≤ actual ≤ confirmed + uncertain
 ```
 
-`verify` prints every Violation and exits 1 if there is at least one.
+`verify` prints every Violation, then a final `verify: clean` or `verify: N violations` line, and exits 1 if there is at least one Violation.
 
 ## Data Model
 

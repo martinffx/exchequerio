@@ -65,7 +65,7 @@
 					"name": "Typed run files shared by token, k6 and verify",
 					"depends_on": ["T1"],
 					"inputs": ["design.md Files section", "approved count-range deviation"],
-					"description": "src/core/files.ts defines RunFile { targetUrl, orgId, token } and ResultsFile { label, profile, scenario, ledgerId, accountIds, confirmedCreates, uncertainCreates, levels[]: { rate, tps, createP99Ms, dropped }, unexpectedRate, count5xx, replay409, lock409, thresholdsPassed }, each with a parser that rejects malformed input and a serializer. No k6 or Node imports.",
+					"description": "src/core/files.ts defines RunFile { targetUrl, orgId, token } and ResultsFile { orgId, label, profile, scenario, ledgerId, accountIds, confirmedCreates, uncertainCreates, levels[]: { rate, tps, createP99Ms, dropped }, unexpectedRate, count5xx, replay409, lock409, thresholdsPassed }, each with a parser that rejects malformed input and a serializer. No k6 or Node imports.",
 					"files": {
 						"reuse": [],
 						"create": ["apps/loadtest/src/core/files.ts", "apps/loadtest/src/core/files.test.ts"],
@@ -100,7 +100,7 @@
 						"apps/api/src/domains/ledgers/transactions/LedgerTransactionService.ts (lock conflicts roll back; claim released)",
 						"approved count-range deviation"
 					],
-					"description": "src/core/classify.ts. classify(status, hasRetryAfter, context: create | replay-seq | replay-pair) returns ok | replay-409 | lock-409 | transport | unexpected | 5xx. A 409 with retry-after is a pending replay: replay-409 in replay-pair, unexpected elsewhere. A 409 without retry-after is lock-409. Status 0 is transport. Any 5xx is 5xx. Other non-2xx statuses are unexpected. settleKey(outcomes[]) returns confirmed (any 201), uncertain (no 201 but a status 0, 5xx or pending 409), or none (only client errors or lock 409s, which roll back).",
+					"description": "src/core/classify.ts. classify(status, hasRetryAfter, context: create | read | replay-seq | replay-pair) returns ok | replay-409 | lock-409 | transport | unexpected | 5xx. A 409 with retry-after is a pending replay: replay-409 in replay-pair, unexpected elsewhere. A 409 without retry-after is lock-409 in create and replay-pair, and unexpected in replay-seq and read. Status 0 is transport. Any 5xx is 5xx. Other non-2xx statuses are unexpected. settleKey(outcomes[]) returns confirmed (any 201), uncertain (no 201 but a status 0, 5xx or pending 409), or none (only client errors or lock 409s, which roll back).",
 					"files": {
 						"reuse": [],
 						"create": ["apps/loadtest/src/core/classify.ts", "apps/loadtest/src/core/classify.test.ts"],
@@ -113,7 +113,8 @@
 							"201 -> ok",
 							"409 with retry-after in replay-pair -> replay-409",
 							"409 with retry-after in create -> unexpected",
-							"409 without retry-after -> lock-409",
+							"409 without retry-after in create or replay-pair -> lock-409",
+							"409 without retry-after in replay-seq or read -> unexpected",
 							"503 -> 5xx",
 							"status 0 -> transport",
 							"400, 422 and 429 -> unexpected",
@@ -277,7 +278,7 @@
 						"apps/api/src/lib/ListQuery.ts:22 offset maximum 10,000 (prerequisite 2)",
 						"AccountSchema balances[] of signed int64 decimal strings"
 					],
-					"description": "src/node/verify.ts, run with tsx. Read run.json and a results file (path argument, defaulting to the newest file in results/). From list pages, build the key map, the missing-key count and the actual count. Fetch item GETs with bounded concurrency (LOADTEST_VERIFY_CONCURRENCY, default 32) and fold entries into per-account bigint sums and Ledger totals. Retry 429 and 503 honouring retry-after. Read account balances. Pass folded totals to invariants, print every Violation and exit 1 if there is any. If the list rejects an offset over 10,000, fail with a message naming prerequisite 2.",
+					"description": "src/node/verify.ts, run with tsx. Read run.json and a results file (path argument, defaulting to the newest file in results/). From list pages, build the key map, the missing-key count and the actual count. Fetch item GETs with bounded concurrency (LOADTEST_VERIFY_CONCURRENCY, default 32) and fold entries into per-account bigint sums and Ledger totals. Retry transport errors and 429, 502, 503 and 504, honouring retry-after. Read account balances. Pass folded totals to invariants, print every Violation and exit 1 if there is any. If the list rejects an offset over 10,000, fail with a message naming prerequisite 2.",
 					"files": {
 						"reuse": ["apps/loadtest/src/core/files.ts", "apps/loadtest/src/core/invariants.ts"],
 						"create": ["apps/loadtest/src/node/verify.ts"],
