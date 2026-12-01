@@ -24,6 +24,7 @@ export interface ResultsFile {
 	label: string;
 	profile: Profile;
 	scenario: Scenario;
+	orgId: string;
 	ledgerId: string;
 	accountIds: string[];
 	confirmedCreates: number;
@@ -111,6 +112,7 @@ const toResultsFile = (input: unknown): ResultsFile => {
 		label: typeof o["label"] === "string" ? o["label"] : fail("label", "a string"),
 		profile: oneOf(PROFILES, o["profile"], "profile"),
 		scenario: oneOf(SCENARIOS, o["scenario"], "scenario"),
+		orgId: str(o["orgId"], "orgId"),
 		ledgerId: str(o["ledgerId"], "ledgerId"),
 		accountIds: array(o["accountIds"], "accountIds").map((id, i) => str(id, `accountIds[${i}]`)),
 		confirmedCreates: count(o["confirmedCreates"], "confirmedCreates"),

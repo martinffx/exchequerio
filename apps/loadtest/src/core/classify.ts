@@ -16,7 +16,8 @@ export type KeySettlement = "confirmed" | "uncertain" | "none";
 
 /**
  * Every API 409 has problem type CONFLICT, so retry-after is the only discriminator: only the
- * pending-replay 409 sets it. A lock 409 rolls back and releases the claim.
+ * pending-replay 409 sets it. A lock 409 rolls back and releases the claim, and can only occur
+ * on a create (create, replay-pair); a retry-less 409 in replay-seq or read is unexpected.
  */
 export const classify = (
 	status: number,
@@ -27,7 +28,8 @@ export const classify = (
 	if (status >= 200 && status < 300) return "ok";
 	if (status >= 500) return "5xx";
 	if (status === 409) {
-		if (!hasRetryAfter) return "lock-409";
+		if (!hasRetryAfter)
+			return context === "create" || context === "replay-pair" ? "lock-409" : "unexpected";
 		return context === "replay-pair" ? "replay-409" : "unexpected";
 	}
 	return "unexpected";

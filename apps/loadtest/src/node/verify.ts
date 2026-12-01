@@ -10,6 +10,7 @@ const RESULTS_DIR = new URL("../../results/", import.meta.url);
 const PAGE_SIZE = 100;
 const MAX_OFFSET = 10_000;
 const MAX_RETRIES = 10;
+const RETRYABLE = new Set([429, 502, 503, 504]);
 const OFFSET_HINT =
 	"the target rejects list offsets over 10,000; apply prerequisite 2 (remove the offset maximum in apps/api/src/lib/ListQuery.ts) to verify runs larger than ~10,100 Ledger Transactions";
 
@@ -33,24 +34,57 @@ const resultsPath = async (): Promise<string> => {
 	// k6 exits 0 without writing a file when handleSummary throws, so an older file means a failed run.
 	if ((await stat(path)).mtimeMs < (await stat(RUN_FILE)).mtimeMs) {
 		return die(
-			`stale results: ${newest} is older than run.json; the last k6 run wrote no results file`
+			`stale results: ${newest} is older than run.json; either the last k6 run wrote no results file or token ran since`
 		);
 	}
 	return path;
 };
 
 const results = parseResultsFile(await readFile(await resultsPath(), "utf8"));
+if (results.orgId !== run.orgId) {
+	die(
+		`results belong to Organization ${results.orgId} but run.json is for ${run.orgId}; run.json was replaced by a later token`
+	);
+}
 
 const base = `${run.targetUrl}/api/ledgers/${results.ledgerId}`;
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
-/** GET with retry on 429/503 honouring retry-after (seconds). Other non-2xx fails the run. */
-const getJson = async (url: string): Promise<{ status: number; body: unknown }> => {
+/**
+ * GET retrying transport errors and 429/502/503/504 (retry-after in seconds, else 1 s). Other
+ * non-2xx is returned to the caller. Exhausted retries or a non-JSON 2xx body fail the run.
+ */
+const getJson = async (
+	url: string,
+	phase: "list" | "transaction" | "account"
+): Promise<{ status: number; body: unknown }> => {
 	for (let attempt = 0; ; attempt++) {
-		const response = await fetch(url, { headers: { authorization: `Bearer ${run.token}` } });
-		const text = await response.text();
-		if (response.ok) return { status: response.status, body: JSON.parse(text) as unknown };
-		if ((response.status === 429 || response.status === 503) && attempt < MAX_RETRIES) {
+		let response: Response;
+		let text: string;
+		try {
+			response = await fetch(url, { headers: { authorization: `Bearer ${run.token}` } });
+			text = await response.text();
+		} catch (error) {
+			if (attempt < MAX_RETRIES) {
+				await sleep(1000);
+				continue;
+			}
+			const cause = error instanceof Error && error.cause ? ` (${String(error.cause as string)})` : "";
+			return die(
+				`GET ${url} (${phase}) failed after ${MAX_RETRIES} retries: ${String(error)}${cause}`
+			);
+		}
+		if (response.ok) {
+			try {
+				return { status: response.status, body: JSON.parse(text) as unknown };
+			} catch {
+				return die(`GET ${url} (${phase}): ${response.status} response was not JSON`);
+			}
+		}
+		if (RETRYABLE.has(response.status)) {
+			if (attempt >= MAX_RETRIES) {
+				return die(`GET ${url} (${phase}) still ${response.status} after ${MAX_RETRIES} retries`);
+			}
 			const seconds = Number(response.headers.get("retry-after"));
 			await sleep((Number.isFinite(seconds) && seconds > 0 ? seconds : 1) * 1000);
 			continue;
@@ -59,9 +93,11 @@ const getJson = async (url: string): Promise<{ status: number; body: unknown }> 
 	}
 };
 
-const getOk = async (url: string): Promise<unknown> => {
-	const { status, body } = await getJson(url);
-	return status >= 200 && status < 300 ? body : die(`GET ${url} failed: ${status} ${String(body)}`);
+const getOk = async (url: string, phase: "transaction" | "account"): Promise<unknown> => {
+	const { status, body } = await getJson(url, phase);
+	return status >= 200 && status < 300
+		? body
+		: die(`GET ${url} (${phase}) failed: ${status} ${String(body)}`);
 };
 
 const AMOUNT = /^[1-9]\d*$/;
@@ -89,7 +125,7 @@ const seen = new Set<string>();
 let missingKeyCount = 0;
 for (let offset = 0; ; offset += PAGE_SIZE) {
 	const url = `${base}/transactions/?limit=${PAGE_SIZE}&offset=${offset}`;
-	const { status, body } = await getJson(url);
+	const { status, body } = await getJson(url, "list");
 	if (status === 400 && offset > MAX_OFFSET) die(`${OFFSET_HINT} (400 at offset ${offset})`);
 	if (status < 200 || status >= 300) die(`GET ${url} failed: ${status} ${String(body)}`);
 	if (!Array.isArray(body)) die(`GET ${url}: expected an array`);
@@ -117,7 +153,7 @@ const entrySums = new Map<string, Totals>();
 let ledgerDebits = 0n;
 let ledgerCredits = 0n;
 await pool([...seen], CONCURRENCY, async id => {
-	const tx = await getOk(`${base}/transactions/${id}`);
+	const tx = await getOk(`${base}/transactions/${id}`, "transaction");
 	const entries = isRecord(tx) ? tx["ledgerEntries"] : undefined;
 	if (!Array.isArray(entries)) return die(`transaction ${id} has no ledgerEntries`);
 	for (const entry of entries as unknown[]) {
@@ -143,7 +179,7 @@ await pool([...seen], CONCURRENCY, async id => {
 // 3. Read the posted balances.
 const apiBalances = new Map<string, Totals>();
 await pool(results.accountIds, CONCURRENCY, async accountId => {
-	const account = await getOk(`${base}/accounts/${accountId}`);
+	const account = await getOk(`${base}/accounts/${accountId}`, "account");
 	const balances = isRecord(account) ? account["balances"] : undefined;
 	const posted = Array.isArray(balances)
 		? (balances as unknown[]).find(b => isRecord(b) && b["balanceType"] === "posted")
@@ -178,4 +214,5 @@ for (const v of violations) {
 		JSON.stringify(v, (_k, value: unknown) => (typeof value === "bigint" ? value.toString() : value))
 	);
 }
+console.log(violations.length === 0 ? "verify: clean" : `verify: ${violations.length} violations`);
 process.exit(violations.length > 0 ? 1 : 0);
