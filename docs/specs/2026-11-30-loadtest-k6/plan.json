@@ -1,0 +1,322 @@
+{
+	"feature": "loadtest-k6",
+	"spec": "docs/specs/2026-11-30-loadtest-k6/design.md",
+	"goal": "Add an apps/loadtest workspace that measures sustained Posted Transactions/sec on any deployment and proves the Ledger stayed correct, configured only through environment variables and gitignored files",
+	"preserved_behavior": [
+		"No Ledger API change; apps/api benches untouched",
+		"pnpm run check, pnpm run test and pnpm run ci stay green and need no target and no k6 binary",
+		"No hostnames, provider names, secrets or results are committed"
+	],
+	"approved_design_deviations": [
+		"Count invariant is a range: confirmedCreates <= actual <= confirmedCreates + uncertainCreates; count-mismatch carries min and max",
+		"New missing-key violation for a Ledger Transaction in the run's Ledger without metadata.loadtestKey",
+		"design.md:87 correction: a pending 409 does not release the idempotency claim (claim fails before release); update design.md during implementation"
+	],
+	"phases": [
+		{
+			"id": "P1",
+			"name": "Workspace",
+			"tasks": [
+				{
+					"id": "T1",
+					"name": "Scaffold apps/loadtest so it passes check and test",
+					"depends_on": [],
+					"inputs": [
+						"design.md Architecture and Tooling sections",
+						"apps/api/package.json lint/format/types scripts",
+						"packages/typescript-config/node.json (Bundler resolution, no allowImportingTsExtensions)",
+						".oxlintrc.json overrides (apps/docs pattern) and boundaries/no-unknown-files",
+						"turbo.json tasks: test, test:ci, lint, format:check, types"
+					],
+					"description": "Create the @exchequerio/loadtest workspace. Scripts: token, smoke, run, verify, test, test:ci, lint, format, format:check, types. Dependencies: fast-jwt, typeid-js, tsx, @types/k6, @types/node, vitest, @exchequerio/typescript-config. Type-check as three projects so src/core has types [], src/k6 has [\"k6\"], src/node has [\"node\"]; enable allowImportingTsExtensions with noEmit and write every relative import with a .ts extension (k6 does not resolve extensions). The types script runs tsc --noEmit -p for each project. Gitignore run.json and results/. Add an apps/loadtest/** override in .oxlintrc.json that turns off boundaries/no-unknown-files and boundaries/no-unknown, matching apps/docs. Lint and format mirror apps/api (oxlint -c ../../.oxlintrc.json, oxfmt).",
+					"files": {
+						"reuse": ["packages/typescript-config/node.json", "apps/api/package.json"],
+						"create": [
+							"apps/loadtest/package.json",
+							"apps/loadtest/tsconfig.json",
+							"apps/loadtest/tsconfig.core.json",
+							"apps/loadtest/tsconfig.k6.json",
+							"apps/loadtest/tsconfig.node.json",
+							"apps/loadtest/vitest.config.ts",
+							"apps/loadtest/.gitignore"
+						],
+						"modify": [".oxlintrc.json", "pnpm-lock.yaml"],
+						"delete": []
+					},
+					"new_abstractions": [],
+					"validation": {
+						"tests": [],
+						"acceptance": [
+							"pnpm install succeeds and pnpm-lock.yaml updates",
+							"pnpm run check passes from the repository root",
+							"pnpm run test passes from the repository root without a target or k6",
+							"A temporary node:fs import in src/core fails the loadtest types script"
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "P2",
+			"name": "Pure core",
+			"tasks": [
+				{
+					"id": "T2",
+					"name": "Typed run files shared by token, k6 and verify",
+					"depends_on": ["T1"],
+					"inputs": ["design.md Files section", "approved count-range deviation"],
+					"description": "src/core/files.ts defines RunFile { targetUrl, orgId, token } and ResultsFile { label, profile, scenario, ledgerId, accountIds, confirmedCreates, uncertainCreates, levels[]: { rate, tps, createP99Ms, dropped }, unexpectedRate, count5xx, replay409, lock409, thresholdsPassed }, each with a parser that rejects malformed input and a serializer. No k6 or Node imports.",
+					"files": {
+						"reuse": [],
+						"create": ["apps/loadtest/src/core/files.ts", "apps/loadtest/src/core/files.test.ts"],
+						"modify": [],
+						"delete": []
+					},
+					"new_abstractions": [
+						{
+							"name": "RunFile / ResultsFile",
+							"requirement": "One shape for the writer and the reader of run.json and results JSON",
+							"consumers": ["src/node/token.ts", "src/k6/main.ts", "src/node/verify.ts"]
+						}
+					],
+					"validation": {
+						"tests": [
+							"RunFile round-trips through serialize and parse",
+							"ResultsFile round-trips through serialize and parse",
+							"parser rejects a missing field",
+							"parser rejects a wrong field type",
+							"parser rejects an empty token"
+						],
+						"acceptance": ["Loadtest tests pass", "Core types project passes with types []"]
+					}
+				},
+				{
+					"id": "T3",
+					"name": "Classify responses and settle idempotency keys",
+					"depends_on": ["T1"],
+					"inputs": [
+						"apps/api/src/lib/errors.ts:110 (every 409 has type CONFLICT)",
+						"apps/api/src/lib/IdempotencyService.ts:52-59 (only pending sets retry-after: 1)",
+						"apps/api/src/domains/ledgers/transactions/LedgerTransactionService.ts (lock conflicts roll back; claim released)",
+						"approved count-range deviation"
+					],
+					"description": "src/core/classify.ts. classify(status, hasRetryAfter, context: create | replay-seq | replay-pair) returns ok | replay-409 | lock-409 | transport | unexpected | 5xx. A 409 with retry-after is a pending replay: replay-409 in replay-pair, unexpected elsewhere. A 409 without retry-after is lock-409. Status 0 is transport. Any 5xx is 5xx. Other non-2xx statuses are unexpected. settleKey(outcomes[]) returns confirmed (any 201), uncertain (no 201 but a status 0, 5xx or pending 409), or none (only client errors or lock 409s, which roll back).",
+					"files": {
+						"reuse": [],
+						"create": ["apps/loadtest/src/core/classify.ts", "apps/loadtest/src/core/classify.test.ts"],
+						"modify": [],
+						"delete": []
+					},
+					"new_abstractions": [],
+					"validation": {
+						"tests": [
+							"201 -> ok",
+							"409 with retry-after in replay-pair -> replay-409",
+							"409 with retry-after in create -> unexpected",
+							"409 without retry-after -> lock-409",
+							"503 -> 5xx",
+							"status 0 -> transport",
+							"400, 422 and 429 -> unexpected",
+							"settleKey: any 201 -> confirmed",
+							"settleKey: status 0, 5xx or pending 409 without 201 -> uncertain",
+							"settleKey: only lock-409 or client errors -> none"
+						],
+						"acceptance": ["Loadtest tests pass"]
+					}
+				},
+				{
+					"id": "T4",
+					"name": "Choose the next workload action",
+					"depends_on": ["T1"],
+					"inputs": ["design.md US-2, US-5, US-6"],
+					"description": "src/core/workload.ts. Given an injected random source, the scenario (mixed | hot) and per-VU state (confirmed keys, own transaction ids, cold and hot account ids), return the next action (create | read | replay-seq | replay-pair) and its account pair or target id. About 80% creates, 20% reads; a read targets a transaction id this VU created and falls back to create when there is none. About 2% of creates are replays, split evenly; replay-seq draws only from confirmed keys and falls back to create when none exist; replay-pair uses a new key. mixed picks two distinct cold accounts; hot always includes one hot account.",
+					"files": {
+						"reuse": [],
+						"create": ["apps/loadtest/src/core/workload.ts", "apps/loadtest/src/core/workload.test.ts"],
+						"modify": [],
+						"delete": []
+					},
+					"new_abstractions": [],
+					"validation": {
+						"tests": [
+							"over 10k seeded draws the create/read and replay ratios fall within tolerance",
+							"account pairs are always distinct",
+							"hot scenario always includes a hot account",
+							"no replay-seq when no key is confirmed",
+							"no read when the VU has created nothing"
+						],
+						"acceptance": ["Loadtest tests pass"]
+					}
+				},
+				{
+					"id": "T5",
+					"name": "Profiles, scenarios and thresholds",
+					"depends_on": ["T1"],
+					"inputs": ["design.md US-2, US-3, Environment variables"],
+					"description": "src/core/profiles.ts. From the profile name (smoke | sweep | autoscale), LOADTEST_RATES and LOADTEST_SCENARIO, build k6 scenarios: one constant-arrival-rate scenario per level, held 5 minutes and chained by startTime; smoke is one short low level. Thresholds: unexpected rate < 0.001 and server_errors count == 0 globally; for mixed, http_req_duration{op:create,scenario:<level>} p(99) < 500 per level, which also makes k6 report per-level numbers; hot has no p99 threshold.",
+					"files": {
+						"reuse": [],
+						"create": ["apps/loadtest/src/core/profiles.ts", "apps/loadtest/src/core/profiles.test.ts"],
+						"modify": [],
+						"delete": []
+					},
+					"new_abstractions": [],
+					"validation": {
+						"tests": [
+							"defaults for smoke, sweep and autoscale",
+							"LOADTEST_RATES overrides the levels",
+							"rejects an unknown profile",
+							"rejects rates that are not positive integers",
+							"hot produces no p99 threshold",
+							"levels are chained by startTime"
+						],
+						"acceptance": ["Loadtest tests pass"]
+					}
+				},
+				{
+					"id": "T6",
+					"name": "Ledger invariants over folded totals",
+					"depends_on": ["T1"],
+					"inputs": [
+						"design.md US-4 and Invariant results",
+						"approved count-range and missing-key deviations"
+					],
+					"description": "src/core/invariants.ts. Inputs are folded totals, not response bodies: per-account posted debits and credits from the API with per-account entry sums, Ledger-wide debit and credit totals, a key -> transaction ids map, the count of transactions missing a key, and { confirmed, uncertain, actual }. Returns Violation[]: account-mismatch, unbalanced-ledger, duplicate-key, missing-key, count-mismatch { min, max, actual }. Amounts are bigint. k6 never imports this module.",
+					"files": {
+						"reuse": [],
+						"create": [
+							"apps/loadtest/src/core/invariants.ts",
+							"apps/loadtest/src/core/invariants.test.ts"
+						],
+						"modify": [],
+						"delete": []
+					},
+					"new_abstractions": [],
+					"validation": {
+						"tests": [
+							"clean run returns []",
+							"account debits or credits mismatch -> account-mismatch",
+							"debits != credits -> unbalanced-ledger",
+							"key on two transactions -> duplicate-key",
+							"transactions without a key -> missing-key",
+							"actual below confirmed -> count-mismatch",
+							"actual above confirmed + uncertain -> count-mismatch",
+							"actual within the range -> no count-mismatch"
+						],
+						"acceptance": ["Loadtest tests pass"]
+					}
+				}
+			]
+		},
+		{
+			"id": "P3",
+			"name": "Edges",
+			"tasks": [
+				{
+					"id": "T7",
+					"name": "token: bootstrap an Organization and write run.json",
+					"depends_on": ["T2"],
+					"inputs": [
+						"apps/api/src/auth.ts:104-132 (claims { sub, scope }; sub must be a canonical org TypeID)",
+						"POST /api/organizations/ requires super_admin (OrganizationRoutes.ts)",
+						"design.md US-1"
+					],
+					"description": "src/node/token.ts, run with tsx. Read LOADTEST_TARGET_URL and JWT_SECRET; exit 1 before signing when JWT_SECRET is empty. Sign a super_admin token with sub = typeid(\"org\") using fast-jwt, create an Organization, sign an org_admin token for the returned id, and write run.json through RunFile.",
+					"files": {
+						"reuse": ["apps/loadtest/src/core/files.ts"],
+						"create": ["apps/loadtest/src/node/token.ts"],
+						"modify": [],
+						"delete": []
+					},
+					"new_abstractions": [],
+					"validation": {
+						"tests": [],
+						"acceptance": [
+							"Against pnpm run dev:api, token writes a run.json that parses as RunFile",
+							"JWT_SECRET= pnpm --filter @exchequerio/loadtest token exits 1 and writes no run.json",
+							"Node types project passes"
+						]
+					}
+				},
+				{
+					"id": "T8",
+					"name": "k6 client and main script",
+					"depends_on": ["T2", "T3", "T4", "T5"],
+					"inputs": [
+						"design.md Request conventions and Files",
+						"LedgerTransactionSchema.ts:21-47, AccountSchema.ts:35-40",
+						"k6 handleSummary receives setup_data only with K6_NEW_MACHINE_READABLE_SUMMARY=false"
+					],
+					"description": "src/k6/client.ts does k6/http calls: idempotency-key header equal to metadata.loadtestKey, amount \"1\" per entry, tags op (create | read | replay; both requests of a replay-pair tagged replay) and outcome from classify, and metrics unexpected (Rate), server_errors, confirmed_creates, uncertain_creates, replay_409, lock_409 (Counters) from settleKey. Replays are checked by id and the set of entry ids, not the whole body. src/k6/main.ts reads run.json with open(), builds options from profiles, seeds an Asset, a Ledger, N cold and 2 hot accounts in setup(), drives workload in the default function, and in handleSummary throws if setup_data is missing, treats absent metrics as 0, and writes results/<ts>-<profile>-<scenario>.json via ResultsFile plus a .txt summary. Scripts set K6_NEW_MACHINE_READABLE_SUMMARY=false.",
+					"files": {
+						"reuse": [
+							"apps/loadtest/src/core/files.ts",
+							"apps/loadtest/src/core/classify.ts",
+							"apps/loadtest/src/core/workload.ts",
+							"apps/loadtest/src/core/profiles.ts"
+						],
+						"create": ["apps/loadtest/src/k6/client.ts", "apps/loadtest/src/k6/main.ts"],
+						"modify": ["apps/loadtest/package.json"],
+						"delete": []
+					},
+					"new_abstractions": [],
+					"validation": {
+						"tests": [],
+						"acceptance": [
+							"k6 types project passes",
+							"The T10 smoke run writes a results JSON that parses as ResultsFile and a .txt summary"
+						]
+					}
+				},
+				{
+					"id": "T9",
+					"name": "verify: read back the run's Ledger and check invariants",
+					"depends_on": ["T2", "T6"],
+					"inputs": [
+						"Transaction list: limit <= 100, offset paging, ordered created DESC, id DESC, includes metadata, omits ledgerEntries",
+						"apps/api/src/lib/ListQuery.ts:22 offset maximum 10,000 (prerequisite 2)",
+						"AccountSchema balances[] of signed int64 decimal strings"
+					],
+					"description": "src/node/verify.ts, run with tsx. Read run.json and a results file (path argument, defaulting to the newest file in results/). From list pages, build the key map, the missing-key count and the actual count. Fetch item GETs with bounded concurrency (LOADTEST_VERIFY_CONCURRENCY, default 32) and fold entries into per-account bigint sums and Ledger totals. Retry 429 and 503 honouring retry-after. Read account balances. Pass folded totals to invariants, print every Violation and exit 1 if there is any. If the list rejects an offset over 10,000, fail with a message naming prerequisite 2.",
+					"files": {
+						"reuse": ["apps/loadtest/src/core/files.ts", "apps/loadtest/src/core/invariants.ts"],
+						"create": ["apps/loadtest/src/node/verify.ts"],
+						"modify": [],
+						"delete": []
+					},
+					"new_abstractions": [],
+					"validation": {
+						"tests": [],
+						"acceptance": [
+							"Node types project passes",
+							"After the T10 smoke run, verify exits 0",
+							"With confirmedCreates inflated in a copied results file, verify prints count-mismatch and exits 1"
+						]
+					}
+				},
+				{
+					"id": "T10",
+					"name": "Run chain, README and local smoke run",
+					"depends_on": ["T7", "T8", "T9"],
+					"inputs": ["design.md Run flow and Trade-offs", "Prerequisites list in design.md"],
+					"description": "The run script chains token, k6 run and verify. verify runs whenever a results file exists, including after a k6 threshold failure (exit 99), and run exits non-zero if any step failed. Write the README covering the environment variables, the supported k6 version (v1 or later), setting RATE_LIMIT_MAX high on the target, recording the baseline round-trip time in LOADTEST_LABEL, and which prerequisites matter for smoke versus sweep runs. Correct design.md:87 (a pending 409 does not release the claim).",
+					"files": {
+						"reuse": [],
+						"create": ["apps/loadtest/README.md"],
+						"modify": ["apps/loadtest/package.json", "docs/specs/2026-11-30-loadtest-k6/design.md"],
+						"delete": []
+					},
+					"new_abstractions": [],
+					"validation": {
+						"tests": [],
+						"acceptance": [
+							"Against pnpm run dev:api, token -> smoke -> verify exits 0",
+							"A forced threshold failure still runs verify, and run exits non-zero",
+							"pnpm run check and pnpm run test pass from the repository root"
+						]
+					}
+				}
+			]
+		}
+	]
+}
