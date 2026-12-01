@@ -31,10 +31,7 @@
 							"apps/api/node_modules/effect/src/unstable/observability/Otlp.ts",
 							"apps/api/node_modules/effect/src/unstable/http/FetchHttpClient.ts"
 						],
-						"create": [
-							"apps/api/src/telemetry.ts",
-							"apps/api/src/telemetry.test.ts"
-						],
+						"create": ["apps/api/src/telemetry.ts", "apps/api/src/telemetry.test.ts"],
 						"modify": [
 							"apps/api/src/index.ts",
 							"apps/api/src/worker.ts",
@@ -47,10 +44,7 @@
 						{
 							"name": "makeTelemetryLayer",
 							"requirement": "US-1 export via OTEL_* with no-op when unset; US-5 trace-correlated structured logs",
-							"consumers": [
-								"apps/api/src/index.ts",
-								"apps/api/src/worker.ts"
-							]
+							"consumers": ["apps/api/src/index.ts", "apps/api/src/worker.ts"]
 						}
 					],
 					"validation": {
@@ -79,10 +73,7 @@
 					],
 					"description": "Add currentTraceId() returning Fiber.getCurrent()?.currentSpan?.traceId ?? uuid() and use it for traceId in toProblemDetail, the single site now that encodeProblem delegates to it. The uuid fallback covers code running outside any span. In makeAuthenticationLayer call Effect.annotateCurrentSpan(\"organization.id\", token.orgId) before providing CurrentToken. Replace the uuidv7 traceId assertion(s) in ServerRoutes.test.ts (locate with grep traceId). errors.test.ts no longer exists upstream.",
 					"files": {
-						"reuse": [
-							"apps/api/src/lib/testing.ts",
-							"apps/api/src/server.ts"
-						],
+						"reuse": ["apps/api/src/lib/testing.ts", "apps/api/src/server.ts"],
 						"create": [],
 						"modify": [
 							"apps/api/src/lib/errors.ts",
@@ -95,10 +86,7 @@
 						{
 							"name": "currentTraceId",
 							"requirement": "US-3 error traceId equals the request trace id",
-							"consumers": [
-								"toProblemDetail",
-								"encodeProblem"
-							]
+							"consumers": ["toProblemDetail", "encodeProblem"]
 						}
 					],
 					"validation": {
@@ -130,12 +118,8 @@
 					],
 					"description": "Create lib/metrics.ts exporting two Metric.counters: idempotency_claims (attribute outcome) and ledger_transactions_posted (attribute path). Never use organization or ledger ids as metric attributes. In IdempotencyServiceRedis.claim record outcome new (SET succeeded), replay (stored id returned), pending (IdempotencyPending failure) or unavailable (IdempotencyUnavailable failure). Wrap each of the four ioredis calls in a valkey.<COMMAND> client span (kind client) with db.system.name=valkey and db.operation.name set to the command; never record keys. Keep the span helper local to IdempotencyService unless T5 needs the same helper, in which case extract it then.",
 					"files": {
-						"reuse": [
-							"apps/api/src/lib/IdempotencyService.ts"
-						],
-						"create": [
-							"apps/api/src/lib/metrics.ts"
-						],
+						"reuse": ["apps/api/src/lib/IdempotencyService.ts"],
+						"create": ["apps/api/src/lib/metrics.ts"],
 						"modify": [
 							"apps/api/src/lib/IdempotencyService.ts",
 							"apps/api/src/lib/IdempotencyService.test.ts"
@@ -169,9 +153,7 @@
 				{
 					"id": "T4",
 					"name": "Count real transaction posts",
-					"depends_on": [
-						"T3"
-					],
+					"depends_on": ["T3"],
 					"inputs": [
 						"design.md Architecture item 7 and Context gotchas",
 						"apps/api/src/domains/ledgers/transactions/LedgerTransactionRepo.ts createTransaction (l.331-337, early Effect.fail at l.333), postTransaction (no-op return l.675, db.transaction l.693), postSettlementTransaction (l.509) -> transitionSettlementAccounting (l.553, no-op at l.572), createSettlementTransaction insert (l.491, existing-accounting return l.481)",
@@ -180,9 +162,7 @@
 					],
 					"description": "Increment ledger_transactions_posted after db.transaction(...) succeeds, never inside the callback. path=create when createTransaction inserts with status posted; path=post when postTransaction performs a real transition (not the l.675 no-op); path=settlement when transitionSettlementAccounting really transitions (return a transitioned flag out of the callback; monitorJobs.length is not a valid flag because it is 0 when there are no monitors) and when createSettlementTransaction inserts a posted transaction (not the existing-accounting return at l.481). No change to returned values or error types beyond carrying the flag internally.",
 					"files": {
-						"reuse": [
-							"apps/api/src/lib/metrics.ts"
-						],
+						"reuse": ["apps/api/src/lib/metrics.ts"],
 						"create": [],
 						"modify": [
 							"apps/api/src/domains/ledgers/transactions/LedgerTransactionRepo.ts",
@@ -222,12 +202,8 @@
 					],
 					"description": "Wrap sendWebhook in a webhook.deliver client span with attributes http.request.method and http.response.status_code only; no URL, no headers, and do not add a traceparent or b3 header to the outgoing request. In queues.ts, wrap the send command in a valkey.<COMMAND> client span only when a parent span exists (Fiber.getCurrent()?.currentSpan defined), so spans appear as children of the API's enqueue span and the worker's run span while effect-mq's parentless poll loops stay untraced. Reuse the span helper from T3 if it was extracted, otherwise keep a small local helper.",
 					"files": {
-						"reuse": [
-							"apps/api/src/lib/IdempotencyService.ts"
-						],
-						"create": [
-							"apps/api/src/lib/queues.test.ts"
-						],
+						"reuse": ["apps/api/src/lib/IdempotencyService.ts"],
+						"create": ["apps/api/src/lib/queues.test.ts"],
 						"modify": [
 							"apps/api/src/domains/ledgers/accounts/balance-monitors/LedgerAccountBalanceMonitorService.ts",
 							"apps/api/src/lib/queues.ts"
@@ -269,9 +245,7 @@
 					},
 					"new_abstractions": [],
 					"validation": {
-						"tests": [
-							"full API suite passes with no snapshot changes"
-						],
+						"tests": ["full API suite passes with no snapshot changes"],
 						"acceptance": [
 							"Every public method in the three services has a span named <Interface>.<method>",
 							"pnpm --filter=@exchequerio/api types passes",
@@ -282,9 +256,7 @@
 				{
 					"id": "T7",
 					"name": "Span public service methods: accounts, categories, statements, balance monitors",
-					"depends_on": [
-						"T5"
-					],
+					"depends_on": ["T5"],
 					"inputs": [
 						"Pattern and attribute policy from T6",
 						"LedgerAccountBalanceMonitorService.ts is also edited by T5 (sendWebhook); apply this task after T5 to avoid conflicts",
@@ -304,9 +276,7 @@
 					},
 					"new_abstractions": [],
 					"validation": {
-						"tests": [
-							"full API suite passes with no snapshot changes"
-						],
+						"tests": ["full API suite passes with no snapshot changes"],
 						"acceptance": [
 							"Every public method in the four services has a span named <Interface>.<method>",
 							"The T5 webhook.deliver span is unaffected",
@@ -335,9 +305,7 @@
 					},
 					"new_abstractions": [],
 					"validation": {
-						"tests": [
-							"full API suite passes with no snapshot changes"
-						],
+						"tests": ["full API suite passes with no snapshot changes"],
 						"acceptance": [
 							"Every public method in both services has a span named <Interface>.<method>",
 							"Retry behaviour (retryMutation) is unchanged",
@@ -366,9 +334,7 @@
 					},
 					"new_abstractions": [],
 					"validation": {
-						"tests": [
-							"full API suite (Postgres via testcontainers) passes with no snapshot changes"
-						],
+						"tests": ["full API suite (Postgres via testcontainers) passes with no snapshot changes"],
 						"acceptance": [
 							"Every public method in the three repos has a span named <Interface>.<method>",
 							"types and lint pass"
@@ -379,9 +345,7 @@
 					"id": "T10",
 					"name": "Span public repository methods: accounts, categories, statements, balance monitors",
 					"depends_on": [],
-					"inputs": [
-						"Pattern from T9"
-					],
+					"inputs": ["Pattern from T9"],
 					"description": "Apply the T9 pattern to the four repos. LedgerAccountCategoryRepo has about 9 methods; keep multi-return methods fully inside the span via Effect.suspend.",
 					"files": {
 						"reuse": [],
@@ -396,9 +360,7 @@
 					},
 					"new_abstractions": [],
 					"validation": {
-						"tests": [
-							"full API suite passes with no snapshot changes"
-						],
+						"tests": ["full API suite passes with no snapshot changes"],
 						"acceptance": [
 							"Every public method in the four repos has a span named <Interface>.<method>",
 							"types and lint pass"
@@ -408,9 +370,7 @@
 				{
 					"id": "T11",
 					"name": "Span public repository methods: transactions and settlements",
-					"depends_on": [
-						"T4"
-					],
+					"depends_on": ["T4"],
 					"inputs": [
 						"Pattern from T9",
 						"LedgerTransactionRepo.ts is also edited by T4 (counter placement); apply after T4 to avoid conflicts",
@@ -428,9 +388,7 @@
 					},
 					"new_abstractions": [],
 					"validation": {
-						"tests": [
-							"full API suite passes with no snapshot changes, including the T4 counter tests"
-						],
+						"tests": ["full API suite passes with no snapshot changes, including the T4 counter tests"],
 						"acceptance": [
 							"Every public method in both repos has a span named <Interface>.<method>",
 							"T4 counter behaviour unchanged",

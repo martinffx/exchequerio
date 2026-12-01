@@ -78,9 +78,7 @@
 					},
 					"new_abstractions": [],
 					"validation": {
-						"tests": [
-							"LedgerRepo.test.ts: existing create, list, get, update and delete cases pass"
-						],
+						"tests": ["LedgerRepo.test.ts: existing create, list, get, update and delete cases pass"],
 						"acceptance": [
 							"LedgerRepoLive depends on EffectDrizzleDatabase and contains no Effect.tryPromise or async transaction",
 							"ledgerRepoLayer passes database.effectDb",
@@ -178,9 +176,7 @@
 					},
 					"new_abstractions": [],
 					"validation": {
-						"tests": [
-							"Each bench file runs once to completion through the package bench script"
-						],
+						"tests": ["Each bench file runs once to completion through the package bench script"],
 						"acceptance": [
 							"Both bench files type-check under pnpm run check",
 							"No DrizzleDatabase or database.db reference remains in either bench"
@@ -197,18 +193,12 @@
 					"id": "T5",
 					"name": "Database exposes only effectDb",
 					"depends_on": ["T1", "T2", "T3a", "T3b", "T4"],
-					"inputs": [
-						"apps/api/src/db/database.ts",
-						"apps/api/src/db/index.ts"
-					],
+					"inputs": ["apps/api/src/db/database.ts", "apps/api/src/db/index.ts"],
 					"description": "Remove the db field, the DrizzleDatabase type and the drizzle-orm/node-postgres import and construction from database.ts, and drop the DrizzleDatabase export from index.ts. Keep pool, close(), PoolFactory, the pool type-parser override and PgClient.fromPool. Nothing constructs a Database object in tests, so no test doubles need changing.",
 					"files": {
 						"reuse": [],
 						"create": [],
-						"modify": [
-							"apps/api/src/db/database.ts",
-							"apps/api/src/db/index.ts"
-						],
+						"modify": ["apps/api/src/db/database.ts", "apps/api/src/db/index.ts"],
 						"delete": []
 					},
 					"new_abstractions": [],

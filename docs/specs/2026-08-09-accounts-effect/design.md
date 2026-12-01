@@ -36,18 +36,18 @@ generic Effect executor, HTTP adapter, authorization model, test harness, or lif
 
 ## Research decisions
 
-| Concern | Existing solution | Decision | Current requirement |
-| --- | --- | --- | --- |
-| Effect runtime | One managed runtime with `DatabaseTag` | reuse | Run Account effects without per-request runtimes |
-| HTTP boundary | Direct Ledger and Organization handlers | reuse | Keep route control flow visible |
-| Slice structure | Flat Effect slices with a domain ownership boundary | reuse | Add Accounts under `ledgers/accounts/` |
-| Account identity | Canonical `lat` TypeID | reuse | Avoid a second Account ID stack |
-| Currency ownership | Compatibility fields on Ledger | delete | Account owns its immutable Currency pair |
-| Account persistence | One legacy upsert | delete | Create and update have different behavior |
-| Tenancy | Independent Organization and Ledger foreign keys | modify | Enforce the Account-Ledger Organization pair |
-| Transactions | Ledger supplies Entry Currency | modify | Derive one pair from referenced Accounts |
-| Settlements | Routes read Ledger Currency | modify | Derive the pair and normal balance from Accounts |
-| Tests | Focused route, service, and PostgreSQL tests | reuse | Test one contract at each active boundary |
+| Concern             | Existing solution                                   | Decision | Current requirement                              |
+| ------------------- | --------------------------------------------------- | -------- | ------------------------------------------------ |
+| Effect runtime      | One managed runtime with `DatabaseTag`              | reuse    | Run Account effects without per-request runtimes |
+| HTTP boundary       | Direct Ledger and Organization handlers             | reuse    | Keep route control flow visible                  |
+| Slice structure     | Flat Effect slices with a domain ownership boundary | reuse    | Add Accounts under `ledgers/accounts/`           |
+| Account identity    | Canonical `lat` TypeID                              | reuse    | Avoid a second Account ID stack                  |
+| Currency ownership  | Compatibility fields on Ledger                      | delete   | Account owns its immutable Currency pair         |
+| Account persistence | One legacy upsert                                   | delete   | Create and update have different behavior        |
+| Tenancy             | Independent Organization and Ledger foreign keys    | modify   | Enforce the Account-Ledger Organization pair     |
+| Transactions        | Ledger supplies Entry Currency                      | modify   | Derive one pair from referenced Accounts         |
+| Settlements         | Routes read Ledger Currency                         | modify   | Derive the pair and normal balance from Accounts |
+| Tests               | Focused route, service, and PostgreSQL tests        | reuse    | Test one contract at each active boundary        |
 
 ## Architecture
 
@@ -118,13 +118,13 @@ The five paths and existing `ledger:account:*` permissions remain unchanged.
 
 ```ts
 type AccountCreateRequest = {
-  name: string
-  description?: string
-  normalBalance: "debit" | "credit"
-  currencyCode: string
-  minorUnitExponent: number
-  metadata?: Record<string, string>
-}
+	name: string;
+	description?: string;
+	normalBalance: "debit" | "credit";
+	currencyCode: string;
+	minorUnitExponent: number;
+	metadata?: Record<string, string>;
+};
 ```
 
 Create has no Currency or Normal Balance defaults. It returns `201 Created`, the Account
@@ -134,10 +134,10 @@ representation, and `Location: /api/ledgers/{ledgerId}/accounts/{accountId}`.
 
 ```ts
 type AccountUpdateRequest = {
-  name: string
-  description?: string
-  metadata?: Record<string, string>
-}
+	name: string;
+	description?: string;
+	metadata?: Record<string, string>;
+};
 ```
 
 Omitting an optional field clears it, matching the Ledger contract. Fastify removes undeclared
@@ -148,24 +148,24 @@ fields, including attempts to update Currency or Normal Balance. Clients do not 
 
 ```ts
 type AccountResponse = {
-  id: string
-  ledgerId: string
-  name: string
-  description?: string
-  normalBalance: "debit" | "credit"
-  currencyCode: string
-  minorUnitExponent: number
-  balances: Array<{
-    balanceType: "pending" | "posted" | "availableBalance"
-    credits: number
-    debits: number
-    amount: number
-  }>
-  metadata?: Record<string, string>
-  lockVersion: number
-  created: string
-  updated: string
-}
+	id: string;
+	ledgerId: string;
+	name: string;
+	description?: string;
+	normalBalance: "debit" | "credit";
+	currencyCode: string;
+	minorUnitExponent: number;
+	balances: Array<{
+		balanceType: "pending" | "posted" | "availableBalance";
+		credits: number;
+		debits: number;
+		amount: number;
+	}>;
+	metadata?: Record<string, string>;
+	lockVersion: number;
+	created: string;
+	updated: string;
+};
 ```
 
 Currency appears once at Account level. Balance values are JSON numbers expressed in Minor Units.
@@ -223,16 +223,16 @@ instead of reading a legacy Ledger. Existing Settlement contracts and lifecycle 
 
 ## Failure contract
 
-| Failure | HTTP status |
-| --- | ---: |
-| Invalid ID, Currency, exponent, or request | `400` |
-| Missing or cross-tenant Ledger or Account | `404` |
-| Duplicate Account name | `409` |
-| Concurrent Account update | `409` |
-| Account has dependents | `409` |
-| Transaction or Settlement Currency mismatch | `409` |
-| Database unavailable | `503` |
-| Invalid persisted row or unexpected database failure | `500` |
+| Failure                                              | HTTP status |
+| ---------------------------------------------------- | ----------: |
+| Invalid ID, Currency, exponent, or request           |       `400` |
+| Missing or cross-tenant Ledger or Account            |       `404` |
+| Duplicate Account name                               |       `409` |
+| Concurrent Account update                            |       `409` |
+| Account has dependents                               |       `409` |
+| Transaction or Settlement Currency mismatch          |       `409` |
+| Database unavailable                                 |       `503` |
+| Invalid persisted row or unexpected database failure |       `500` |
 
 Routes advertise only errors they can produce. The Account routes remove the unused `429`
 response.

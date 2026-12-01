@@ -133,30 +133,30 @@ The following table is the migration lock. `reuse` means preserve and call the e
 capability, `modify` means relocate or adapt the implementation without changing observable
 behavior, and `delete` applies only after the replacement is active.
 
-| Concern | Existing solution | Decision | Current requirement |
-| --- | --- | --- | --- |
-| Runtime | One server-owned managed Effect runtime already serves Organizations and Accounts | reuse | Run Statement Effects without per-request runtimes |
-| Database | `DatabaseTag` exposes `effectDb`; legacy Statement repository uses promise Drizzle | modify | Move Statement SQL onto the installed Effect-Drizzle client |
-| Slice location | Statement code is split across legacy `repo`, `services`, and `routes/ledgers` folders | modify | Relocate the complete resource slice under its Account domain owner |
-| HTTP paths | `GET /api/ledgers/:ledgerId/accounts/:accountId/statements/:statementId` and `POST /api/ledgers/:ledgerId/accounts/:accountId/statements` | reuse | Preserve the public surface |
-| Authorization | Read and write permissions run in Fastify pre-handlers | reuse | Preserve authentication and authorization behavior |
-| GET scope | Repository filters only by Statement ID; nested Ledger and Account path IDs are ignored | reuse | Preserve lookup and cross-path behavior |
-| POST ownership | Request-body Ledger and Account IDs are parsed and persisted; path IDs are ignored | reuse | Preserve identifier precedence |
-| Statement ID | A new `lst` TypeID is generated synchronously for create; GET parses the supplied `lst` ID | reuse | Preserve identifier format, timing, and failure behavior |
-| Period | `startDatetime` becomes `statementDate`; `endDatetime` is accepted and ignored | reuse | Preserve persisted and returned times |
-| Description | Accepted on create, never persisted, and omitted from responses | reuse | Preserve request and response behavior |
-| Stored aggregates | Create writes zero opening, closing, credit, and debit totals and zero transaction count | reuse | Preserve placeholder persistence |
-| Response projection | Start and end equal `statementDate`; version is `0`; Normal Balance is Debit; Currency is `USD`; Minor Unit Exponent is `2`; all three starting and ending Balances are zero | reuse | Preserve the exact wire representation |
-| Metadata | Create stores no metadata; valid stored JSON is decoded in the domain model; malformed JSON is silently treated as absent; the legacy TypeBox schema erased response keys | modify | Use the shared `Record<string, string>` schema, preserve valid string key-value pairs on the wire, and treat malformed or non-string stored metadata as absent |
-| Timestamps | Request construction captures one `Date`; insert omits Created Time for the database default and writes a fresh Updated Time; returned timestamps come from `INSERT ... RETURNING` or SELECT | reuse | Preserve timestamp sources and ordering |
-| Read SQL | Select by Statement ID with `LIMIT 1` | reuse | Preserve access pattern and absence behavior |
-| Create SQL | One `INSERT ... RETURNING` into `ledger_account_statements` | reuse | Preserve atomicity and returned persisted values |
-| Transactions | Each repository call is a single autocommit statement | reuse | Add no explicit transaction |
-| Concurrency | No lock, optimistic predicate, retry, uniqueness policy, or idempotency mechanism | reuse | Preserve concurrency and duplicate-request behavior |
-| Not found | A missing SELECT produces the existing Not Found problem/error | modify | Express absence in Effect while retaining `404` at HTTP |
-| Other failures | Duplicate keys, foreign-key failures, database unavailability, unexpected decode failures, and defects reach the global handler as generic `500` failures | reuse | Do not introduce new `409` or `503` translations during migration |
-| OpenAPI | GET advertises `200/400/401/403/404/429/500/503`; POST advertises `200/400/401/403/409/429/500/503` | reuse | Preserve documentation even where no Statement code currently generates a status |
-| Legacy wiring | `RepoPlugin` and `ServicePlugin` construct and decorate Statement dependencies | delete | Remove Statement-only registrations once routes use the runtime |
+| Concern             | Existing solution                                                                                                                                                                            | Decision | Current requirement                                                                                                                                            |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Runtime             | One server-owned managed Effect runtime already serves Organizations and Accounts                                                                                                            | reuse    | Run Statement Effects without per-request runtimes                                                                                                             |
+| Database            | `DatabaseTag` exposes `effectDb`; legacy Statement repository uses promise Drizzle                                                                                                           | modify   | Move Statement SQL onto the installed Effect-Drizzle client                                                                                                    |
+| Slice location      | Statement code is split across legacy `repo`, `services`, and `routes/ledgers` folders                                                                                                       | modify   | Relocate the complete resource slice under its Account domain owner                                                                                            |
+| HTTP paths          | `GET /api/ledgers/:ledgerId/accounts/:accountId/statements/:statementId` and `POST /api/ledgers/:ledgerId/accounts/:accountId/statements`                                                    | reuse    | Preserve the public surface                                                                                                                                    |
+| Authorization       | Read and write permissions run in Fastify pre-handlers                                                                                                                                       | reuse    | Preserve authentication and authorization behavior                                                                                                             |
+| GET scope           | Repository filters only by Statement ID; nested Ledger and Account path IDs are ignored                                                                                                      | reuse    | Preserve lookup and cross-path behavior                                                                                                                        |
+| POST ownership      | Request-body Ledger and Account IDs are parsed and persisted; path IDs are ignored                                                                                                           | reuse    | Preserve identifier precedence                                                                                                                                 |
+| Statement ID        | A new `lst` TypeID is generated synchronously for create; GET parses the supplied `lst` ID                                                                                                   | reuse    | Preserve identifier format, timing, and failure behavior                                                                                                       |
+| Period              | `startDatetime` becomes `statementDate`; `endDatetime` is accepted and ignored                                                                                                               | reuse    | Preserve persisted and returned times                                                                                                                          |
+| Description         | Accepted on create, never persisted, and omitted from responses                                                                                                                              | reuse    | Preserve request and response behavior                                                                                                                         |
+| Stored aggregates   | Create writes zero opening, closing, credit, and debit totals and zero transaction count                                                                                                     | reuse    | Preserve placeholder persistence                                                                                                                               |
+| Response projection | Start and end equal `statementDate`; version is `0`; Normal Balance is Debit; Currency is `USD`; Minor Unit Exponent is `2`; all three starting and ending Balances are zero                 | reuse    | Preserve the exact wire representation                                                                                                                         |
+| Metadata            | Create stores no metadata; valid stored JSON is decoded in the domain model; malformed JSON is silently treated as absent; the legacy TypeBox schema erased response keys                    | modify   | Use the shared `Record<string, string>` schema, preserve valid string key-value pairs on the wire, and treat malformed or non-string stored metadata as absent |
+| Timestamps          | Request construction captures one `Date`; insert omits Created Time for the database default and writes a fresh Updated Time; returned timestamps come from `INSERT ... RETURNING` or SELECT | reuse    | Preserve timestamp sources and ordering                                                                                                                        |
+| Read SQL            | Select by Statement ID with `LIMIT 1`                                                                                                                                                        | reuse    | Preserve access pattern and absence behavior                                                                                                                   |
+| Create SQL          | One `INSERT ... RETURNING` into `ledger_account_statements`                                                                                                                                  | reuse    | Preserve atomicity and returned persisted values                                                                                                               |
+| Transactions        | Each repository call is a single autocommit statement                                                                                                                                        | reuse    | Add no explicit transaction                                                                                                                                    |
+| Concurrency         | No lock, optimistic predicate, retry, uniqueness policy, or idempotency mechanism                                                                                                            | reuse    | Preserve concurrency and duplicate-request behavior                                                                                                            |
+| Not found           | A missing SELECT produces the existing Not Found problem/error                                                                                                                               | modify   | Express absence in Effect while retaining `404` at HTTP                                                                                                        |
+| Other failures      | Duplicate keys, foreign-key failures, database unavailability, unexpected decode failures, and defects reach the global handler as generic `500` failures                                    | reuse    | Do not introduce new `409` or `503` translations during migration                                                                                              |
+| OpenAPI             | GET advertises `200/400/401/403/404/429/500/503`; POST advertises `200/400/401/403/409/429/500/503`                                                                                          | reuse    | Preserve documentation even where no Statement code currently generates a status                                                                               |
+| Legacy wiring       | `RepoPlugin` and `ServicePlugin` construct and decorate Statement dependencies                                                                                                               | delete   | Remove Statement-only registrations once routes use the runtime                                                                                                |
 
 ## Architecture
 
@@ -256,12 +256,12 @@ The request remains:
 
 ```ts
 type LedgerAccountStatementRequest = {
-  ledgerId: string
-  accountId: string
-  description?: string
-  startDatetime: string
-  endDatetime: string
-}
+	ledgerId: string;
+	accountId: string;
+	description?: string;
+	startDatetime: string;
+	endDatetime: string;
+};
 ```
 
 The body IDs remain authoritative. Description and end time remain transport-only placeholders.

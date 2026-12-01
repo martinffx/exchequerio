@@ -78,36 +78,36 @@ Effect.
 
 The HTTP surface under `/api/ledgers/:ledgerId/settlements` contains:
 
-| Method | Path | Behavior |
-| --- | --- | --- |
-| GET | `/` | List Settlements after verifying the Ledger |
-| GET | `/:settlementId` | Get one Settlement |
-| POST | `/` | Create a Settlement |
-| PUT | `/:settlementId` | Replace a drafting Settlement |
-| DELETE | `/:settlementId` | Delete a drafting Settlement |
-| PATCH | `/:settlementId/entries` | Attach Entries |
-| DELETE | `/:settlementId/entries` | Detach Entries |
-| POST | `/:settlementId/:status` | Apply a lifecycle transition |
+| Method | Path                     | Behavior                                    |
+| ------ | ------------------------ | ------------------------------------------- |
+| GET    | `/`                      | List Settlements after verifying the Ledger |
+| GET    | `/:settlementId`         | Get one Settlement                          |
+| POST   | `/`                      | Create a Settlement                         |
+| PUT    | `/:settlementId`         | Replace a drafting Settlement               |
+| DELETE | `/:settlementId`         | Delete a drafting Settlement                |
+| PATCH  | `/:settlementId/entries` | Attach Entries                              |
+| DELETE | `/:settlementId/entries` | Detach Entries                              |
+| POST   | `/:settlementId/:status` | Apply a lifecycle transition                |
 
 The baseline returns `200` for create, delete, Entry mutation, and transition success. Permissions,
 TypeBox validation, operation IDs, response schemas, and error schemas remain unchanged.
 
 ### Research decisions
 
-| Concern | Existing solution | Decision | Current requirement |
-| --- | --- | --- | --- |
-| Effect composition | Organization and Transaction service tags and layers | reuse | Join the shared runtime |
-| SQL access | Transaction's Effect Drizzle client through `DatabaseTag.effectDb` | reuse | Remove promise repository wiring |
-| Settlement entity | `LedgerAccountSettlementEntity` transformations | modify | Relocate without changing output |
-| Settlement schemas | TypeBox definitions in the Ledger route schema | modify | Move exact contracts into the slice |
-| IDs | Existing TypeID parsers and `newLedgerAccountSettlementID` | reuse | Preserve identifiers |
-| Time | Entity-owned `Date` creation at mutation points | reuse | Preserve timestamp behavior |
-| Errors | Existing `ConflictError`, `NotFoundError`, and generic 500 handling | reuse | Preserve problem responses |
-| Account lookup concurrency | Sequential `Effect.all` default | modify | Start both lookups concurrently |
-| Transaction posting | Existing Transaction service and idempotency key | reuse | Preserve posting behavior |
-| Legacy plugin wiring | Fastify repository and service decorations | delete | Use one managed runtime |
-| Settlement schema | Existing PostgreSQL tables, indexes, and check constraint | reuse | Avoid data migration |
-| Characterization coverage | Existing service, repository, and route tests | modify | Pin untested baseline behavior |
+| Concern                    | Existing solution                                                   | Decision | Current requirement                 |
+| -------------------------- | ------------------------------------------------------------------- | -------- | ----------------------------------- |
+| Effect composition         | Organization and Transaction service tags and layers                | reuse    | Join the shared runtime             |
+| SQL access                 | Transaction's Effect Drizzle client through `DatabaseTag.effectDb`  | reuse    | Remove promise repository wiring    |
+| Settlement entity          | `LedgerAccountSettlementEntity` transformations                     | modify   | Relocate without changing output    |
+| Settlement schemas         | TypeBox definitions in the Ledger route schema                      | modify   | Move exact contracts into the slice |
+| IDs                        | Existing TypeID parsers and `newLedgerAccountSettlementID`          | reuse    | Preserve identifiers                |
+| Time                       | Entity-owned `Date` creation at mutation points                     | reuse    | Preserve timestamp behavior         |
+| Errors                     | Existing `ConflictError`, `NotFoundError`, and generic 500 handling | reuse    | Preserve problem responses          |
+| Account lookup concurrency | Sequential `Effect.all` default                                     | modify   | Start both lookups concurrently     |
+| Transaction posting        | Existing Transaction service and idempotency key                    | reuse    | Preserve posting behavior           |
+| Legacy plugin wiring       | Fastify repository and service decorations                          | delete   | Use one managed runtime             |
+| Settlement schema          | Existing PostgreSQL tables, indexes, and check constraint           | reuse    | Avoid data migration                |
+| Characterization coverage  | Existing service, repository, and route tests                       | modify   | Pin untested baseline behavior      |
 
 ## Architecture
 

@@ -26,9 +26,7 @@
 		{
 			"id": "T2",
 			"name": "Replace Settlement schema, codecs and domain lifecycle",
-			"depends_on": [
-				"T1"
-			],
+			"depends_on": ["T1"],
 			"status": "completed",
 			"files": [
 				"apps/api/src/repo/schema.ts",
@@ -46,9 +44,7 @@
 		{
 			"id": "T3",
 			"name": "Implement repository-owned Settlement accounting",
-			"depends_on": [
-				"T2"
-			],
+			"depends_on": ["T2"],
 			"status": "completed",
 			"files": [
 				"apps/api/src/domains/ledgers/transactions/LedgerTransactionRepo.ts",
@@ -63,10 +59,7 @@
 		{
 			"id": "T4",
 			"name": "Implement resumable Settlement preparation, accounting and finalization",
-			"depends_on": [
-				"T2",
-				"T3"
-			],
+			"depends_on": ["T2", "T3"],
 			"status": "completed",
 			"files": [
 				"apps/api/src/domains/ledgers/settlements/LedgerAccountSettlementRepo.ts",
@@ -82,10 +75,7 @@
 		{
 			"id": "T5",
 			"name": "Expose corrected Settlement API and complete verification",
-			"depends_on": [
-				"T4",
-				"T6"
-			],
+			"depends_on": ["T4", "T6"],
 			"status": "completed",
 			"files": [
 				"apps/api/src/domains/ledgers/settlements/LedgerAccountSettlementRoutes.ts",
@@ -122,9 +112,7 @@
 		{
 			"id": "T7",
 			"name": "Use existing test database with scoped repository fixture cleanup",
-			"depends_on": [
-				"T5"
-			],
+			"depends_on": ["T5"],
 			"status": "completed",
 			"files": [
 				"apps/api/src/domains/ledgers/LedgerRepo.ts",

@@ -85,22 +85,22 @@ Gotchas:
 
 ### Research
 
-| Concern | Existing solution | Decision | Current requirement |
-|---|---|---|---|
-| OTLP export | `Otlp.layerFromConfig` + `OtlpSerialization` + `FetchHttpClient` | reuse | US-1 |
-| HTTP spans and `traceparent` | `HttpEffect.toHandled` tracer, `http.route` | reuse | US-2 |
-| Organisation on the HTTP span | `CurrentToken` in `Authentication` | modify | US-2 |
-| Error `traceId` | random `uuid()` in `encodeProblem` and `toProblemDetail` | modify | US-3 |
-| Postgres spans | `@effect/sql-pg` | reuse | US-2 |
-| Valkey spans | none | new | US-2 |
-| Service and repo spans | none (about 75 methods) | modify | US-2 |
-| Logs | `HttpMiddleware.logger`, Effect logger, `OtlpLogger` | reuse + modify | US-5 |
-| Worker spans and propagation | effect-mq | reuse | US-4 |
-| Worker runtime | `worker.ts` has no telemetry layer | modify | US-1 |
-| Webhook span | raw `node:https` | modify | US-4 |
-| Job metrics | effect-mq `effect_mq_*` | reuse | US-6 |
-| Posted counter | none | new | US-6 |
-| Claim counter | none | new | US-6 |
+| Concern                       | Existing solution                                                | Decision       | Current requirement |
+| ----------------------------- | ---------------------------------------------------------------- | -------------- | ------------------- |
+| OTLP export                   | `Otlp.layerFromConfig` + `OtlpSerialization` + `FetchHttpClient` | reuse          | US-1                |
+| HTTP spans and `traceparent`  | `HttpEffect.toHandled` tracer, `http.route`                      | reuse          | US-2                |
+| Organisation on the HTTP span | `CurrentToken` in `Authentication`                               | modify         | US-2                |
+| Error `traceId`               | random `uuid()` in `encodeProblem` and `toProblemDetail`         | modify         | US-3                |
+| Postgres spans                | `@effect/sql-pg`                                                 | reuse          | US-2                |
+| Valkey spans                  | none                                                             | new            | US-2                |
+| Service and repo spans        | none (about 75 methods)                                          | modify         | US-2                |
+| Logs                          | `HttpMiddleware.logger`, Effect logger, `OtlpLogger`             | reuse + modify | US-5                |
+| Worker spans and propagation  | effect-mq                                                        | reuse          | US-4                |
+| Worker runtime                | `worker.ts` has no telemetry layer                               | modify         | US-1                |
+| Webhook span                  | raw `node:https`                                                 | modify         | US-4                |
+| Job metrics                   | effect-mq `effect_mq_*`                                          | reuse          | US-6                |
+| Posted counter                | none                                                             | new            | US-6                |
+| Claim counter                 | none                                                             | new            | US-6                |
 
 ## Architecture
 

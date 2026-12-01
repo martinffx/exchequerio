@@ -187,21 +187,21 @@ foundation and adds only Ledger behavior.
 
 ### Research decisions
 
-| Concern | Existing solution | Decision | Current requirement |
-| --- | --- | --- | --- |
-| Domain language | Currency-free Ledger definition in `CONTEXT.md` | reuse | Remove public Currency ownership |
-| IDs | Existing `LedgerID`, TypeID, and `parseId` | reuse | Generate and parse canonical IDs |
-| Public contract | Currency-free response, Currency-bearing request | modify | Remove Currency fields and ignore undeclared input |
-| Persistence | One upsert for create and update | delete | Missing update returns `404` |
-| Tenancy | Organization filters on most queries | modify | Filter every operation consistently |
-| Pagination | Unbounded shared query and creation-time ordering | modify | Bound and stabilize lists |
-| Errors | Shared HTTP errors and PostgreSQL classifiers | reuse | Typed Effect failure channels |
-| Runtime | Managed runtime and database Layer | modify | Add the Ledger Layer |
-| Currency storage | Existing non-null columns and defaults | reuse | Preserve compatibility values |
-| Compatibility | Legacy tenant-scoped Ledger read | reuse | Keep child endpoints working |
-| Database migration | No schema change required | reuse | Defer step 03 migration work |
-| Tests | Focused Organization boundary tests | modify | One contract per active boundary |
-| Full-stack harness | Removed during Organization cleanup | delete | No HTTP-to-PostgreSQL suite |
+| Concern            | Existing solution                                 | Decision | Current requirement                                |
+| ------------------ | ------------------------------------------------- | -------- | -------------------------------------------------- |
+| Domain language    | Currency-free Ledger definition in `CONTEXT.md`   | reuse    | Remove public Currency ownership                   |
+| IDs                | Existing `LedgerID`, TypeID, and `parseId`        | reuse    | Generate and parse canonical IDs                   |
+| Public contract    | Currency-free response, Currency-bearing request  | modify   | Remove Currency fields and ignore undeclared input |
+| Persistence        | One upsert for create and update                  | delete   | Missing update returns `404`                       |
+| Tenancy            | Organization filters on most queries              | modify   | Filter every operation consistently                |
+| Pagination         | Unbounded shared query and creation-time ordering | modify   | Bound and stabilize lists                          |
+| Errors             | Shared HTTP errors and PostgreSQL classifiers     | reuse    | Typed Effect failure channels                      |
+| Runtime            | Managed runtime and database Layer                | modify   | Add the Ledger Layer                               |
+| Currency storage   | Existing non-null columns and defaults            | reuse    | Preserve compatibility values                      |
+| Compatibility      | Legacy tenant-scoped Ledger read                  | reuse    | Keep child endpoints working                       |
+| Database migration | No schema change required                         | reuse    | Defer step 03 migration work                       |
+| Tests              | Focused Organization boundary tests               | modify   | One contract per active boundary                   |
+| Full-stack harness | Removed during Organization cleanup               | delete   | No HTTP-to-PostgreSQL suite                        |
 
 ## Architecture
 
@@ -336,14 +336,14 @@ Organization slice's public error contract but cannot import its implementation 
 
 ```json
 {
-  "id": "lgr_...",
-  "name": "Operating Ledger",
-  "description": "Optional description",
-  "metadata": {
-    "externalId": "book-42"
-  },
-  "created": "2026-08-09T10:00:00.000Z",
-  "updated": "2026-08-09T10:00:00.000Z"
+	"id": "lgr_...",
+	"name": "Operating Ledger",
+	"description": "Optional description",
+	"metadata": {
+		"externalId": "book-42"
+	},
+	"created": "2026-08-09T10:00:00.000Z",
+	"updated": "2026-08-09T10:00:00.000Z"
 }
 ```
 
@@ -353,11 +353,11 @@ Organization slice's public error contract but cannot import its implementation 
 
 ```json
 {
-  "name": "Operating Ledger",
-  "description": "Optional description",
-  "metadata": {
-    "externalId": "book-42"
-  }
+	"name": "Operating Ledger",
+	"description": "Optional description",
+	"metadata": {
+		"externalId": "book-42"
+	}
 }
 ```
 
@@ -368,29 +368,29 @@ remains an explicit value.
 
 ### Endpoints
 
-| Operation | Success | Behavior |
-| --- | --- | --- |
-| `GET /api/ledgers?offset=0&limit=20` | `200` | Tenant-filtered array ordered by Ledger ID |
-| `GET /api/ledgers/:ledgerId` | `200` | Tenant-filtered single Ledger |
-| `POST /api/ledgers` | `201` | Creates a Ledger and sets `Location` |
-| `PUT /api/ledgers/:ledgerId` | `200` | Replaces mutable fields and never inserts |
-| `DELETE /api/ledgers/:ledgerId` | `204` | Deletes an unused Ledger with an empty body |
+| Operation                            | Success | Behavior                                    |
+| ------------------------------------ | ------- | ------------------------------------------- |
+| `GET /api/ledgers?offset=0&limit=20` | `200`   | Tenant-filtered array ordered by Ledger ID  |
+| `GET /api/ledgers/:ledgerId`         | `200`   | Tenant-filtered single Ledger               |
+| `POST /api/ledgers`                  | `201`   | Creates a Ledger and sets `Location`        |
+| `PUT /api/ledgers/:ledgerId`         | `200`   | Replaces mutable fields and never inserts   |
+| `DELETE /api/ledgers/:ledgerId`      | `204`   | Deletes an unused Ledger with an empty body |
 
 ### Errors
 
 All errors use the existing RFC 7807-compatible response.
 
-| Condition | Status |
-| --- | --- |
-| Invalid query, body, or Ledger ID | `400` |
-| Missing or invalid authentication | `401` |
-| Missing permission | `403` |
-| Missing parent Organization during create | `404` |
-| Missing or cross-Organization Ledger | `404` |
-| Delete blocked by dependent records | `409` |
-| Persistence decoding or unexpected database failure | `500` |
-| PostgreSQL unavailable during create | `503`, `retryable: false` |
-| PostgreSQL unavailable during another operation | `503`, `retryable: true` |
+| Condition                                           | Status                    |
+| --------------------------------------------------- | ------------------------- |
+| Invalid query, body, or Ledger ID                   | `400`                     |
+| Missing or invalid authentication                   | `401`                     |
+| Missing permission                                  | `403`                     |
+| Missing parent Organization during create           | `404`                     |
+| Missing or cross-Organization Ledger                | `404`                     |
+| Delete blocked by dependent records                 | `409`                     |
+| Persistence decoding or unexpected database failure | `500`                     |
+| PostgreSQL unavailable during create                | `503`, `retryable: false` |
+| PostgreSQL unavailable during another operation     | `503`, `retryable: true`  |
 
 Create and update do not advertise `409`. Ledger routes do not advertise `429` because no Ledger
 rate limiter exists. A create response with `retryable: false` tells clients not to retry
