@@ -391,6 +391,8 @@ describe("Settlement routes", () => {
 		const operations = (path: string) => spec.paths[path] as unknown as Record<string, Operation>;
 		const statuses = (path: string, method: string) =>
 			Object.keys(operations(path)[method].responses);
+		const idempotency = (path: string, method: string) =>
+			operations(path)[method].parameters?.find(entry => entry.name === "idempotency-key");
 		const collection = "/api/ledgers/{ledgerId}/settlements/";
 		const item = "/api/ledgers/{ledgerId}/settlements/{settlementId}";
 		const entries = `${item}/entries`;
@@ -434,8 +436,6 @@ describe("Settlement routes", () => {
 		});
 
 		it("names operations and requires the idempotency key on writes only", () => {
-			const idempotency = (path: string, method: string) =>
-				operations(path)[method].parameters?.find(entry => entry.name === "idempotency-key");
 			for (const [path, method] of [
 				[collection, "post"],
 				[item, "patch"],

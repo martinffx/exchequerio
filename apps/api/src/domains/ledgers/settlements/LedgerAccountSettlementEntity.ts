@@ -153,7 +153,6 @@ class LedgerAccountSettlementEntity {
 		if (row === undefined) return Effect.succeed(Option.none<LedgerAccountSettlementEntity>());
 		return Effect.gen(function* () {
 			return Option.some(
-				// oxlint-disable-next-line unicorn/no-array-callback-reference -- Wrap the decoded entity in an Option.
 				new LedgerAccountSettlementEntity({
 					id: yield* parseUuid<"las", LedgerAccountSettlementID>("las", row.id),
 					organizationId: yield* parseUuid<"org", OrgID>("org", row.organizationId),

@@ -27,9 +27,9 @@
 		"@typescript/native": "npm:typescript@7.0.2",
 		"eslint-import-resolver-typescript": "^4.4.5",
 		"eslint-plugin-boundaries": "^7.4.5",
-		"oxfmt": "0.80.0",
-		"oxlint": "1.76.0",
-		"oxlint-tsgolint": "7.0.2001",
+		"oxfmt": "0.81.0",
+		"oxlint": "1.96.0",
+		"oxlint-tsgolint": "7.0.2009",
 		"turbo": "^2.11.13"
 	},
 	"engines": {

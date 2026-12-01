@@ -273,11 +273,10 @@ describe("AccountRoutes", () => {
 					parameters?: Array<{ name: string; in: string; required: boolean }>;
 				}
 			>;
+		const statuses = (path: string, method: string) =>
+			Object.keys(operations(path)[method].responses);
 
 		it("advertises operation-specific failures alongside 429", () => {
-			const statuses = (path: string, method: string) =>
-				Object.keys(operations(path)[method].responses);
-
 			expect(statuses("/api/ledgers/{ledgerId}/accounts/", "post")).toEqual(
 				expect.arrayContaining(["201", "404", "409"])
 			);

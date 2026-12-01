@@ -203,7 +203,6 @@ class LedgerAccount {
 		}).pipe(
 			Effect.map(decoded =>
 				Option.some(
-					// oxlint-disable-next-line unicorn/no-array-callback-reference -- Constructor receives decoded values.
 					new LedgerAccount({
 						...decoded,
 						name: row.name,

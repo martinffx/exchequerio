@@ -88,7 +88,6 @@ class LedgerTransaction {
 		options: LedgerTransactionOptions
 	): Effect.Effect<LedgerTransaction, TransactionValidationFailure> {
 		return LedgerTransaction.validateBalanced(Option.getOrThrow(options.entries)).pipe(
-			// oxlint-disable-next-line unicorn/no-array-callback-reference -- The array is wrapped as an Option value.
 			Effect.map(entries => new LedgerTransaction({ ...options, entries: Option.some(entries) }))
 		);
 	}
@@ -127,7 +126,6 @@ class LedgerTransaction {
 							status: request.status,
 							description: request.description,
 							metadata: request.metadata,
-							// oxlint-disable-next-line unicorn/no-array-callback-reference
 							entries: Option.some(entries),
 							postedAt: request.status === "posted" ? created : undefined,
 							effectiveAt:
@@ -177,7 +175,6 @@ class LedgerTransaction {
 									: DateTime.fromISO(request.effectiveAt, { zone: "utc" }),
 							description: request.description,
 							metadata: request.metadata,
-							// oxlint-disable-next-line unicorn/no-array-callback-reference
 							entries: Option.some(entries),
 							lockVersion: this.lockVersion + 1,
 							updated,
@@ -224,11 +221,7 @@ class LedgerTransaction {
 				})
 			)
 		).pipe(
-			Effect.flatMap(entries =>
-				// oxlint-disable-next-line unicorn/no-array-callback-reference
-				LedgerTransaction.decode(first, Option.some(entries))
-			),
-			// oxlint-disable-next-line unicorn/no-array-callback-reference
+			Effect.flatMap(entries => LedgerTransaction.decode(first, Option.some(entries))),
 			Effect.map(options => Option.some(new LedgerTransaction(options))),
 			Effect.mapError(cause => new TransactionPersistenceDecodingFailure(cause))
 		);
@@ -294,7 +287,6 @@ class LedgerTransaction {
 			new LedgerTransaction({
 				...this,
 				status: "posted",
-				// oxlint-disable-next-line unicorn/no-array-callback-reference
 				entries: Option.map(this.entries, entries => entries.map(entry => entry.toPosted())),
 				postedAt,
 				lockVersion: this.lockVersion + 1,
@@ -321,7 +313,6 @@ class LedgerTransaction {
 			new LedgerTransaction({
 				...this,
 				status: "voided",
-				// oxlint-disable-next-line unicorn/no-array-callback-reference
 				entries: Option.map(this.entries, entries => entries.map(entry => entry.toVoided())),
 				lockVersion: this.lockVersion + 1,
 				updated,

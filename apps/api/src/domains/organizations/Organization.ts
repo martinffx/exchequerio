@@ -61,7 +61,6 @@ class Organization {
 				created,
 				updated,
 			});
-			// eslint-disable-next-line unicorn/no-array-callback-reference -- Option.some receives a value.
 			return Option.some(organization);
 		}).pipe(Effect.mapError(cause => new OrganizationPersistenceDecodingFailure(cause)));
 	}
