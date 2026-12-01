@@ -14,10 +14,6 @@ import {
 	type LedgerAccountCategoryService,
 	LedgerAccountCategoryServiceTag,
 } from "@/domains/ledgers/accounts/categories/LedgerAccountCategoryService";
-import {
-	type LedgerAccountStatementService,
-	LedgerAccountStatementServiceTag,
-} from "@/domains/ledgers/accounts/statements/LedgerAccountStatementService";
 import { type LedgerService, LedgerServiceTag } from "@/domains/ledgers/LedgerService";
 import {
 	type LedgerAccountSettlementService,
@@ -40,7 +36,6 @@ type TestStubs = {
 	readonly transaction?: TransactionService;
 	readonly settlement?: LedgerAccountSettlementService;
 	readonly category?: LedgerAccountCategoryService;
-	readonly statement?: LedgerAccountStatementService;
 	readonly balanceMonitor?: LedgerAccountBalanceMonitorService;
 };
 
@@ -72,7 +67,6 @@ const testServicesLayer = (stubs: TestStubs = {}, extra: Layer.Layer<never> = La
 		serviceLayer(TransactionServiceTag, stubs.transaction),
 		serviceLayer(LedgerAccountSettlementServiceTag, stubs.settlement),
 		serviceLayer(LedgerAccountCategoryServiceTag, stubs.category),
-		serviceLayer(LedgerAccountStatementServiceTag, stubs.statement),
 		serviceLayer(LedgerAccountBalanceMonitorServiceTag, stubs.balanceMonitor),
 		Layer.provide(RateLimiter.layer, RateLimiter.layerStoreMemory),
 		extra

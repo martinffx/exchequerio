@@ -414,27 +414,6 @@ type MonitorConfiguration = Pick<
 	LedgerAccountBalanceMonitorRow,
 	"description" | "alertCondition" | "webhookUrl" | "webhookSigningSecret" | "metadata"
 >;
-// Account Statements: Periodic balance snapshots and statements
-const LedgerAccountStatementsTable = pgTable("ledger_account_statements", {
-	id: uuid("id").primaryKey(),
-	ledgerId: uuid("ledger_id")
-		.notNull()
-		.references(() => LedgersTable.id),
-	accountId: uuid("account_id")
-		.notNull()
-		.references(() => LedgerAccountsTable.id),
-	statementDate: timestamp("statement_date", { withTimezone: true }).notNull(),
-	openingBalance: bigint("opening_balance", { mode: "bigint" }).notNull().default(0n),
-	closingBalance: bigint("closing_balance", { mode: "bigint" }).notNull().default(0n),
-	totalCredits: bigint("total_credits", { mode: "bigint" }).notNull().default(0n),
-	totalDebits: bigint("total_debits", { mode: "bigint" }).notNull().default(0n),
-	transactionCount: integer("transaction_count").notNull().default(0),
-	metadata: text("metadata"),
-	created: timestamp("created", { withTimezone: true }).defaultNow().notNull(),
-	updated: timestamp("updated", { withTimezone: true }).defaultNow().notNull(),
-});
-type LedgerAccountStatementRow = typeof LedgerAccountStatementsTable.$inferSelect;
-type LedgerAccountStatementInsertRow = Required<typeof LedgerAccountStatementsTable.$inferInsert>;
 
 // Ledger Account Settlements: Modern Treasury-style settlement transactions
 const LedgerAccountSettlementsTable = pgTable(
@@ -539,7 +518,6 @@ const schemaRelations = defineRelations(
 		LedgerAccountCategoryParentsTable,
 		LedgerAccountCategoryAccountsTable,
 		LedgerAccountBalanceMonitorsTable,
-		LedgerAccountStatementsTable,
 		LedgerAccountSettlementsTable,
 		LedgerAccountSettlementEntriesTable,
 	},
@@ -562,7 +540,6 @@ const schemaRelations = defineRelations(
 			accounts: r.many.LedgerAccountsTable(),
 			transactions: r.many.LedgerTransactionsTable(),
 			categories: r.many.LedgerAccountCategoriesTable(),
-			statements: r.many.LedgerAccountStatementsTable(),
 		},
 		LedgerAccountsTable: {
 			asset: r.one.AssetsTable({
@@ -576,7 +553,6 @@ const schemaRelations = defineRelations(
 			}),
 			entries: r.many.LedgerTransactionEntriesTable(),
 			monitors: r.many.LedgerAccountBalanceMonitorsTable(),
-			statements: r.many.LedgerAccountStatementsTable(),
 			categoryLinks: r.many.LedgerAccountCategoryAccountsTable(),
 			settlementsAsSettled: r.many.LedgerAccountSettlementsTable({ alias: "settledAccount" }),
 			settlementsAsContra: r.many.LedgerAccountSettlementsTable({ alias: "contraAccount" }),
@@ -645,16 +621,6 @@ const schemaRelations = defineRelations(
 				to: r.LedgerAccountsTable.id,
 			}),
 		},
-		LedgerAccountStatementsTable: {
-			ledger: r.one.LedgersTable({
-				from: r.LedgerAccountStatementsTable.ledgerId,
-				to: r.LedgersTable.id,
-			}),
-			account: r.one.LedgerAccountsTable({
-				from: r.LedgerAccountStatementsTable.accountId,
-				to: r.LedgerAccountsTable.id,
-			}),
-		},
 		LedgerAccountSettlementsTable: {
 			asset: r.one.AssetsTable({
 				from: r.LedgerAccountSettlementsTable.assetId,
@@ -712,7 +678,6 @@ export {
 	LedgerAccountCategoryParentsTable,
 	LedgerAccountCategoryAccountsTable,
 	LedgerAccountBalanceMonitorsTable,
-	LedgerAccountStatementsTable,
 	LedgerAccountSettlementsTable,
 	LedgerAccountSettlementEntriesTable,
 	schemaRelations,
@@ -741,8 +706,6 @@ export type {
 	LedgerAccountSettlementInsert,
 	LedgerAccountSettlementInsertRow,
 	LedgerAccountSettlementRow,
-	LedgerAccountStatementInsertRow,
-	LedgerAccountStatementRow,
 	LedgerInsertRow,
 	LedgerRow,
 	LedgerTransactionEntryInsertRow,

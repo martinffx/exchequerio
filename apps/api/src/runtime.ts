@@ -12,10 +12,6 @@ import {
 	type LedgerAccountBalanceMonitorService,
 } from "@/domains/ledgers/accounts/balance-monitors";
 import {
-	ledgerAccountStatementLayer,
-	type LedgerAccountStatementService,
-} from "@/domains/ledgers/accounts/statements";
-import {
 	settlementLayer,
 	type LedgerAccountSettlementService,
 } from "@/domains/ledgers/settlements";
@@ -39,7 +35,6 @@ type ServerRuntimeServices =
 	| AccountService
 	| LedgerAccountSettlementService
 	| LedgerAccountBalanceMonitorService
-	| LedgerAccountStatementService
 	| TransactionService
 	| IdempotencyService
 	| LedgerAccountCategoryService
@@ -102,7 +97,6 @@ const makeServerRuntimeLayer = (config: Config): ServerRuntimeLayer => {
 		accountWithLedger,
 		settlementWithServices,
 		balanceMonitorLayer(config.balanceMonitorEncryptionKey),
-		ledgerAccountStatementLayer,
 		transactionWithLedger,
 		ledgerAccountCategory,
 		organizationLayer

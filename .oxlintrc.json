@@ -197,41 +197,6 @@
 				"mode": "full"
 			},
 			{
-				"type": "statement-composition",
-				"pattern": "src/domains/ledgers/accounts/statements/index.ts",
-				"mode": "full"
-			},
-			{
-				"type": "statement-routes",
-				"pattern": "src/domains/ledgers/accounts/statements/LedgerAccountStatementRoutes.ts",
-				"mode": "full"
-			},
-			{
-				"type": "statement-service",
-				"pattern": "src/domains/ledgers/accounts/statements/LedgerAccountStatementService.ts",
-				"mode": "full"
-			},
-			{
-				"type": "statement-repo",
-				"pattern": "src/domains/ledgers/accounts/statements/LedgerAccountStatementRepo.ts",
-				"mode": "full"
-			},
-			{
-				"type": "statement-domain",
-				"pattern": "src/domains/ledgers/accounts/statements/LedgerAccountStatement.ts",
-				"mode": "full"
-			},
-			{
-				"type": "statement-transport",
-				"pattern": "src/domains/ledgers/accounts/statements/LedgerAccountStatementSchema.ts",
-				"mode": "full"
-			},
-			{
-				"type": "statement-api",
-				"pattern": "src/domains/ledgers/accounts/statements/LedgerAccountStatementApi.ts",
-				"mode": "full"
-			},
-			{
 				"type": "monitor-composition",
 				"pattern": "src/domains/ledgers/accounts/balance-monitors/index.ts",
 				"mode": "full"
@@ -593,7 +558,6 @@
 							"account-service",
 							"monitor-service",
 							"category-service",
-							"statement-service",
 							"ledger-service",
 							"settlement-service",
 							"transaction-service",
@@ -808,42 +772,6 @@
 					{
 						"from": ["account-api"],
 						"allow": ["lib-errors", "lib-contract", "account-transport"]
-					},
-					{
-						"from": ["statement-composition"],
-						"allow": ["statement-repo", "statement-service", "statement-domain", "statement-transport"]
-					},
-					{
-						"from": ["statement-routes"],
-						"allow": ["api-composition", "auth", "statement-service", "lib-util"]
-					},
-					{
-						"from": ["statement-service"],
-						"allow": ["shared-ids", "statement-domain", "statement-repo", "statement-transport"]
-					},
-					{
-						"from": ["statement-repo"],
-						"allow": [
-							"lib-util",
-							"database",
-							"lib-schema",
-							"lib-errors",
-							"shared-ids",
-							"persistence-schema",
-							"statement-domain"
-						]
-					},
-					{
-						"from": ["statement-domain"],
-						"allow": ["lib-util", "lib-schema", "shared-ids", "persistence-schema", "statement-transport"]
-					},
-					{
-						"from": ["statement-transport"],
-						"allow": ["ledger-transport", "account-transport", "lib-schema"]
-					},
-					{
-						"from": ["statement-api"],
-						"allow": ["lib-contract", "lib-errors", "statement-transport"]
 					},
 					{
 						"from": ["monitor-composition"],
@@ -1106,7 +1034,6 @@
 							"category-api",
 							"account-api",
 							"monitor-api",
-							"statement-api",
 							"asset-api",
 							"settlement-api",
 							"transaction-api",
@@ -1132,7 +1059,6 @@
 							"ledger-composition",
 							"account-composition",
 							"monitor-composition",
-							"statement-composition",
 							"settlement-composition",
 							"transaction-composition",
 							"organization-composition",
@@ -1161,7 +1087,6 @@
 							"asset-routes",
 							"account-routes",
 							"category-routes",
-							"statement-routes",
 							"monitor-routes",
 							"ledger-routes",
 							"settlement-routes",
@@ -1254,8 +1179,6 @@
 							"ledger-api",
 							"account-routes",
 							"account-api",
-							"statement-routes",
-							"statement-api",
 							"monitor-routes",
 							"monitor-api",
 							"settlement-routes",

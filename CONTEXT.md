@@ -125,9 +125,9 @@ _Avoid_: Invalid balance, insufficient-funds error
 
 ## Operational ledger concepts
 
-**Ledger Account Statement**:
-An immutable, versioned snapshot of an Account for a defined period. It copies the included Posted and Pending Entry data and all three Balance views so the statement remains reproducible after Pending Transactions change.
-_Avoid_: Live account report
+**Statement**:
+Not a Ledger concept. Statements, invoices and other account reports are built outside the Ledger from its point-in-time Balance and Entry reads; the Ledger stores no statement snapshots.
+_Avoid_: Ledger Account Statement
 
 **Ledger Account Settlement**:
 A netting operation that selects previously unsettled Posted Entries from one Account and links them to an offsetting Ledger Transaction between that Account and a contra Account. Entries not selected remain eligible, each Entry belongs to at most one active or Posted Settlement, and voiding a Pending Settlement releases its Entries.

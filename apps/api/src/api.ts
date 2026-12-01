@@ -4,7 +4,6 @@ import { Authentication } from "@/auth";
 import { CategoriesApi } from "@/domains/ledgers/accounts/categories/LedgerAccountCategoryApi";
 import { AccountsApi } from "@/domains/ledgers/accounts/AccountApi";
 import { BalanceMonitorsApi } from "@/domains/ledgers/accounts/balance-monitors/LedgerAccountBalanceMonitorApi";
-import { StatementsApi } from "@/domains/ledgers/accounts/statements/LedgerAccountStatementApi";
 import { AssetsApi } from "@/domains/assets/AssetApi";
 import { SettlementsApi } from "@/domains/ledgers/settlements/LedgerAccountSettlementApi";
 import { TransactionsApi } from "@/domains/ledgers/transactions/LedgerTransactionApi";
@@ -68,7 +67,6 @@ class LedgerApi extends HttpApi.make("ledger")
 		CategoriesApi,
 		TransactionsApi,
 		SettlementsApi,
-		StatementsApi,
 		BalanceMonitorsApi
 	)
 	.prefix("/api")
