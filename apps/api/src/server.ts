@@ -294,6 +294,7 @@ const appLayer = Layer.mergeAll(
  * app, so the router's own logger is off.
  */
 const routerServeOptions = {
+	// review-decision: server spans use Effect's defaults — named by the HTTP method, with no request or response headers recorded (TracerHeaderFilter), which keeps idempotency keys and client headers out of traces. Reconsider if an investigation needs x-forwarded-for or rate-limit headers in traces, or if dashboards key on "http.server <METHOD>".
 	disableLogger: true,
 	// Identity. The requirements stay accounted for by the app layer, so the result claims none of its own.
 	middleware: <E, R>(
@@ -315,7 +316,7 @@ const serveApp = <SO, SE, SR, VO, VE, VR>(
 	services: Layer.Layer<VO, VE, VR>
 ) =>
 	// Built after the router, so its finalizer runs before the router's release (which drains in-flight requests).
-	// review-decision: once shutdown starts the request listener is removed before server.close(), so a pipelined request or one on a keep-alive socket that was not reaped gets no answer until the process exits after the drain (the old server answered 503); it was never processed, so a retry is safe. Reconsider if a load balancer reuses upstream connections during deploys and ambiguous resets are reported.
+	// review-decision: in @effect/platform-node 4.1.7 the request handler stays attached through the drain, so late keep-alive and pipelined requests are served with `connection: close`. After the drain or the 20 s cap, a fallback answers with a plain-text 503 and `retry-after: 1`, not a problem+json body. Reconsider if a load balancer depends on problem+json for 503s during deploys.
 	shutdownLog("API shutdown started").pipe(
 		// HttpMiddleware.logger is already a global middleware of the app, so the router's own logger is off.
 		Layer.provideMerge(

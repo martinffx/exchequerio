@@ -71,7 +71,7 @@ What exists on `feat/effect-http`:
 
 Existing observability the design reuses:
 
-- `@effect/sql-pg` creates `sql.execute` and `sql.transaction` client spans with `db.query.text` (SQL with placeholders only) and `db.system.name`, `db.namespace`, `server.address`.
+- `@effect/sql-pg` creates `sql.transaction` client spans and statement spans named by `db.namespace` (the database name, not `sql.execute`), with `db.query.text` (SQL with placeholders only) and `db.system.name`, `db.namespace`, `server.address`.
 - effect-mq creates `<job>.enqueue`, `<job>.enqueueMany` and `<job>.run` spans, stores the enqueuing span as `trace` on the job record, and parents the worker's run span to it (`traceLinking: "auto"`). It also emits `effect_mq_jobs_enqueued`, `effect_mq_job_runs{outcome}`, `effect_mq_job_run_duration_ms` and `effect_mq_job_wait_duration_ms`.
 - `Otlp.layerFromConfig` reads the `OTEL_*` variables. A signal is off unless its endpoint is set and `OTEL_<SIGNAL>_EXPORTER` lists `otlp`. The exporter retries transient errors, and after a hard failure drops its buffer and disables itself for 60 seconds. It sets no request timeout of its own, so `makeTelemetryLayer` gives it an HTTP client that fails an export after 10 seconds without a response; a collector that accepts connections and never answers then ends in the same retry and disable path instead of holding batches in memory. `OtlpLogger` attaches `traceId`/`spanId` from the active span and, by default, adds to the existing logger rather than replacing it.
 - `@effect/platform-node` is installed. `FetchHttpClient` is still chosen for the exporter because `NodeHttpClient` offers no advantage here.
@@ -127,7 +127,7 @@ Approach: native Effect OTLP export with explicit `withSpan` calls (approach A).
 
 Seams and test surfaces:
 
-- **Untrusted input:** an incoming trace context is continued, following the OpenTelemetry propagation rules: the server span becomes a child of a valid W3C `traceparent`, `b3` or `x-b3-*` parent and keeps its sampled flag, so an unsampled parent means that request and the jobs it enqueues are not exported. Effect validates `traceparent` but not the B3 headers, so the server normalizes them before Effect reads them: malformed ids are dropped (the request starts a new trace) and a 64-bit B3 trace id is left-padded to 128 bits.
+- **Untrusted input:** an incoming trace context is continued, following the OpenTelemetry propagation rules: the server span becomes a child of a valid W3C `traceparent`, `b3` or `x-b3-*` parent and keeps its sampled flag, so an unsampled parent means that request and the jobs it enqueues are not exported. Effect validates the `traceparent` and B3 formats itself, so the server no longer normalizes B3 headers (see Accepted changes).
 - **Layer:** `makeTelemetryLayer` is tested through `Layer` composition, not by inspecting exporter internals.
 - **Metrics:** tested through `Metric.value` on the counters.
 - **Repo and service spans:** not tested individually; they are mechanical.
@@ -147,7 +147,7 @@ Seams and test surfaces:
 - **Configuration** is entirely through standard variables: `OTEL_EXPORTER_OTLP_ENDPOINT` (and per-signal endpoints), `OTEL_EXPORTER_OTLP_HEADERS`, `OTEL_SDK_DISABLED`, `OTEL_{TRACES,METRICS,LOGS}_EXPORTER`, and the batch and export interval variables. They are documented in `apps/api/.env.example` and as commented-out entries in `docker-compose.yml` for the `api` and `worker` services. Nothing is added to the `Config` class.
 - **Span names:**
   - New: `<Interface>.<method>`, `valkey.<COMMAND>`, `webhook.deliver`.
-  - Inherited: `http.server <METHOD>`, `sql.execute`, `sql.transaction`, `<job>.enqueue`, `<job>.run`.
+  - Inherited: `<METHOD>` (server spans), `<db.namespace>` (SQL statements), `sql.transaction`, `<job>.enqueue`, `<job>.run`.
 - **Metrics:** `ledger_transactions_posted{path}`, `idempotency_claims{outcome}`, plus `effect_mq_*`.
 
 ## Data Model
@@ -167,6 +167,13 @@ None. No schema, migration, job-payload or persisted-format change. The trace co
   - `traceId` format change is client-visible.
 - **Acceptable failures:** telemetry is lost during a collector outage (the exporter drops its buffer and backs off for 60 seconds), and in-flight spans are lost if the process crashes.
 - **Sampling:** every span of a trace that was not marked unsampled by its caller is exported. Otherwise sampling is the collector's job (tail sampling), so no sampler code ships in v1.
+
+## Accepted changes (Effect 4.1 review)
+
+- SQL statement spans are named by `db.namespace` (the database name), not `sql.execute`. Recorded as a `review-decision` in `apps/api/src/runtime.ts`.
+- Server spans are named `<METHOD>`, not `http.server <METHOD>`.
+- The B3 normaliser is removed. Effect validates the B3 format, but all-zero B3 ids are continued and 64-bit ids are not padded, so the problem and log `traceId` is 16 characters while the exported id is padded to 32. Recorded as a `review-decision` in `apps/api/src/lib/errors.ts`.
+- Request and response headers are no longer recorded on server spans (`TracerHeaderFilter` default). Recorded as a `review-decision` in `apps/api/src/server.ts`.
 
 ## Open Questions
 

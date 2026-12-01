@@ -74,6 +74,7 @@ const makeServerRuntimeLayer = (config: Config): ServerRuntimeLayer => {
 	const rateLimiter = makeRateLimiterLayer(config.valkeyUrl);
 	const infrastructure = Layer.mergeAll(
 		Layer.succeed(ServerConfigTag, config),
+		// review-decision: SQL statement spans keep Effect 4.1's default name (the database name, not "sql.execute"). Reconsider if dashboards, alerts or sampling rules key on "sql.execute".
 		makeDatabaseLive(config.databaseUrl),
 		valkey,
 		idempotency,
