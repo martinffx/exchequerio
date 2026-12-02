@@ -497,7 +497,7 @@
 								"categories": ["*"]
 							}
 						},
-						"message": "HTTP transport framework imports are restricted to *-api, *-routes, api-composition, auth, server, entrypoint, telemetry, lib-contract, lib-ratelimit, lib-loadshedding, test-support, tests and bench elements",
+						"message": "HTTP transport framework imports are restricted to *-api, *-routes, api-composition, auth, server, entrypoint, telemetry, lib-contract, lib-ratelimit, lib-loadshedding, openapi-document, test-support, tests and bench elements",
 						"disallow": [
 							{
 								"to": {

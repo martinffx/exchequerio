@@ -8,14 +8,14 @@ import { Option, Schema, SchemaGetter } from "effect";
 const defaultedQueryNumber = (
 	schema: Schema.Codec<number, number>,
 	fallback: number,
-	documentation?: { readonly description: string; readonly examples: ReadonlyArray<string> }
+	documentation: { readonly description: string; readonly examples: ReadonlyArray<string> }
 ): Schema.Codec<number, number> =>
 	// Annotated on the key of the encoded side: annotations on the number itself are dropped when the
 	// query is documented as a string, whereas key annotations reach the OpenAPI parameter.
 	Schema.optionalKey(schema)
 		.annotateKey(
 			// Examples are the query-string forms, which is how OpenAPI documents them.
-			(documentation ?? {}) as unknown as Schema.Annotations.Key<number>
+			documentation as unknown as Schema.Annotations.Key<number>
 		)
 		.pipe(
 			Schema.decodeTo(Schema.optionalKey(schema), {

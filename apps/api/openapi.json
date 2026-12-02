@@ -3,7 +3,7 @@
   "info": {
     "title": "Ledger API",
     "version": "0.1.0",
-    "description": "An API for ledger accounts"
+    "description": "An operational subledger for recording balanced accounting facts, calculating balances and grouping positions across Assets."
   },
   "paths": {
     "/api/organizations/": {
@@ -6274,10 +6274,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 255,
-              "description": "Generate a fresh UUID for every new client action, including actions on different endpoints. Reuse it only when retrying the same action. Internal calls belonging to that action carry its original key.",
-              "examples": [
-                "8f0c2c1e-4b7a-4a63-9a43-5a1d3f2b7c90"
-              ]
+              "description": "Generate a fresh UUID for every new client action, including actions on different endpoints. Reuse it only when retrying the same action. Internal calls belonging to that action carry its original key."
             },
             "required": true
           }
@@ -6478,7 +6475,7 @@
             }
           }
         },
-        "description": "Creates a Pending or Posted Transaction from two or more Entries that balance per Asset. Requires an idempotency-key header; retrying with the same key replays the original result. The response carries a Location header for the new Transaction.",
+        "description": "Creates a Pending or Posted Transaction from two or more Entries that balance per Asset. Requires an idempotency-key header; a retry with the same key within the idempotency window returns the Transaction's current state; the request body is not compared. The response carries a Location header for the new Transaction.",
         "summary": "Create a Ledger Transaction",
         "requestBody": {
           "content": {
@@ -6718,10 +6715,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 255,
-              "description": "Generate a fresh UUID for every new client action, including actions on different endpoints. Reuse it only when retrying the same action. Internal calls belonging to that action carry its original key.",
-              "examples": [
-                "8f0c2c1e-4b7a-4a63-9a43-5a1d3f2b7c90"
-              ]
+              "description": "Generate a fresh UUID for every new client action, including actions on different endpoints. Reuse it only when retrying the same action. Internal calls belonging to that action carry its original key."
             },
             "required": true
           }
@@ -6966,10 +6960,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 255,
-              "description": "Generate a fresh UUID for every new client action, including actions on different endpoints. Reuse it only when retrying the same action. Internal calls belonging to that action carry its original key.",
-              "examples": [
-                "8f0c2c1e-4b7a-4a63-9a43-5a1d3f2b7c90"
-              ]
+              "description": "Generate a fresh UUID for every new client action, including actions on different endpoints. Reuse it only when retrying the same action. Internal calls belonging to that action carry its original key."
             },
             "required": true
           }
@@ -7180,10 +7171,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 255,
-              "description": "Generate a fresh UUID for every new client action, including actions on different endpoints. Reuse it only when retrying the same action. Internal calls belonging to that action carry its original key.",
-              "examples": [
-                "8f0c2c1e-4b7a-4a63-9a43-5a1d3f2b7c90"
-              ]
+              "description": "Generate a fresh UUID for every new client action, including actions on different endpoints. Reuse it only when retrying the same action. Internal calls belonging to that action carry its original key."
             },
             "required": true
           }
@@ -7578,10 +7566,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 255,
-              "description": "Generate a fresh UUID for every new client action, including actions on different endpoints. Reuse it only when retrying the same action. Internal calls belonging to that action carry its original key.",
-              "examples": [
-                "8f0c2c1e-4b7a-4a63-9a43-5a1d3f2b7c90"
-              ]
+              "description": "Generate a fresh UUID for every new client action, including actions on different endpoints. Reuse it only when retrying the same action. Internal calls belonging to that action carry its original key."
             },
             "required": true
           }
@@ -7782,7 +7767,7 @@
             }
           }
         },
-        "description": "Creates a Settlement that nets the Posted Entries of the settled Account against a contra Account. With the default pending status, or posted, the Ledger selects the unsettled Entries automatically, up to the required effectiveAtUpperBound, and creates the netting Transaction; without effectiveAtUpperBound no Entries are selected and creation fails with a conflict. With drafting, no Entries are selected until you attach them. Set allowEitherDirection to permit a net against the Normal Balance of the settled Account. Requires an idempotency-key header; retrying with the same key resumes and replays the original result. The response carries a Location header for the new Settlement.",
+        "description": "Creates a Settlement that nets the Posted Entries of the settled Account against a contra Account. With the default pending status, or posted, the Ledger selects the unsettled Entries automatically, up to the required effectiveAtUpperBound, and creates the netting Transaction; without effectiveAtUpperBound no Entries are selected and creation fails with a conflict. With drafting, no Entries are selected until you attach them. Set allowEitherDirection to permit a net against the Normal Balance of the settled Account. Requires an idempotency-key header; a retry with the same key within the idempotency window returns the Settlement's current state; the request body is not compared. The response carries a Location header for the new Settlement.",
         "summary": "Create Ledger Account Settlement",
         "requestBody": {
           "content": {
@@ -8022,10 +8007,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 255,
-              "description": "Generate a fresh UUID for every new client action, including actions on different endpoints. Reuse it only when retrying the same action. Internal calls belonging to that action carry its original key.",
-              "examples": [
-                "8f0c2c1e-4b7a-4a63-9a43-5a1d3f2b7c90"
-              ]
+              "description": "Generate a fresh UUID for every new client action, including actions on different endpoints. Reuse it only when retrying the same action. Internal calls belonging to that action carry its original key."
             },
             "required": true
           }
@@ -8272,10 +8254,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 255,
-              "description": "Generate a fresh UUID for every new client action, including actions on different endpoints. Reuse it only when retrying the same action. Internal calls belonging to that action carry its original key.",
-              "examples": [
-                "8f0c2c1e-4b7a-4a63-9a43-5a1d3f2b7c90"
-              ]
+              "description": "Generate a fresh UUID for every new client action, including actions on different endpoints. Reuse it only when retrying the same action. Internal calls belonging to that action carry its original key."
             },
             "required": true
           }
@@ -8513,10 +8492,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 255,
-              "description": "Generate a fresh UUID for every new client action, including actions on different endpoints. Reuse it only when retrying the same action. Internal calls belonging to that action carry its original key.",
-              "examples": [
-                "8f0c2c1e-4b7a-4a63-9a43-5a1d3f2b7c90"
-              ]
+              "description": "Generate a fresh UUID for every new client action, including actions on different endpoints. Reuse it only when retrying the same action. Internal calls belonging to that action carry its original key."
             },
             "required": true
           }
@@ -10396,7 +10372,7 @@
             "type": "BAD_REQUEST",
             "status": 400,
             "title": "Bad Request",
-            "detail": "Expected a string matching the pattern ^lgr_[0-9a-z]{26}$ at ledgerId",
+            "detail": "Expected a string matching the RegExp ^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$\n  at [\"ledgerId\"]",
             "instance": "/instance/3f6c1d0e-8a52-4f0b-9d41-7c2e5b9a1f64",
             "traceId": "4bf92f3577b34da6a3ce929d0e0e4736"
           }
@@ -10510,7 +10486,7 @@
             "type": "NOT_FOUND",
             "status": 404,
             "title": "Not Found",
-            "detail": "Ledger not found",
+            "detail": "The requested resource was not found.",
             "instance": "/instance/3f6c1d0e-8a52-4f0b-9d41-7c2e5b9a1f64",
             "traceId": "4bf92f3577b34da6a3ce929d0e0e4736"
           }
@@ -11175,7 +11151,7 @@
                 "type": "string",
                 "writeOnly": true,
                 "pattern": "^whsec_[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$",
-                "description": "The secret that signs webhooks, in the form `whsec_` followed by the base64 encoding of 32 random bytes. It is never returned.",
+                "description": "The secret that signs webhooks, in the form `whsec_` followed by the base64 encoding of 32 random bytes. It is never returned. The example value is public and must never be used; generate a secret instead, for example with `printf 'whsec_'; openssl rand -base64 32`.",
                 "examples": [
                   "whsec_BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc="
                 ]
@@ -11570,7 +11546,7 @@
                 "type": "null"
               }
             ],
-            "description": "The netting Transaction created for the Settlement, or null while the Settlement is drafting.",
+            "description": "The netting Transaction created for the Settlement, or null until the netting Transaction exists, which covers a drafting Settlement, a Settlement voided from drafting, and early processing.",
             "examples": [
               "ltr_01h2xcejqtf2nbrexx3vqjhp4f"
             ]
@@ -11584,7 +11560,7 @@
               "posted",
               "voided"
             ],
-            "description": "The lifecycle state of the Settlement. A drafting Settlement still accepts Entry changes; processing is a transient state while its Transaction is being created and is resumed on retry; a pending Settlement can still be posted or voided; posted is final; voiding a drafting or pending Settlement releases its Entries.",
+            "description": "The lifecycle state of the Settlement. A drafting Settlement still accepts Entry changes; processing is an in-flight transition to its target status, which a retry with the same key and target resumes; a pending Settlement can still be posted or voided; posted is final; voiding a drafting or pending Settlement releases its Entries.",
             "examples": [
               "drafting",
               "pending",
@@ -11623,7 +11599,7 @@
                 "type": "null"
               }
             ],
-            "description": "The netted Amount in Minor Units of the Asset, or null while the Settlement is drafting.",
+            "description": "The netted Amount in Minor Units of the Asset, or null until the netting Transaction exists, which covers a drafting Settlement, a Settlement voided from drafting, and early processing.",
             "examples": [
               "10000"
             ]

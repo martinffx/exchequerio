@@ -48,13 +48,11 @@ const isCalendarDate = (value: string): boolean => {
  * annotating the result.
  */
 const dateTimeString = (annotations: {
-	readonly description?: string;
-	readonly examples?: readonly [string, ...string[]];
+	readonly description: string;
+	readonly examples: readonly [string, ...string[]];
 }) =>
 	Schema.String.annotate({
 		format: "date-time",
-		description: "An RFC 3339 date-time with a timezone.",
-		examples: ["2026-12-02T09:30:00Z"],
 		...annotations,
 	}).check(
 		Schema.makeFilter(value => isCalendarDate(value) || "Expected a valid RFC 3339 date-time")

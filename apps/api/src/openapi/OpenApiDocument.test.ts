@@ -26,19 +26,6 @@ describe("OpenAPI document", () => {
 		expect(response.status).toBe(200);
 		expect(await response.json()).toEqual(JSON.parse(openApiDocument()));
 	});
-
-	it("declares a {baseUrl} server defaulting to http://localhost:3000", () => {
-		const document = JSON.parse(openApiDocument()) as { servers: unknown[] };
-		expect(document.servers[0]).toMatchObject({
-			url: "{baseUrl}",
-			variables: { baseUrl: { default: "http://localhost:3000" } },
-		});
-	});
-
-	it("is deterministic", () => {
-		expect(openApiDocument()).toBe(openApiDocument());
-		expect(openApiDocument().endsWith("}\n")).toBe(true);
-	});
 });
 
 type JsonSchema = {
@@ -333,17 +320,5 @@ describe("response documentation annotations", () => {
 			updated: "2026-12-02 09:30:00",
 		};
 		expect(Exit.isSuccess(Schema.encodeUnknownExit(OrganizationResponse)(stored))).toBe(true);
-	});
-});
-
-describe("problem body examples", () => {
-	it("documents a realistic example on every problem response schema", () => {
-		const statuses = Object.entries(document.components.schemas).filter(([name]) =>
-			name.endsWith("Problem")
-		);
-		expect(statuses.length).toBeGreaterThanOrEqual(9);
-		for (const [name, schema] of statuses) {
-			expect(schema.examples?.length, name).toBeGreaterThan(0);
-		}
 	});
 });

@@ -134,10 +134,9 @@ const monitorMetadata = MetadataSchema.annotate({
 		"Additional data on the Balance Monitor represented as key-value pairs. Both the key and value must be strings.",
 	examples: [exampleMetadata],
 });
-const webhookUrl = UriString;
 const webhookSigningSecret = SigningSecret.annotate({
 	description:
-		"The secret that signs webhooks, in the form `whsec_` followed by the base64 encoding of 32 random bytes. It is never returned.",
+		"The secret that signs webhooks, in the form `whsec_` followed by the base64 encoding of 32 random bytes. It is never returned. The example value is public and must never be used; generate a secret instead, for example with `printf 'whsec_'; openssl rand -base64 32`.",
 	examples: [exampleSigningSecret],
 });
 const responseTimestamp = (description: string) =>
@@ -150,7 +149,7 @@ const responseTimestamp = (description: string) =>
 const LedgerAccountBalanceMonitorRequest = Schema.Struct({
 	description: Schema.optionalKey(monitorDescription),
 	alertCondition: AlertCondition,
-	webhook: Schema.Struct({ url: webhookUrl, signingSecret: webhookSigningSecret }).annotate({
+	webhook: Schema.Struct({ url: UriString, signingSecret: webhookSigningSecret }).annotate({
 		description: "Where and how alerts are delivered. The signing secret is required on creation.",
 	}),
 	metadata: Schema.optionalKey(monitorMetadata),
@@ -174,7 +173,7 @@ const LedgerAccountBalanceMonitorRequest = Schema.Struct({
 const LedgerAccountBalanceMonitorUpdateRequest = Schema.Struct({
 	...LedgerAccountBalanceMonitorRequest.fields,
 	webhook: Schema.Struct({
-		url: webhookUrl,
+		url: UriString,
 		signingSecret: Schema.optionalKey(
 			webhookSigningSecret.annotate({
 				description:

@@ -55,6 +55,7 @@ const exampleDraftingSettlement = {
 	allowEitherDirection: true,
 	effectiveAtUpperBound: null,
 };
+/* eslint-enable unicorn/no-null */
 const {
 	description: _d,
 	metadata: _m,
@@ -96,7 +97,7 @@ const SettlementStatus = Schema.Literals([
 	"voided",
 ]).annotate({
 	description:
-		"The lifecycle state of the Settlement. A drafting Settlement still accepts Entry changes; processing is a transient state while its Transaction is being created and is resumed on retry; a pending Settlement can still be posted or voided; posted is final; voiding a drafting or pending Settlement releases its Entries.",
+		"The lifecycle state of the Settlement. A drafting Settlement still accepts Entry changes; processing is an in-flight transition to its target status, which a retry with the same key and target resumes; a pending Settlement can still be posted or voided; posted is final; voiding a drafting or pending Settlement releases its Entries.",
 	examples: ["drafting", "pending", "posted", "voided"],
 });
 /** Accounting statuses a Settlement transition may target. */
@@ -230,7 +231,7 @@ const LedgerAccountSettlementResponse = Schema.Struct({
 	ledgerId: LedgerIdSchema,
 	transactionId: Schema.NullOr(SettlementTransactionId).annotate({
 		description:
-			"The netting Transaction created for the Settlement, or null while the Settlement is drafting.",
+			"The netting Transaction created for the Settlement, or null until the netting Transaction exists, which covers a drafting Settlement, a Settlement voided from drafting, and early processing.",
 		examples: [exampleTransactionId],
 	}),
 	status: SettlementStatus,
@@ -238,7 +239,7 @@ const LedgerAccountSettlementResponse = Schema.Struct({
 	contraAccountId: AccountIdSchema,
 	amount: Schema.NullOr(settlementAmount).annotate({
 		description:
-			"The netted Amount in Minor Units of the Asset, or null while the Settlement is drafting.",
+			"The netted Amount in Minor Units of the Asset, or null until the netting Transaction exists, which covers a drafting Settlement, a Settlement voided from drafting, and early processing.",
 		examples: ["10000"],
 	}),
 	settlementEntryDirection: Schema.NullOr(NormalBalance).annotate({

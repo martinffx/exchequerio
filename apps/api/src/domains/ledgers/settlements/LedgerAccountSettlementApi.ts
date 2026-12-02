@@ -61,7 +61,7 @@ const SettlementsApi = HttpApiGroup.make("settlements")
 			operation(
 				"createLedgerAccountSettlement",
 				"Create Ledger Account Settlement",
-				"Creates a Settlement that nets the Posted Entries of the settled Account against a contra Account. With the default pending status, or posted, the Ledger selects the unsettled Entries automatically, up to the required effectiveAtUpperBound, and creates the netting Transaction; without effectiveAtUpperBound no Entries are selected and creation fails with a conflict. With drafting, no Entries are selected until you attach them. Set allowEitherDirection to permit a net against the Normal Balance of the settled Account. Requires an idempotency-key header; retrying with the same key resumes and replays the original result. The response carries a Location header for the new Settlement."
+				"Creates a Settlement that nets the Posted Entries of the settled Account against a contra Account. With the default pending status, or posted, the Ledger selects the unsettled Entries automatically, up to the required effectiveAtUpperBound, and creates the netting Transaction; without effectiveAtUpperBound no Entries are selected and creation fails with a conflict. With drafting, no Entries are selected until you attach them. Set allowEitherDirection to permit a net against the Normal Balance of the settled Account. Requires an idempotency-key header; a retry with the same key within the idempotency window returns the Settlement's current state; the request body is not compared. The response carries a Location header for the new Settlement."
 			)
 		),
 		HttpApiEndpoint.patch("patch", "/ledgers/:ledgerId/settlements/:settlementId", {

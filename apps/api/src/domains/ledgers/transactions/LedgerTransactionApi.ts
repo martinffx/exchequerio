@@ -55,7 +55,7 @@ const TransactionsApi = HttpApiGroup.make("transactions")
 			operation(
 				"createLedgerTransaction",
 				"Create a Ledger Transaction",
-				"Creates a Pending or Posted Transaction from two or more Entries that balance per Asset. Requires an idempotency-key header; retrying with the same key replays the original result. The response carries a Location header for the new Transaction."
+				"Creates a Pending or Posted Transaction from two or more Entries that balance per Asset. Requires an idempotency-key header; a retry with the same key within the idempotency window returns the Transaction's current state; the request body is not compared. The response carries a Location header for the new Transaction."
 			)
 		),
 		HttpApiEndpoint.put("update", "/ledgers/:ledgerId/transactions/:transactionId", {

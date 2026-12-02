@@ -161,7 +161,7 @@ exports[`Settlement routes > OpenAPI > locks the Settlement body schemas 1`] = `
             "type": "null",
           },
         ],
-        "description": "The netted Amount in Minor Units of the Asset, or null while the Settlement is drafting.",
+        "description": "The netted Amount in Minor Units of the Asset, or null until the netting Transaction exists, which covers a drafting Settlement, a Settlement voided from drafting, and early processing.",
         "examples": [
           "10000",
         ],
@@ -301,7 +301,7 @@ exports[`Settlement routes > OpenAPI > locks the Settlement body schemas 1`] = `
         ],
       },
       "status": {
-        "description": "The lifecycle state of the Settlement. A drafting Settlement still accepts Entry changes; processing is a transient state while its Transaction is being created and is resumed on retry; a pending Settlement can still be posted or voided; posted is final; voiding a drafting or pending Settlement releases its Entries.",
+        "description": "The lifecycle state of the Settlement. A drafting Settlement still accepts Entry changes; processing is an in-flight transition to its target status, which a retry with the same key and target resumes; a pending Settlement can still be posted or voided; posted is final; voiding a drafting or pending Settlement releases its Entries.",
         "enum": [
           "drafting",
           "processing",
@@ -331,7 +331,7 @@ exports[`Settlement routes > OpenAPI > locks the Settlement body schemas 1`] = `
             "type": "null",
           },
         ],
-        "description": "The netting Transaction created for the Settlement, or null while the Settlement is drafting.",
+        "description": "The netting Transaction created for the Settlement, or null until the netting Transaction exists, which covers a drafting Settlement, a Settlement voided from drafting, and early processing.",
         "examples": [
           "ltr_01h2xcejqtf2nbrexx3vqjhp4f",
         ],

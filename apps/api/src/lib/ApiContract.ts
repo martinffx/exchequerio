@@ -24,7 +24,8 @@ const problemDocs = {
 	BAD_REQUEST: {
 		identifier: "BadRequestProblem",
 		title: "Bad Request",
-		detail: "Expected a string matching the pattern ^lgr_[0-9a-z]{26}$ at ledgerId",
+		detail:
+			'Expected a string matching the RegExp ^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$\n  at ["ledgerId"]',
 	},
 	UNAUTHORIZED: {
 		identifier: "UnauthorizedProblem",
@@ -39,7 +40,7 @@ const problemDocs = {
 	NOT_FOUND: {
 		identifier: "NotFoundProblem",
 		title: "Not Found",
-		detail: "Ledger not found",
+		detail: "The requested resource was not found.",
 	},
 	CONFLICT: {
 		identifier: "ConflictProblem",
@@ -244,10 +245,8 @@ const problemResponse = (error: HttpError) =>
 		),
 	});
 
-const operation = (identifier: string, summary: string, description?: string) =>
-	OpenApi.annotations(
-		description === undefined ? { identifier, summary } : { identifier, summary, description }
-	);
+const operation = (identifier: string, summary: string, description: string) =>
+	OpenApi.annotations({ identifier, summary, description });
 
 export {
 	BadRequestApiError,
