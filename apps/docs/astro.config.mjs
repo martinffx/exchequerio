@@ -44,7 +44,12 @@ export default defineConfig({
 				},
 				{
 					label: "API",
-					items: [{ slug: "api/authentication" }, { label: "API reference", link: "/reference" }],
+					items: [
+						{ slug: "api/authentication" },
+						{ slug: "api/conventions" },
+						{ slug: "api/errors" },
+						{ label: "API reference", link: "/reference" },
+					],
 				},
 				{ label: "Cookbook", items: [] },
 			],
