@@ -22,15 +22,29 @@ export default defineConfig({
 				}),
 			],
 			sidebar: [
-				{ label: "Get started", items: [{ slug: "index" }] },
-				{ label: "Concepts", items: [] },
+				{
+					label: "Get started",
+					items: [{ slug: "index" }, { slug: "quickstart" }],
+				},
+				{
+					label: "Concepts",
+					items: [
+						{ slug: "concepts/ledgers-and-assets" },
+						{ slug: "concepts/accounts" },
+						{ slug: "concepts/transactions" },
+						{ slug: "concepts/balances" },
+						{ slug: "concepts/categories" },
+						{ slug: "concepts/settlements" },
+						{ slug: "concepts/balance-monitors" },
+					],
+				},
 				{
 					label: "Guides",
 					items: [{ slug: "guides/category-balances" }],
 				},
 				{
 					label: "API",
-					items: [{ label: "API reference", link: "/reference" }],
+					items: [{ slug: "api/authentication" }, { label: "API reference", link: "/reference" }],
 				},
 				{ label: "Cookbook", items: [] },
 			],
