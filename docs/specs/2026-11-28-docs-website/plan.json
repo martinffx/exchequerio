@@ -103,7 +103,9 @@
             "modify": [
               "apps/api/src/api.ts",
               "apps/api/package.json",
-              ".oxfmtrc.json"
+              ".oxfmtrc.json",
+              ".oxlintrc.json",
+              "apps/api/src/ServerRoutes.test.ts"
             ],
             "delete": []
           },

@@ -10,6 +10,7 @@ type PaginationQuery = typeof PaginationQuery.Type;
 const MetadataSchema = Schema.Record(Schema.String, Schema.String).annotate({
 	description:
 		"Additional data represented as key-value pairs. Both the key and value must be strings.",
+	examples: [{ invoice: "INV-1042", channel: "wire" }],
 });
 type Metadata = Readonly<typeof MetadataSchema.Type>;
 
@@ -36,10 +37,14 @@ const isCalendarDate = (value: string): boolean => {
 
 /**
  * RFC 3339 `date-time` matching the ajv-formats `date-time` check: a timezone is required,
- * a space separator and leap seconds are not accepted. `format` is annotated before `.check` so the
- * OpenAPI schema keeps it.
+ * a space separator and leap seconds are not accepted. Annotations come before `.check` so the
+ * OpenAPI schema keeps them.
  */
-const DateTimeString = Schema.String.annotate({ format: "date-time" }).check(
+const DateTimeString = Schema.String.annotate({
+	format: "date-time",
+	description: "An RFC 3339 date-time with a timezone.",
+	examples: ["2026-12-02T09:30:00Z"],
+}).check(
 	Schema.makeFilter(value => isCalendarDate(value) || "Expected a valid RFC 3339 date-time")
 );
 

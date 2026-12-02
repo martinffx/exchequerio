@@ -241,12 +241,23 @@ describe("OrganizationRoutes", () => {
 			).delete.responses;
 			const conflict = responses["409"] as {
 				content: {
-					"application/json": { schema: { properties: Record<string, unknown>; required: string[] } };
+					"application/problem+json": {
+						schema: { properties: Record<string, unknown>; required: string[] };
+					};
 				};
 				headers: Record<string, { required: boolean }>;
 			};
-			const body = conflict.content["application/json"].schema;
-			expect(body.properties.retryable).toEqual({ type: "boolean" });
+			const reference = conflict.content["application/problem+json"].schema as unknown as {
+				$ref: string;
+			};
+			expect(reference.$ref).toBe("#/components/schemas/ConflictProblem");
+			const body = (
+				spec.components?.schemas as unknown as Record<
+					string,
+					{ properties: Record<string, unknown>; required: string[] }
+				>
+			).ConflictProblem;
+			expect(body.properties.retryable).toMatchObject({ type: "boolean" });
 			expect(body.required).not.toContain("retryable");
 			expect(conflict.headers["retry-after"]?.required).toBe(false);
 		});

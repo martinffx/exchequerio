@@ -741,6 +741,73 @@ describe("Effect HTTP edge", () => {
 		});
 	});
 
+	describe("problem media type", () => {
+		const problemType = "application/problem+json";
+		const path = `/api/organizations/${organizationId.toString()}`;
+
+		it.each([
+			["declared 404", NotFoundError, 404, "NOT_FOUND"],
+			["declared 409", ConflictError, 409, "CONFLICT"],
+			["declared 429", TooManyRequestsError, 429, "TOO_MANY_REQUESTS"],
+		] as const)("serves a %s as problem+json", async (_name, ErrorClass, status, type) => {
+			const response = await build(
+				stub({ deleteOrganization: () => Effect.fail(new ErrorClass("x")) })
+			)(call("DELETE", path));
+			expect(response.status).toBe(status);
+			expect(response.headers.get("content-type")).toContain(problemType);
+			expect(await response.json()).toMatchObject({ type, status, detail: "x" });
+		});
+
+		it("serves a 400 decode error as problem+json", async () => {
+			const response = await build()(call("GET", "/api/organizations?limit=500"));
+			expect(response.status).toBe(400);
+			expect(response.headers.get("content-type")).toContain(problemType);
+			expect(await response.json()).toMatchObject({ type: "BAD_REQUEST", status: 400 });
+		});
+
+		it("serves a missing token 401 as problem+json", async () => {
+			const response = await build()(call("GET", path, { anonymous: true }));
+			expect(response.status).toBe(401);
+			expect(response.headers.get("content-type")).toContain(problemType);
+			expect(await response.json()).toMatchObject({ type: "UNAUTHORIZED" });
+		});
+
+		it("serves a wrong-role 403 as problem+json", async () => {
+			const response = await build()(call("GET", path, { token: tokenAs([]) }));
+			expect(response.status).toBe(403);
+			expect(response.headers.get("content-type")).toContain(problemType);
+			expect(await response.json()).toMatchObject({ type: "FORBIDDEN" });
+		});
+
+		it("serves an unknown route 404 as problem+json", async () => {
+			const response = await build()(call("GET", "/api/nope"));
+			expect(response.status).toBe(404);
+			expect(response.headers.get("content-type")).toContain(problemType);
+			expect(await response.json()).toMatchObject({ type: "NOT_FOUND" });
+		});
+
+		it("serves a 500 defect as problem+json", async () => {
+			const service = stub({ getOrganization: () => Effect.die(new Error("boom")) });
+			const response = await build(service)(call("GET", path));
+			expect(response.status).toBe(500);
+			expect(response.headers.get("content-type")).toContain(problemType);
+			expect(await response.json()).toMatchObject({ type: "INTERNAL_SERVER_ERROR" });
+		});
+
+		it("declares every 4xx and 5xx response as problem+json in the OpenAPI document", async () => {
+			const response = await build()(new Request("http://localhost/docs/json"));
+			const document = (await response.json()) as OpenApiPaths;
+			type Responses = Record<string, { content?: object }>;
+			const errorContentKeys = operationKeys(document).flatMap(({ operation }) =>
+				Object.entries((operation as { responses?: Responses }).responses ?? {})
+					.filter(([code]) => /^[45]/.test(code))
+					.map(([code, declared]) => ({ code, keys: Object.keys(declared.content ?? {}) }))
+			);
+			expect(errorContentKeys.length).toBeGreaterThan(0);
+			for (const { keys } of errorContentKeys) expect(keys).toEqual([problemType]);
+		});
+	});
+
 	describe("health and docs", () => {
 		it("serves /health without auth", async () => {
 			const response = await build()(new Request("http://localhost/health"));
@@ -765,12 +832,13 @@ describe("Effect HTTP edge", () => {
 			};
 			expect(document.info).toMatchObject({ title: "Ledger API", version: "0.1.0" });
 			expect(document.servers).toEqual([
-				{ url: "http://localhost:3000", description: "Development server" },
+				{ url: "{baseUrl}", variables: { baseUrl: { default: "http://localhost:3000" } } },
 			]);
 			// Tags come from each group's title; the Ledgers tag arrives with its group.
 			expect(document.tags).toContainEqual({
 				name: "Organizations",
-				description: "An organization is a tenant on the platform.",
+				description:
+					"An Organization is a company that uses Exchequer. It owns its Ledgers and reusable Asset definitions.",
 			});
 			expect(
 				Object.values(document.components.securitySchemes).map(scheme => [

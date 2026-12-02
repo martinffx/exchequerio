@@ -1,5 +1,6 @@
 {
 	"$schema": "./node_modules/oxfmt/configuration_schema.json",
+	"ignorePatterns": ["apps/api/openapi.json"],
 	"useTabs": true,
 	"tabWidth": 1,
 	"printWidth": 100,

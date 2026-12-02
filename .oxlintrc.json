@@ -323,6 +323,10 @@
 				"category": "api-composition"
 			},
 			{
+				"pattern": "src/openapi/document.ts",
+				"category": "openapi-document"
+			},
+			{
 				"pattern": "src/auth.ts",
 				"category": "auth"
 			},
@@ -543,6 +547,7 @@
 									"organization-routes",
 									"organization-api",
 									"api-composition",
+									"openapi-document",
 									"auth",
 									"server",
 									"entrypoint",
@@ -1730,6 +1735,20 @@
 							"to": {
 								"file": {
 									"categories": ["persistence-schema", "database"]
+								}
+							}
+						}
+					},
+					{
+						"from": {
+							"file": {
+								"categories": "openapi-document"
+							}
+						},
+						"allow": {
+							"to": {
+								"file": {
+									"categories": "api-composition"
 								}
 							}
 						}

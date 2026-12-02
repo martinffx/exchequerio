@@ -40,47 +40,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "400": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    400,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "BAD_REQUEST",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/BadRequestProblem",
             },
           },
         },
@@ -97,47 +59,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "401": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    401,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "UNAUTHORIZED",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/UnauthorizedProblem",
             },
           },
         },
@@ -154,47 +78,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "403": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    403,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "FORBIDDEN",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ForbiddenProblem",
             },
           },
         },
@@ -211,47 +97,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "404": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    404,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "NOT_FOUND",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/NotFoundProblem",
             },
           },
         },
@@ -268,47 +116,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "409": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    409,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "CONFLICT",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ConflictProblem",
             },
           },
         },
@@ -325,47 +135,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "429": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    429,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "TOO_MANY_REQUESTS",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/TooManyRequestsProblem",
             },
           },
         },
@@ -382,47 +154,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "500": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    500,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "INTERNAL_SERVER_ERROR",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/InternalServerErrorProblem",
             },
           },
         },
@@ -439,47 +173,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "503": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    503,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "SERVICE_UNAVAILABLE",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ServiceUnavailableProblem",
             },
           },
         },
@@ -543,47 +239,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "400": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    400,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "BAD_REQUEST",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/BadRequestProblem",
             },
           },
         },
@@ -600,47 +258,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "401": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    401,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "UNAUTHORIZED",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/UnauthorizedProblem",
             },
           },
         },
@@ -657,47 +277,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "403": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    403,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "FORBIDDEN",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ForbiddenProblem",
             },
           },
         },
@@ -714,47 +296,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "404": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    404,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "NOT_FOUND",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/NotFoundProblem",
             },
           },
         },
@@ -771,47 +315,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "409": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    409,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "CONFLICT",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ConflictProblem",
             },
           },
         },
@@ -828,47 +334,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "413": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    413,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "CONTENT_TOO_LARGE",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ContentTooLargeProblem",
             },
           },
         },
@@ -885,47 +353,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "429": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    429,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "TOO_MANY_REQUESTS",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/TooManyRequestsProblem",
             },
           },
         },
@@ -942,47 +372,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "500": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    500,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "INTERNAL_SERVER_ERROR",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/InternalServerErrorProblem",
             },
           },
         },
@@ -999,47 +391,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "503": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    503,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "SERVICE_UNAVAILABLE",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ServiceUnavailableProblem",
             },
           },
         },
@@ -1096,47 +450,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "400": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    400,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "BAD_REQUEST",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/BadRequestProblem",
             },
           },
         },
@@ -1153,47 +469,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "401": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    401,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "UNAUTHORIZED",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/UnauthorizedProblem",
             },
           },
         },
@@ -1210,47 +488,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "403": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    403,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "FORBIDDEN",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ForbiddenProblem",
             },
           },
         },
@@ -1267,47 +507,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "404": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    404,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "NOT_FOUND",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/NotFoundProblem",
             },
           },
         },
@@ -1324,47 +526,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "409": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    409,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "CONFLICT",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ConflictProblem",
             },
           },
         },
@@ -1381,47 +545,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "429": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    429,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "TOO_MANY_REQUESTS",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/TooManyRequestsProblem",
             },
           },
         },
@@ -1438,47 +564,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "500": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    500,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "INTERNAL_SERVER_ERROR",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/InternalServerErrorProblem",
             },
           },
         },
@@ -1495,47 +583,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "503": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    503,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "SERVICE_UNAVAILABLE",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ServiceUnavailableProblem",
             },
           },
         },
@@ -1599,47 +649,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "400": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    400,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "BAD_REQUEST",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/BadRequestProblem",
             },
           },
         },
@@ -1656,47 +668,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "401": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    401,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "UNAUTHORIZED",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/UnauthorizedProblem",
             },
           },
         },
@@ -1713,47 +687,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "403": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    403,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "FORBIDDEN",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ForbiddenProblem",
             },
           },
         },
@@ -1770,47 +706,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "404": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    404,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "NOT_FOUND",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/NotFoundProblem",
             },
           },
         },
@@ -1827,47 +725,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "429": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    429,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "TOO_MANY_REQUESTS",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/TooManyRequestsProblem",
             },
           },
         },
@@ -1884,47 +744,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "500": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    500,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "INTERNAL_SERVER_ERROR",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/InternalServerErrorProblem",
             },
           },
         },
@@ -1941,47 +763,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "503": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    503,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "SERVICE_UNAVAILABLE",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ServiceUnavailableProblem",
             },
           },
         },
@@ -2048,47 +832,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "400": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    400,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "BAD_REQUEST",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/BadRequestProblem",
             },
           },
         },
@@ -2105,47 +851,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "401": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    401,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "UNAUTHORIZED",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/UnauthorizedProblem",
             },
           },
         },
@@ -2162,47 +870,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "403": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    403,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "FORBIDDEN",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ForbiddenProblem",
             },
           },
         },
@@ -2219,47 +889,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "404": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    404,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "NOT_FOUND",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/NotFoundProblem",
             },
           },
         },
@@ -2276,47 +908,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "409": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    409,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "CONFLICT",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ConflictProblem",
             },
           },
         },
@@ -2333,47 +927,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "429": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    429,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "TOO_MANY_REQUESTS",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/TooManyRequestsProblem",
             },
           },
         },
@@ -2390,47 +946,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "500": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    500,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "INTERNAL_SERVER_ERROR",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/InternalServerErrorProblem",
             },
           },
         },
@@ -2447,47 +965,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "503": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    503,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "SERVICE_UNAVAILABLE",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ServiceUnavailableProblem",
             },
           },
         },
@@ -2554,47 +1034,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "400": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    400,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "BAD_REQUEST",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/BadRequestProblem",
             },
           },
         },
@@ -2611,47 +1053,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "401": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    401,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "UNAUTHORIZED",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/UnauthorizedProblem",
             },
           },
         },
@@ -2668,47 +1072,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "403": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    403,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "FORBIDDEN",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ForbiddenProblem",
             },
           },
         },
@@ -2725,47 +1091,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "404": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    404,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "NOT_FOUND",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/NotFoundProblem",
             },
           },
         },
@@ -2782,47 +1110,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "409": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    409,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "CONFLICT",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ConflictProblem",
             },
           },
         },
@@ -2839,47 +1129,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "429": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    429,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "TOO_MANY_REQUESTS",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/TooManyRequestsProblem",
             },
           },
         },
@@ -2896,47 +1148,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "500": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    500,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "INTERNAL_SERVER_ERROR",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/InternalServerErrorProblem",
             },
           },
         },
@@ -2953,47 +1167,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "503": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    503,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "SERVICE_UNAVAILABLE",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ServiceUnavailableProblem",
             },
           },
         },
@@ -3068,47 +1244,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "400": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    400,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "BAD_REQUEST",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/BadRequestProblem",
             },
           },
         },
@@ -3125,47 +1263,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "401": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    401,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "UNAUTHORIZED",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/UnauthorizedProblem",
             },
           },
         },
@@ -3182,47 +1282,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "403": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    403,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "FORBIDDEN",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ForbiddenProblem",
             },
           },
         },
@@ -3239,47 +1301,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "404": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    404,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "NOT_FOUND",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/NotFoundProblem",
             },
           },
         },
@@ -3296,47 +1320,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "429": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    429,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "TOO_MANY_REQUESTS",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/TooManyRequestsProblem",
             },
           },
         },
@@ -3353,47 +1339,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "500": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    500,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "INTERNAL_SERVER_ERROR",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/InternalServerErrorProblem",
             },
           },
         },
@@ -3410,47 +1358,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "503": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    503,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "SERVICE_UNAVAILABLE",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ServiceUnavailableProblem",
             },
           },
         },
@@ -3517,47 +1427,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "400": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    400,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "BAD_REQUEST",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/BadRequestProblem",
             },
           },
         },
@@ -3574,47 +1446,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "401": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    401,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "UNAUTHORIZED",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/UnauthorizedProblem",
             },
           },
         },
@@ -3631,47 +1465,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "403": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    403,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "FORBIDDEN",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ForbiddenProblem",
             },
           },
         },
@@ -3688,47 +1484,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "404": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    404,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "NOT_FOUND",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/NotFoundProblem",
             },
           },
         },
@@ -3745,47 +1503,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "409": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    409,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "CONFLICT",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ConflictProblem",
             },
           },
         },
@@ -3802,47 +1522,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "429": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    429,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "TOO_MANY_REQUESTS",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/TooManyRequestsProblem",
             },
           },
         },
@@ -3859,47 +1541,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "500": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    500,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "INTERNAL_SERVER_ERROR",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/InternalServerErrorProblem",
             },
           },
         },
@@ -3916,47 +1560,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "503": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    503,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "SERVICE_UNAVAILABLE",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ServiceUnavailableProblem",
             },
           },
         },
@@ -4023,47 +1629,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "400": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    400,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "BAD_REQUEST",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/BadRequestProblem",
             },
           },
         },
@@ -4080,47 +1648,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "401": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    401,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "UNAUTHORIZED",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/UnauthorizedProblem",
             },
           },
         },
@@ -4137,47 +1667,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "403": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    403,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "FORBIDDEN",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ForbiddenProblem",
             },
           },
         },
@@ -4194,47 +1686,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "404": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    404,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "NOT_FOUND",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/NotFoundProblem",
             },
           },
         },
@@ -4251,47 +1705,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "409": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    409,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "CONFLICT",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ConflictProblem",
             },
           },
         },
@@ -4308,47 +1724,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "429": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    429,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "TOO_MANY_REQUESTS",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/TooManyRequestsProblem",
             },
           },
         },
@@ -4365,47 +1743,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "500": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    500,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "INTERNAL_SERVER_ERROR",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/InternalServerErrorProblem",
             },
           },
         },
@@ -4422,47 +1762,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "503": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    503,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "SERVICE_UNAVAILABLE",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ServiceUnavailableProblem",
             },
           },
         },
@@ -4536,47 +1838,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "400": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    400,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "BAD_REQUEST",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/BadRequestProblem",
             },
           },
         },
@@ -4593,47 +1857,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "401": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    401,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "UNAUTHORIZED",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/UnauthorizedProblem",
             },
           },
         },
@@ -4650,47 +1876,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "403": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    403,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "FORBIDDEN",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ForbiddenProblem",
             },
           },
         },
@@ -4707,47 +1895,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "404": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    404,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "NOT_FOUND",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/NotFoundProblem",
             },
           },
         },
@@ -4764,47 +1914,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "409": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    409,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "CONFLICT",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ConflictProblem",
             },
           },
         },
@@ -4821,47 +1933,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "413": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    413,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "CONTENT_TOO_LARGE",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ContentTooLargeProblem",
             },
           },
         },
@@ -4878,47 +1952,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "429": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    429,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "TOO_MANY_REQUESTS",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/TooManyRequestsProblem",
             },
           },
         },
@@ -4935,47 +1971,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "500": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    500,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "INTERNAL_SERVER_ERROR",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/InternalServerErrorProblem",
             },
           },
         },
@@ -4992,47 +1990,9 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
       },
       "503": {
         "content": {
-          "application/json": {
+          "application/problem+json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "detail": {
-                  "type": "string",
-                },
-                "instance": {
-                  "type": "string",
-                },
-                "retryable": {
-                  "type": "boolean",
-                },
-                "status": {
-                  "enum": [
-                    503,
-                  ],
-                  "type": "number",
-                },
-                "title": {
-                  "type": "string",
-                },
-                "traceId": {
-                  "type": "string",
-                },
-                "type": {
-                  "enum": [
-                    "SERVICE_UNAVAILABLE",
-                  ],
-                  "type": "string",
-                },
-              },
-              "required": [
-                "type",
-                "status",
-                "title",
-                "detail",
-                "instance",
-                "traceId",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/ServiceUnavailableProblem",
             },
           },
         },
@@ -5071,12 +2031,21 @@ exports[`LedgerAccountCategoryApi > locks the Category body schemas 1`] = `
           "additionalProperties": false,
           "properties": {
             "assetCode": {
+              "description": "The Asset Code, such as a currency code or token symbol. Codes are matched case-insensitively and stored in upper case.",
+              "examples": [
+                "USD",
+                "USDC",
+              ],
               "maxLength": 64,
               "minLength": 1,
               "pattern": "^[A-Za-z0-9._:-]+$",
               "type": "string",
             },
             "assetId": {
+              "description": "The TypeID of an Asset, prefixed \`ast_\`.",
+              "examples": [
+                "ast_01h2xcejqtf2nbrexx3vqjhp41",
+              ],
               "pattern": "^ast_[0-7][0-9a-hjkmnp-tv-z]{25}$",
               "type": "string",
             },
@@ -5085,7 +2054,12 @@ exports[`LedgerAccountCategoryApi > locks the Category body schemas 1`] = `
                 "additionalProperties": false,
                 "properties": {
                   "amount": {
-                    "description": "Signed 64-bit integer minor units, encoded as a decimal string.",
+                    "description": "Signed 64-bit integer in the Minor Units of the Asset (for example cents for USD), encoded as a decimal string. Negative values are allowed.",
+                    "examples": [
+                      "10000",
+                      "-2500",
+                      "0",
+                    ],
                     "maxLength": 20,
                     "pattern": "^(0|-?[1-9][0-9]*)$",
                     "type": "string",
@@ -5099,13 +2073,23 @@ exports[`LedgerAccountCategoryApi > locks the Category body schemas 1`] = `
                     "type": "string",
                   },
                   "credits": {
-                    "description": "Signed 64-bit integer minor units, encoded as a decimal string.",
+                    "description": "Signed 64-bit integer in the Minor Units of the Asset (for example cents for USD), encoded as a decimal string. Negative values are allowed.",
+                    "examples": [
+                      "10000",
+                      "-2500",
+                      "0",
+                    ],
                     "maxLength": 20,
                     "pattern": "^(0|-?[1-9][0-9]*)$",
                     "type": "string",
                   },
                   "debits": {
-                    "description": "Signed 64-bit integer minor units, encoded as a decimal string.",
+                    "description": "Signed 64-bit integer in the Minor Units of the Asset (for example cents for USD), encoded as a decimal string. Negative values are allowed.",
+                    "examples": [
+                      "10000",
+                      "-2500",
+                      "0",
+                    ],
                     "maxLength": 20,
                     "pattern": "^(0|-?[1-9][0-9]*)$",
                     "type": "string",
@@ -5122,6 +2106,11 @@ exports[`LedgerAccountCategoryApi > locks the Category body schemas 1`] = `
               "type": "array",
             },
             "minorUnitExponent": {
+              "description": "The number of decimal places between the Asset's major unit and its Minor Unit; 2 for USD, where 100 Minor Units are 1 major unit.",
+              "examples": [
+                2,
+                6,
+              ],
               "maximum": 18,
               "minimum": 0,
               "type": "integer",
@@ -5169,6 +2158,12 @@ exports[`LedgerAccountCategoryApi > locks the Category body schemas 1`] = `
           "type": "string",
         },
         "description": "Additional data represented as key-value pairs. Both the key and value must be strings.",
+        "examples": [
+          {
+            "channel": "wire",
+            "invoice": "INV-1042",
+          },
+        ],
         "type": "object",
       },
       "name": {
@@ -5216,6 +2211,12 @@ exports[`LedgerAccountCategoryApi > locks the Category body schemas 1`] = `
           "type": "string",
         },
         "description": "Additional data represented as key-value pairs. Both the key and value must be strings.",
+        "examples": [
+          {
+            "channel": "wire",
+            "invoice": "INV-1042",
+          },
+        ],
         "type": "object",
       },
       "name": {

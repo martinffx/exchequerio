@@ -78,7 +78,12 @@ class LedgerApi extends HttpApi.make("ledger")
 			title: "Ledger API",
 			description: "An API for ledger accounts",
 			version: "0.1.0",
-			servers: [{ url: "http://localhost:3000", description: "Development server" }],
+			servers: [
+				{
+					url: "{baseUrl}",
+					variables: { baseUrl: { default: "http://localhost:3000" } },
+				},
+			],
 		})
 	) {}
 

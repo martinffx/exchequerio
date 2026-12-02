@@ -17,6 +17,10 @@ exports[`Settlement routes > OpenAPI > locks the Settlement body schemas 1`] = `
         "type": "string",
       },
       "effectiveAtUpperBound": {
+        "description": "An RFC 3339 date-time with a timezone.",
+        "examples": [
+          "2026-12-02T09:30:00Z",
+        ],
         "format": "date-time",
         "type": "string",
       },
@@ -28,6 +32,12 @@ exports[`Settlement routes > OpenAPI > locks the Settlement body schemas 1`] = `
           "type": "string",
         },
         "description": "Additional data represented as key-value pairs. Both the key and value must be strings.",
+        "examples": [
+          {
+            "channel": "wire",
+            "invoice": "INV-1042",
+          },
+        ],
         "type": "object",
       },
       "settledAccountId": {
@@ -59,7 +69,11 @@ exports[`Settlement routes > OpenAPI > locks the Settlement body schemas 1`] = `
       "amount": {
         "anyOf": [
           {
-            "description": "Positive integer minor units, at most 9223372036854775807, encoded as a decimal string.",
+            "description": "Positive integer Minor Units, at most 9223372036854775807, encoded as a decimal string.",
+            "examples": [
+              "10000",
+              "1",
+            ],
             "maxLength": 19,
             "pattern": "^[1-9][0-9]*$",
             "type": "string",
@@ -70,12 +84,21 @@ exports[`Settlement routes > OpenAPI > locks the Settlement body schemas 1`] = `
         ],
       },
       "assetCode": {
+        "description": "The Asset Code, such as a currency code or token symbol. Codes are matched case-insensitively and stored in upper case.",
+        "examples": [
+          "USD",
+          "USDC",
+        ],
         "maxLength": 64,
         "minLength": 1,
         "pattern": "^[A-Za-z0-9._:-]+$",
         "type": "string",
       },
       "assetId": {
+        "description": "The TypeID of an Asset, prefixed \`ast_\`.",
+        "examples": [
+          "ast_01h2xcejqtf2nbrexx3vqjhp41",
+        ],
         "pattern": "^ast_[0-7][0-9a-hjkmnp-tv-z]{25}$",
         "type": "string",
       },
@@ -117,9 +140,20 @@ exports[`Settlement routes > OpenAPI > locks the Settlement body schemas 1`] = `
           "type": "string",
         },
         "description": "Additional data represented as key-value pairs. Both the key and value must be strings.",
+        "examples": [
+          {
+            "channel": "wire",
+            "invoice": "INV-1042",
+          },
+        ],
         "type": "object",
       },
       "minorUnitExponent": {
+        "description": "The number of decimal places between the Asset's major unit and its Minor Unit; 2 for USD, where 100 Minor Units are 1 major unit.",
+        "examples": [
+          2,
+          6,
+        ],
         "maximum": 18,
         "minimum": 0,
         "type": "integer",

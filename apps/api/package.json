@@ -17,6 +17,7 @@
 		"format": "oxfmt ./src ./test/bench",
 		"format:check": "oxfmt --check ./src ./test/bench",
 		"types": "tsc --noEmit",
+		"openapi:gen": "tsx ./scripts/openapi-gen.ts",
 		"db:gen": "drizzle-kit generate",
 		"db:migrate": "dotenvx run -- drizzle-kit migrate",
 		"dev:worker": "dotenvx run -- tsx watch ./src/worker.ts",

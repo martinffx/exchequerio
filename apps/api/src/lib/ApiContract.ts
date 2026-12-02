@@ -16,28 +16,106 @@ import {
 	UnauthorizedError,
 } from "./errors";
 
+/** RFC 9457 media type of every problem response, declared in OpenAPI and set at runtime. */
+const problemMediaType = "application/problem+json";
+
+/** Component name and realistic example content of each problem type, as documented in OpenAPI. */
+const problemDocs = {
+	BAD_REQUEST: {
+		identifier: "BadRequestProblem",
+		title: "Bad Request",
+		detail: "Expected a string matching the pattern ^lgr_[0-9a-z]{26}$ at ledgerId",
+	},
+	UNAUTHORIZED: {
+		identifier: "UnauthorizedProblem",
+		title: "Unauthorized",
+		detail: "Missing or invalid bearer token",
+	},
+	FORBIDDEN: {
+		identifier: "ForbiddenProblem",
+		title: "Forbidden",
+		detail: "The token does not grant access to this Organization",
+	},
+	NOT_FOUND: {
+		identifier: "NotFoundProblem",
+		title: "Not Found",
+		detail: "Ledger not found",
+	},
+	CONFLICT: {
+		identifier: "ConflictProblem",
+		title: "Conflict",
+		detail: "The request conflicts with the current state of the resource",
+	},
+	CONTENT_TOO_LARGE: {
+		identifier: "ContentTooLargeProblem",
+		title: "Content Too Large",
+		detail: "The request body exceeds the maximum size",
+	},
+	TOO_MANY_REQUESTS: {
+		identifier: "TooManyRequestsProblem",
+		title: "Too Many Requests",
+		detail: "Rate limit exceeded; retry after the interval in the Retry-After header",
+	},
+	INTERNAL_SERVER_ERROR: {
+		identifier: "InternalServerErrorProblem",
+		title: "Internal Server Error",
+		detail: "An unexpected error occurred",
+	},
+	SERVICE_UNAVAILABLE: {
+		identifier: "ServiceUnavailableProblem",
+		title: "Service Unavailable",
+		detail: "The service is temporarily unable to handle the request",
+	},
+} as const;
+
 /**
  * Effect schemas for the HttpApi path: each encodes its error class to the problem-detail
  * body plus an optional `retry-after` header. `instance` and `traceId` are minted at
  * encode time, as `toProblemDetail` does. The body has no `_tag`.
  */
-const problemBody = <TypeName extends string, Status extends number>(
+const problemBody = <TypeName extends keyof typeof problemDocs, Status extends number>(
 	type: TypeName,
 	status: Status
 ) =>
 	Schema.Struct({
 		type: Schema.Literal(type),
 		status: Schema.Literal(status),
-		title: Schema.String,
-		detail: Schema.String,
-		instance: Schema.String,
-		traceId: Schema.String,
-		retryable: Schema.optionalKey(Schema.Boolean),
-	}).pipe(HttpApiSchema.status(status));
+		title: Schema.String.annotate({
+			description: "A short, human-readable summary of the problem type.",
+		}),
+		detail: Schema.String.annotate({
+			description: "A human-readable explanation of this occurrence.",
+		}),
+		instance: Schema.String.annotate({
+			description: "A URI reference identifying this occurrence of the problem.",
+		}),
+		traceId: Schema.String.annotate({
+			description: "The trace ID to quote when contacting support.",
+		}),
+		retryable: Schema.optionalKey(
+			Schema.Boolean.annotate({ description: "Whether repeating the request may succeed." })
+		),
+	})
+		.annotate({
+			identifier: problemDocs[type].identifier,
+			description: "An RFC 9457 problem detail.",
+			examples: [
+				{
+					type,
+					status,
+					title: problemDocs[type].title,
+					detail: problemDocs[type].detail,
+					instance: "/instance/3f6c1d0e-8a52-4f0b-9d41-7c2e5b9a1f64",
+					traceId: "4bf92f3577b34da6a3ce929d0e0e4736",
+					...(type === "SERVICE_UNAVAILABLE" || type === "TOO_MANY_REQUESTS" ? { retryable: true } : {}),
+				},
+			],
+		})
+		.pipe(HttpApiSchema.status(status), HttpApiSchema.asJson({ contentType: problemMediaType }));
 
 const encodeProblem = <
 	Self extends Schema.Top & { readonly Type: HttpError },
-	TypeName extends Self["Type"]["type"],
+	TypeName extends Self["Type"]["type"] & keyof typeof problemDocs,
 	Status extends Self["Type"]["statusCode"],
 >(
 	schema: Self,
@@ -160,6 +238,7 @@ const throttledPayloadErrors = [ContentTooLargeApiError, ...throttledErrors] as 
 const problemResponse = (error: HttpError) =>
 	HttpServerResponse.jsonUnsafe(error.toProblemDetail(), {
 		status: error.statusCode,
+		contentType: problemMediaType,
 		headers: Object.fromEntries(
 			Object.entries(retryAfterHeaders(error)).map(([name, seconds]) => [name, String(seconds)])
 		),
@@ -185,6 +264,8 @@ export {
 	NotFoundApiError,
 	operation,
 	payloadErrors,
+	problemBody,
+	problemMediaType,
 	problemResponse,
 	ServiceUnavailableApiError,
 	throttledErrors,
