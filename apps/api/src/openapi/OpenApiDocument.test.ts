@@ -43,15 +43,7 @@ describe("OpenAPI document", () => {
 
 // Groups whose operations are not annotated yet. Each group task deletes its entry; `statements`
 // has no operations in LedgerApi at the moment but keeps its place until the last task empties the set.
-const pendingGroups: ReadonlySet<string> = new Set([
-	"ledgers",
-	"accounts",
-	"transactions",
-	"settlements",
-	"categories",
-	"balanceMonitors",
-	"statements",
-]);
+const pendingGroups: ReadonlySet<string> = new Set(["statements"]);
 
 type JsonSchema = {
 	$ref?: string;
@@ -296,6 +288,45 @@ describe("OpenAPI operation coverage", () => {
 			expect(failing, "examples that do not decode").toEqual([]);
 		});
 	}
+});
+
+/** Every `description` annotation on `node`, its checks, its encoding and everything beneath it. */
+const sourceDescriptions = (node: SchemaAST.AST, found: Set<string>, seen: Set<SchemaAST.AST>) => {
+	if (seen.has(node)) return;
+	seen.add(node);
+	const own: unknown[] = [
+		node.annotations?.description,
+		node.context?.annotations?.description,
+		...(node.checks ?? []).map(check => check.annotations?.description),
+	];
+	for (const description of own) if (typeof description === "string") found.add(description);
+	for (const link of node.encoding ?? []) sourceDescriptions(link.to, found, seen);
+	if (node._tag === "Objects") {
+		for (const property of node.propertySignatures) sourceDescriptions(property.type, found, seen);
+		for (const signature of node.indexSignatures) sourceDescriptions(signature.type, found, seen);
+	} else if (node._tag === "Arrays") {
+		for (const element of [...node.elements, ...node.rest]) sourceDescriptions(element, found, seen);
+	} else if (node._tag === "Union") {
+		for (const member of node.types) sourceDescriptions(member, found, seen);
+	}
+};
+
+describe("source descriptions", () => {
+	it("all reach the generated document", () => {
+		const found = new Set<string>();
+		const seen = new Set<SchemaAST.AST>();
+		for (const operation of operations)
+			for (const root of operation.roots) sourceDescriptions(root.ast, found, seen);
+		expect(found.size).toBeGreaterThan(0);
+		const emitted = new Set<string>();
+		JSON.stringify(document, (_key, value: unknown) => {
+			if (typeof value === "string") emitted.add(value);
+			return value;
+		});
+		// A description missing here was annotated where the OpenAPI generator cannot see it, for
+		// example with `.annotate` after a custom `.check`.
+		expect([...found].filter(description => !emitted.has(description))).toEqual([]);
+	});
 });
 
 describe("response documentation annotations", () => {

@@ -3,7 +3,7 @@
 exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI operations 1`] = `
 {
   "balances": {
-    "description": "Current balances by Asset for all distinct descendant Accounts, using one snapshot and the Category's normal balance. Membership changes after the snapshot appear on the next read.",
+    "description": "Returns the current Position of a Category: balances by Asset for all distinct descendant Accounts, including Accounts of nested Categories and balances that predate membership. Each Account is counted once, using one snapshot and the Category's Normal Balance. Membership changes after the snapshot appear on the next read.",
     "operationId": "getLedgerAccountCategoryBalances",
     "parameters": [
       {
@@ -11,7 +11,10 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "ledgerId",
         "required": true,
         "schema": {
-          "description": "The ledger's ID",
+          "description": "The ID of the Ledger.",
+          "examples": [
+            "lgr_01h2xcejqtf2nbrexx3vqjhp42",
+          ],
           "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "type": "string",
         },
@@ -21,7 +24,10 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "categoryId",
         "required": true,
         "schema": {
-          "description": "Unique identifier for the ledger account category.",
+          "description": "The TypeID of a Ledger Account Category, prefixed \`lac_\`.",
+          "examples": [
+            "lac_01h2xcejqtf2nbrexx3vqjhp4p",
+          ],
           "pattern": "^lac_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "type": "string",
         },
@@ -36,7 +42,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
             },
           },
         },
-        "description": "LedgerAccountCategoryBalancesResponse",
+        "description": "The current balances of a Category by Asset, summing the full current balances of its descendant Accounts, including balances that predate their membership. Amounts are in Minor Units of each Asset.",
       },
       "400": {
         "content": {
@@ -202,7 +208,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
     ],
   },
   "create": {
-    "description": "Create Ledger Account Category",
+    "description": "Creates an empty Category in a Ledger. Link Accounts and other Categories to it afterwards. The response is 200 without a Location header.",
     "operationId": "createLedgerAccountCategory",
     "parameters": [
       {
@@ -210,7 +216,10 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "ledgerId",
         "required": true,
         "schema": {
-          "description": "The ledger's ID",
+          "description": "The ID of the Ledger.",
+          "examples": [
+            "lgr_01h2xcejqtf2nbrexx3vqjhp42",
+          ],
           "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "type": "string",
         },
@@ -235,7 +244,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
             },
           },
         },
-        "description": "A ledger account category is a grouping of Ledger Accounts. Current balances are available from the Category balances endpoint. Ledger Account Categories can also contain other categories, which enables the creation of nested hierarchies.",
+        "description": "A Category, a reusable rollup of Accounts and other Categories that reports a balance by Asset, such as a Position. Categories can nest within other Categories to form an acyclic graph. Current balances are available from the Category balances endpoint.",
       },
       "400": {
         "content": {
@@ -420,7 +429,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
     ],
   },
   "delete": {
-    "description": "Delete Ledger Account Category",
+    "description": "Deletes a Category. Its linked Accounts are not deleted and keep their own balances.",
     "operationId": "deleteLedgerAccountCategory",
     "parameters": [
       {
@@ -428,7 +437,10 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "ledgerId",
         "required": true,
         "schema": {
-          "description": "The ledger's ID",
+          "description": "The ID of the Ledger.",
+          "examples": [
+            "lgr_01h2xcejqtf2nbrexx3vqjhp42",
+          ],
           "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "type": "string",
         },
@@ -438,7 +450,10 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "categoryId",
         "required": true,
         "schema": {
-          "description": "Unique identifier for the ledger account category.",
+          "description": "The TypeID of a Ledger Account Category, prefixed \`lac_\`.",
+          "examples": [
+            "lac_01h2xcejqtf2nbrexx3vqjhp4p",
+          ],
           "pattern": "^lac_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "type": "string",
         },
@@ -612,7 +627,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
     ],
   },
   "get": {
-    "description": "Get Ledger Account Category",
+    "description": "Returns one Category of a Ledger by its identifier. Balances are not included; read them from the Category balances endpoint.",
     "operationId": "getLedgerAccountCategory",
     "parameters": [
       {
@@ -620,7 +635,10 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "ledgerId",
         "required": true,
         "schema": {
-          "description": "The ledger's ID",
+          "description": "The ID of the Ledger.",
+          "examples": [
+            "lgr_01h2xcejqtf2nbrexx3vqjhp42",
+          ],
           "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "type": "string",
         },
@@ -630,7 +648,10 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "categoryId",
         "required": true,
         "schema": {
-          "description": "Unique identifier for the ledger account category.",
+          "description": "The TypeID of a Ledger Account Category, prefixed \`lac_\`.",
+          "examples": [
+            "lac_01h2xcejqtf2nbrexx3vqjhp4p",
+          ],
           "pattern": "^lac_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "type": "string",
         },
@@ -645,7 +666,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
             },
           },
         },
-        "description": "A ledger account category is a grouping of Ledger Accounts. Current balances are available from the Category balances endpoint. Ledger Account Categories can also contain other categories, which enables the creation of nested hierarchies.",
+        "description": "A Category, a reusable rollup of Accounts and other Categories that reports a balance by Asset, such as a Position. Categories can nest within other Categories to form an acyclic graph. Current balances are available from the Category balances endpoint.",
       },
       "400": {
         "content": {
@@ -792,7 +813,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
     ],
   },
   "linkAccount": {
-    "description": "Add a Ledger Account to a Ledger Account Category.",
+    "description": "Links an Account to a Category so that its balances count toward the Category balances. Linking an Account that is already linked has no further effect.",
     "operationId": "linkLedgerAccountToCategory",
     "parameters": [
       {
@@ -800,7 +821,10 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "ledgerId",
         "required": true,
         "schema": {
-          "description": "The ledger's ID",
+          "description": "The ID of the Ledger.",
+          "examples": [
+            "lgr_01h2xcejqtf2nbrexx3vqjhp42",
+          ],
           "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "type": "string",
         },
@@ -810,7 +834,10 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "categoryId",
         "required": true,
         "schema": {
-          "description": "Unique identifier for the ledger account category.",
+          "description": "The TypeID of a Ledger Account Category, prefixed \`lac_\`.",
+          "examples": [
+            "lac_01h2xcejqtf2nbrexx3vqjhp4p",
+          ],
           "pattern": "^lac_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "type": "string",
         },
@@ -820,7 +847,10 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "accountId",
         "required": true,
         "schema": {
-          "description": "The ledger account's ID",
+          "description": "The ID of the Account.",
+          "examples": [
+            "lat_01h2xcejqtf2nbrexx3vqjhp43",
+          ],
           "pattern": "^lat_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "type": "string",
         },
@@ -994,7 +1024,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
     ],
   },
   "linkParent": {
-    "description": "Nest a Ledger Account Category within a higher-level Ledger Account Category.",
+    "description": "Nests a Category within a higher-level parent Category, so the parent balances include it. A Category can have several parents. A link that would make a Category its own ancestor, or its own parent, is rejected with a non-retryable 409; a 409 marked retryable means the Category graph was busy and the same request can be retried.",
     "operationId": "linkLedgerAccountCategoryToCategory",
     "parameters": [
       {
@@ -1002,7 +1032,10 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "ledgerId",
         "required": true,
         "schema": {
-          "description": "The ledger's ID",
+          "description": "The ID of the Ledger.",
+          "examples": [
+            "lgr_01h2xcejqtf2nbrexx3vqjhp42",
+          ],
           "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "type": "string",
         },
@@ -1012,7 +1045,10 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "categoryId",
         "required": true,
         "schema": {
-          "description": "Unique identifier for the ledger account category.",
+          "description": "The TypeID of a Ledger Account Category, prefixed \`lac_\`.",
+          "examples": [
+            "lac_01h2xcejqtf2nbrexx3vqjhp4p",
+          ],
           "pattern": "^lac_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "type": "string",
         },
@@ -1022,7 +1058,10 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "parentCategoryId",
         "required": true,
         "schema": {
-          "description": "Unique identifier for the ledger account category.",
+          "description": "The TypeID of a Ledger Account Category, prefixed \`lac_\`.",
+          "examples": [
+            "lac_01h2xcejqtf2nbrexx3vqjhp4p",
+          ],
           "pattern": "^lac_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "type": "string",
         },
@@ -1196,7 +1235,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
     ],
   },
   "list": {
-    "description": "List Ledger Account Categories",
+    "description": "Lists the Categories of a Ledger, using offset and limit pagination. Balances are not included; read them from the Category balances endpoint.",
     "operationId": "listLedgerAccountCategories",
     "parameters": [
       {
@@ -1204,7 +1243,10 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "ledgerId",
         "required": true,
         "schema": {
-          "description": "The ledger's ID",
+          "description": "The ID of the Ledger.",
+          "examples": [
+            "lgr_01h2xcejqtf2nbrexx3vqjhp42",
+          ],
           "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "type": "string",
         },
@@ -1214,6 +1256,15 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "offset",
         "required": false,
         "schema": {
+          "allOf": [
+            {
+              "description": "The number of results to skip. Defaults to 0.",
+              "examples": [
+                "0",
+                "40",
+              ],
+            },
+          ],
           "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
           "type": "string",
         },
@@ -1223,6 +1274,15 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "limit",
         "required": false,
         "schema": {
+          "allOf": [
+            {
+              "description": "The maximum number of results to return. Defaults to 20.",
+              "examples": [
+                "20",
+                "100",
+              ],
+            },
+          ],
           "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
           "type": "string",
         },
@@ -1233,14 +1293,11 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "content": {
           "application/json": {
             "schema": {
-              "items": {
-                "$ref": "#/components/schemas/LedgerAccountCategoryResponse",
-              },
-              "type": "array",
+              "$ref": "#/components/schemas/LedgerAccountCategoryListResponse",
             },
           },
         },
-        "description": "Success",
+        "description": "A page of Categories. Here the Cash Position Category sits beside the Treasury Assets Category that can nest it.",
       },
       "400": {
         "content": {
@@ -1387,7 +1444,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
     ],
   },
   "unlinkAccount": {
-    "description": "Remove a Ledger Account from a Ledger Account Category",
+    "description": "Unlinks an Account from a Category. The Account and its balances are unchanged but no longer count toward the Category balances.",
     "operationId": "unlinkLedgerAccountToCategory",
     "parameters": [
       {
@@ -1395,7 +1452,10 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "ledgerId",
         "required": true,
         "schema": {
-          "description": "The ledger's ID",
+          "description": "The ID of the Ledger.",
+          "examples": [
+            "lgr_01h2xcejqtf2nbrexx3vqjhp42",
+          ],
           "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "type": "string",
         },
@@ -1405,7 +1465,10 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "categoryId",
         "required": true,
         "schema": {
-          "description": "Unique identifier for the ledger account category.",
+          "description": "The TypeID of a Ledger Account Category, prefixed \`lac_\`.",
+          "examples": [
+            "lac_01h2xcejqtf2nbrexx3vqjhp4p",
+          ],
           "pattern": "^lac_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "type": "string",
         },
@@ -1415,7 +1478,10 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "accountId",
         "required": true,
         "schema": {
-          "description": "The ledger account's ID",
+          "description": "The ID of the Account.",
+          "examples": [
+            "lat_01h2xcejqtf2nbrexx3vqjhp43",
+          ],
           "pattern": "^lat_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "type": "string",
         },
@@ -1589,7 +1655,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
     ],
   },
   "unlinkParent": {
-    "description": "Remove a Ledger Account Category from a higher-level Ledger Account Category",
+    "description": "Removes the nesting of a Category within a higher-level parent Category. Both Categories remain, and the parent balances no longer include the child.",
     "operationId": "unlinkLedgerAccountCategoryToCategory",
     "parameters": [
       {
@@ -1597,7 +1663,10 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "ledgerId",
         "required": true,
         "schema": {
-          "description": "The ledger's ID",
+          "description": "The ID of the Ledger.",
+          "examples": [
+            "lgr_01h2xcejqtf2nbrexx3vqjhp42",
+          ],
           "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "type": "string",
         },
@@ -1607,7 +1676,10 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "categoryId",
         "required": true,
         "schema": {
-          "description": "Unique identifier for the ledger account category.",
+          "description": "The TypeID of a Ledger Account Category, prefixed \`lac_\`.",
+          "examples": [
+            "lac_01h2xcejqtf2nbrexx3vqjhp4p",
+          ],
           "pattern": "^lac_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "type": "string",
         },
@@ -1617,7 +1689,10 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "parentCategoryId",
         "required": true,
         "schema": {
-          "description": "Unique identifier for the ledger account category.",
+          "description": "The TypeID of a Ledger Account Category, prefixed \`lac_\`.",
+          "examples": [
+            "lac_01h2xcejqtf2nbrexx3vqjhp4p",
+          ],
           "pattern": "^lac_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "type": "string",
         },
@@ -1791,7 +1866,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
     ],
   },
   "update": {
-    "description": "Update Ledger Account Category",
+    "description": "Replaces the name, description, Normal Balance and metadata of a Category. Its linked Accounts and nested Categories are unchanged.",
     "operationId": "updateLedgerAccountCategory",
     "parameters": [
       {
@@ -1799,7 +1874,10 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "ledgerId",
         "required": true,
         "schema": {
-          "description": "The ledger's ID",
+          "description": "The ID of the Ledger.",
+          "examples": [
+            "lgr_01h2xcejqtf2nbrexx3vqjhp42",
+          ],
           "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "type": "string",
         },
@@ -1809,7 +1887,10 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "categoryId",
         "required": true,
         "schema": {
-          "description": "Unique identifier for the ledger account category.",
+          "description": "The TypeID of a Ledger Account Category, prefixed \`lac_\`.",
+          "examples": [
+            "lac_01h2xcejqtf2nbrexx3vqjhp4p",
+          ],
           "pattern": "^lac_[0-7][0-9a-hjkmnp-tv-z]{25}$",
           "type": "string",
         },
@@ -1834,7 +1915,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
             },
           },
         },
-        "description": "A ledger account category is a grouping of Ledger Accounts. Current balances are available from the Category balances endpoint. Ledger Account Categories can also contain other categories, which enables the creation of nested hierarchies.",
+        "description": "A Category, a reusable rollup of Accounts and other Categories that reports a balance by Asset, such as a Position. Categories can nest within other Categories to form an acyclic graph. Current balances are available from the Category balances endpoint.",
       },
       "400": {
         "content": {
@@ -2025,8 +2106,72 @@ exports[`LedgerAccountCategoryApi > locks the Category body schemas 1`] = `
 {
   "LedgerAccountCategoryBalancesResponse": {
     "additionalProperties": false,
+    "description": "The current balances of a Category by Asset, summing the full current balances of its descendant Accounts, including balances that predate their membership. Amounts are in Minor Units of each Asset.",
+    "examples": [
+      {
+        "assets": [
+          {
+            "assetCode": "USD",
+            "assetId": "ast_01h2xcejqtf2nbrexx3vqjhp41",
+            "balances": [
+              {
+                "amount": "12000",
+                "balanceType": "pending",
+                "credits": "5000",
+                "debits": "17000",
+              },
+              {
+                "amount": "10000",
+                "balanceType": "posted",
+                "credits": "5000",
+                "debits": "15000",
+              },
+              {
+                "amount": "10000",
+                "balanceType": "availableBalance",
+                "credits": "5000",
+                "debits": "15000",
+              },
+            ],
+            "minorUnitExponent": 2,
+          },
+        ],
+        "categoryId": "lac_01h2xcejqtf2nbrexx3vqjhp4p",
+        "normalBalance": "debit",
+      },
+    ],
     "properties": {
       "assets": {
+        "description": "The Category's Position by Asset: one entry per Asset held by its distinct descendant Accounts, each Account counted once however many paths reach it.",
+        "examples": [
+          [
+            {
+              "assetCode": "USD",
+              "assetId": "ast_01h2xcejqtf2nbrexx3vqjhp41",
+              "balances": [
+                {
+                  "amount": "12000",
+                  "balanceType": "pending",
+                  "credits": "5000",
+                  "debits": "17000",
+                },
+                {
+                  "amount": "10000",
+                  "balanceType": "posted",
+                  "credits": "5000",
+                  "debits": "15000",
+                },
+                {
+                  "amount": "10000",
+                  "balanceType": "availableBalance",
+                  "credits": "5000",
+                  "debits": "15000",
+                },
+              ],
+              "minorUnitExponent": 2,
+            },
+          ],
+        ],
         "items": {
           "additionalProperties": false,
           "properties": {
@@ -2050,58 +2195,31 @@ exports[`LedgerAccountCategoryApi > locks the Category body schemas 1`] = `
               "type": "string",
             },
             "balances": {
-              "items": {
-                "additionalProperties": false,
-                "properties": {
-                  "amount": {
-                    "description": "Signed 64-bit integer in the Minor Units of the Asset (for example cents for USD), encoded as a decimal string. Negative values are allowed.",
-                    "examples": [
-                      "10000",
-                      "-2500",
-                      "0",
-                    ],
-                    "maxLength": 20,
-                    "pattern": "^(0|-?[1-9][0-9]*)$",
-                    "type": "string",
+              "description": "The Pending, Posted and Available Balances of the Category in this Asset, following the Category's Normal Balance.",
+              "examples": [
+                [
+                  {
+                    "amount": "12000",
+                    "balanceType": "pending",
+                    "credits": "5000",
+                    "debits": "17000",
                   },
-                  "balanceType": {
-                    "enum": [
-                      "pending",
-                      "posted",
-                      "availableBalance",
-                    ],
-                    "type": "string",
+                  {
+                    "amount": "10000",
+                    "balanceType": "posted",
+                    "credits": "5000",
+                    "debits": "15000",
                   },
-                  "credits": {
-                    "description": "Signed 64-bit integer in the Minor Units of the Asset (for example cents for USD), encoded as a decimal string. Negative values are allowed.",
-                    "examples": [
-                      "10000",
-                      "-2500",
-                      "0",
-                    ],
-                    "maxLength": 20,
-                    "pattern": "^(0|-?[1-9][0-9]*)$",
-                    "type": "string",
+                  {
+                    "amount": "10000",
+                    "balanceType": "availableBalance",
+                    "credits": "5000",
+                    "debits": "15000",
                   },
-                  "debits": {
-                    "description": "Signed 64-bit integer in the Minor Units of the Asset (for example cents for USD), encoded as a decimal string. Negative values are allowed.",
-                    "examples": [
-                      "10000",
-                      "-2500",
-                      "0",
-                    ],
-                    "maxLength": 20,
-                    "pattern": "^(0|-?[1-9][0-9]*)$",
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "balanceType",
-                  "credits",
-                  "debits",
-                  "amount",
                 ],
-                "type": "object",
+              ],
+              "items": {
+                "$ref": "#/components/schemas/AccountBalanceResponse",
               },
               "type": "array",
             },
@@ -2127,12 +2245,20 @@ exports[`LedgerAccountCategoryApi > locks the Category body schemas 1`] = `
         "type": "array",
       },
       "categoryId": {
-        "description": "Unique identifier for the ledger account category.",
+        "description": "The TypeID of a Ledger Account Category, prefixed \`lac_\`.",
+        "examples": [
+          "lac_01h2xcejqtf2nbrexx3vqjhp4p",
+        ],
         "pattern": "^lac_[0-7][0-9a-hjkmnp-tv-z]{25}$",
         "type": "string",
       },
       "normalBalance": {
+        "description": "The Normal Balance: the direction in which the balance grows. A debit-normal balance is Debits minus Credits; a credit-normal balance is Credits minus Debits.",
         "enum": [
+          "debit",
+          "credit",
+        ],
+        "examples": [
           "debit",
           "credit",
         ],
@@ -2148,30 +2274,57 @@ exports[`LedgerAccountCategoryApi > locks the Category body schemas 1`] = `
   },
   "LedgerAccountCategoryRequest": {
     "additionalProperties": false,
+    "description": "The details of a Category. Its Normal Balance orients the balances the Category reports, regardless of the orientation of its descendant Accounts.",
+    "examples": [
+      {
+        "description": "All cash Accounts held at settlement banks",
+        "metadata": {
+          "purpose": "settlement",
+          "region": "eu",
+        },
+        "name": "Cash Position",
+        "normalBalance": "debit",
+      },
+      {
+        "name": "Treasury Assets",
+        "normalBalance": "debit",
+      },
+    ],
     "properties": {
       "description": {
         "description": "An optional free-form description for internal use.",
+        "examples": [
+          "All cash Accounts held at settlement banks",
+        ],
         "type": "string",
       },
       "metadata": {
         "additionalProperties": {
           "type": "string",
         },
-        "description": "Additional data represented as key-value pairs. Both the key and value must be strings.",
+        "description": "Additional data on the Category represented as key-value pairs. Both the key and value must be strings.",
         "examples": [
           {
-            "channel": "wire",
-            "invoice": "INV-1042",
+            "purpose": "settlement",
+            "region": "eu",
           },
         ],
         "type": "object",
       },
       "name": {
-        "description": "The name of the ledger account category.",
+        "description": "The name of the Category.",
+        "examples": [
+          "Cash Position",
+        ],
         "type": "string",
       },
       "normalBalance": {
+        "description": "The Normal Balance: the direction in which the balance grows. A debit-normal balance is Debits minus Credits; a credit-normal balance is Credits minus Debits.",
         "enum": [
+          "debit",
+          "credit",
+        ],
+        "examples": [
           "debit",
           "credit",
         ],
@@ -2186,23 +2339,51 @@ exports[`LedgerAccountCategoryApi > locks the Category body schemas 1`] = `
   },
   "LedgerAccountCategoryResponse": {
     "additionalProperties": false,
-    "description": "A ledger account category is a grouping of Ledger Accounts. Current balances are available from the Category balances endpoint. Ledger Account Categories can also contain other categories, which enables the creation of nested hierarchies.",
+    "description": "A Category, a reusable rollup of Accounts and other Categories that reports a balance by Asset, such as a Position. Categories can nest within other Categories to form an acyclic graph. Current balances are available from the Category balances endpoint.",
+    "examples": [
+      {
+        "created": "2026-12-02T09:30:00Z",
+        "description": "All cash Accounts held at settlement banks",
+        "id": "lac_01h2xcejqtf2nbrexx3vqjhp4p",
+        "ledgerId": "lgr_01h2xcejqtf2nbrexx3vqjhp42",
+        "metadata": {
+          "purpose": "settlement",
+          "region": "eu",
+        },
+        "name": "Cash Position",
+        "normalBalance": "debit",
+        "updated": "2026-12-02T09:30:00Z",
+      },
+    ],
     "properties": {
       "created": {
-        "description": "Timestamp of when the ledger account category was created.",
+        "description": "The time the Category was created.",
+        "examples": [
+          "2026-12-02T09:30:00Z",
+        ],
+        "format": "date-time",
         "type": "string",
       },
       "description": {
         "description": "An optional free-form description for internal use.",
+        "examples": [
+          "All cash Accounts held at settlement banks",
+        ],
         "type": "string",
       },
       "id": {
-        "description": "Unique identifier for the ledger account category.",
+        "description": "The TypeID of a Ledger Account Category, prefixed \`lac_\`.",
+        "examples": [
+          "lac_01h2xcejqtf2nbrexx3vqjhp4p",
+        ],
         "pattern": "^lac_[0-7][0-9a-hjkmnp-tv-z]{25}$",
         "type": "string",
       },
       "ledgerId": {
-        "description": "The ledger's ID",
+        "description": "The ID of the Ledger.",
+        "examples": [
+          "lgr_01h2xcejqtf2nbrexx3vqjhp42",
+        ],
         "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
         "type": "string",
       },
@@ -2210,28 +2391,40 @@ exports[`LedgerAccountCategoryApi > locks the Category body schemas 1`] = `
         "additionalProperties": {
           "type": "string",
         },
-        "description": "Additional data represented as key-value pairs. Both the key and value must be strings.",
+        "description": "Additional data on the Category represented as key-value pairs. Both the key and value must be strings.",
         "examples": [
           {
-            "channel": "wire",
-            "invoice": "INV-1042",
+            "purpose": "settlement",
+            "region": "eu",
           },
         ],
         "type": "object",
       },
       "name": {
-        "description": "The name of the ledger account category.",
+        "description": "The name of the Category.",
+        "examples": [
+          "Cash Position",
+        ],
         "type": "string",
       },
       "normalBalance": {
+        "description": "The Normal Balance: the direction in which the balance grows. A debit-normal balance is Debits minus Credits; a credit-normal balance is Credits minus Debits.",
         "enum": [
+          "debit",
+          "credit",
+        ],
+        "examples": [
           "debit",
           "credit",
         ],
         "type": "string",
       },
       "updated": {
-        "description": "Timestamp of when the ledger account category was last updated.",
+        "description": "The time the Category was last updated.",
+        "examples": [
+          "2026-12-02T09:30:00Z",
+        ],
+        "format": "date-time",
         "type": "string",
       },
     },

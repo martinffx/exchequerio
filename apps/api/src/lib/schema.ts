@@ -2,8 +2,14 @@ import { Option, Schema, SchemaGetter } from "effect";
 import { defaultedQueryNumber } from "./ListQuery";
 
 const PaginationQuery = Schema.Struct({
-	offset: defaultedQueryNumber(Schema.Finite, 0),
-	limit: defaultedQueryNumber(Schema.Finite, 20),
+	offset: defaultedQueryNumber(Schema.Finite, 0, {
+		description: "The number of results to skip. Defaults to 0.",
+		examples: ["0", "40"],
+	}),
+	limit: defaultedQueryNumber(Schema.Finite, 20, {
+		description: "The maximum number of results to return. Defaults to 20.",
+		examples: ["20", "100"],
+	}),
 });
 type PaginationQuery = typeof PaginationQuery.Type;
 
@@ -38,15 +44,22 @@ const isCalendarDate = (value: string): boolean => {
 /**
  * RFC 3339 `date-time` matching the ajv-formats `date-time` check: a timezone is required,
  * a space separator and leap seconds are not accepted. Annotations come before `.check` so the
- * OpenAPI schema keeps them.
+ * OpenAPI schema keeps them; build field-specific variants with `dateTimeString` rather than
+ * annotating the result.
  */
-const DateTimeString = Schema.String.annotate({
-	format: "date-time",
-	description: "An RFC 3339 date-time with a timezone.",
-	examples: ["2026-12-02T09:30:00Z"],
-}).check(
-	Schema.makeFilter(value => isCalendarDate(value) || "Expected a valid RFC 3339 date-time")
-);
+const dateTimeString = (annotations: {
+	readonly description?: string;
+	readonly examples?: readonly [string, ...string[]];
+}) =>
+	Schema.String.annotate({
+		format: "date-time",
+		description: "An RFC 3339 date-time with a timezone.",
+		examples: ["2026-12-02T09:30:00Z"],
+		...annotations,
+	}).check(
+		Schema.makeFilter(value => isCalendarDate(value) || "Expected a valid RFC 3339 date-time")
+	);
+const DateTimeString = dateTimeString({});
 
-export { DateTimeString, MetadataSchema, OmittedWhenUndefined, PaginationQuery };
+export { DateTimeString, dateTimeString, MetadataSchema, OmittedWhenUndefined, PaginationQuery };
 export type { Metadata };

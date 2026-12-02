@@ -5,7 +5,7 @@
   "preserved_behavior": [
     "Routes, request and response bodies, status codes, retry-after and rate-limit headers, identifiers, authentication, idempotency, persistence and time handling are unchanged",
     "Swagger UI at /docs and the document at /docs/json keep working; /docs/json equals the committed apps/api/openapi.json",
-    "The only API changes are the application/problem+json Content-Type on every problem and the richer OpenAPI document",
+    "The only API changes are the application/problem+json Content-Type on every problem, the richer OpenAPI document, and 400 decode-error detail text that names the schema identifier (for example \"Expected LedgerCreateRequest\" instead of \"Expected object\"; accepted 2026-12-02)",
     "pnpm run ci remains the single CI gate and stays green on every commit; the docs build never compiles the API"
   ],
   "guarantees": [

@@ -570,6 +570,13 @@ describe("LedgerAccountBalanceMonitorRoutes", () => {
 			.filter(operation => groupOperationIds.includes(operation.operationId));
 		const byId = (id: string) => operations.find(operation => operation.operationId === id);
 		const statuses = (id: string) => Object.keys(byId(id)?.responses ?? {});
+		const bodyOf = (id: string, status?: string) => {
+			const content =
+				status === undefined
+					? byId(id)?.requestBody?.content
+					: (byId(id)?.responses[status] as { content?: Record<string, unknown> } | undefined)?.content;
+			return JSON.stringify(content?.["application/json"]);
+		};
 
 		it("preserves the existing OpenAPI operations and response sets", () => {
 			expect({
@@ -634,15 +641,26 @@ describe("LedgerAccountBalanceMonitorRoutes", () => {
 		});
 
 		it("keeps the request constraints, the uri format and the write-only secret", () => {
-			const requestSchema = (id: string) =>
-				byId(id)?.requestBody?.content["application/json"]?.schema as Schema;
-			const create = requestSchema("createLedgerAccountBalanceMonitor");
-			const update = requestSchema("updateLedgerAccountBalanceMonitor");
-			const response = (
-				byId("getLedgerAccountBalanceMonitor")?.responses["200"] as {
-					content: Record<string, { schema: Schema }>;
-				}
-			).content["application/json"].schema;
+			const { schemas } = spec.components;
+			const create = schemas.LedgerAccountBalanceMonitorRequest as unknown as Schema;
+			const update = schemas.LedgerAccountBalanceMonitorUpdateRequest as unknown as Schema;
+			const response = schemas.LedgerAccountBalanceMonitorResponse as unknown as Schema;
+			// Bodies are referenced through their component identifiers.
+			expect(bodyOf("createLedgerAccountBalanceMonitor")).toContain(
+				"#/components/schemas/LedgerAccountBalanceMonitorRequest"
+			);
+			expect(bodyOf("updateLedgerAccountBalanceMonitor")).toContain(
+				"#/components/schemas/LedgerAccountBalanceMonitorUpdateRequest"
+			);
+			for (const id of [
+				"getLedgerAccountBalanceMonitor",
+				"createLedgerAccountBalanceMonitor",
+				"updateLedgerAccountBalanceMonitor",
+			])
+				expect(bodyOf(id, "200")).toContain("#/components/schemas/LedgerAccountBalanceMonitorResponse");
+			expect(bodyOf("listLedgerAccountBalanceMonitors", "200")).toContain(
+				"#/components/schemas/LedgerAccountBalanceMonitorListResponse"
+			);
 			for (const request of [create, update]) {
 				expect(request.properties?.webhook.properties?.url.format).toBe("uri");
 				expect(request.properties?.webhook.properties?.signingSecret.writeOnly).toBe(true);

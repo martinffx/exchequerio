@@ -33,7 +33,7 @@ const SettlementsApi = HttpApiGroup.make("settlements")
 			operation(
 				"listLedgerAccountSettlements",
 				"List Ledger Account Settlements",
-				"List all settlements for a ledger"
+				"Lists the Settlements of a Ledger using offset and limit pagination. Each Settlement reports its status, its netted Amount in Minor Units and the Transaction that carries the netting."
 			)
 		),
 		HttpApiEndpoint.get("get", "/ledgers/:ledgerId/settlements/:settlementId", {
@@ -44,7 +44,7 @@ const SettlementsApi = HttpApiGroup.make("settlements")
 			operation(
 				"getLedgerAccountSettlement",
 				"Get Ledger Account Settlement",
-				"Get a single settlement by ID"
+				"Returns one Settlement of a Ledger by its identifier, including its status, netted Amount and netting Transaction."
 			)
 		),
 		HttpApiEndpoint.post("create", "/ledgers/:ledgerId/settlements/", {
@@ -61,7 +61,7 @@ const SettlementsApi = HttpApiGroup.make("settlements")
 			operation(
 				"createLedgerAccountSettlement",
 				"Create Ledger Account Settlement",
-				"Create a Settlement; defaults to pending status"
+				"Creates a Settlement that nets the Posted Entries of the settled Account against a contra Account. With the default pending status, or posted, the Ledger selects the unsettled Entries automatically, up to the required effectiveAtUpperBound, and creates the netting Transaction; without effectiveAtUpperBound no Entries are selected and creation fails with a conflict. With drafting, no Entries are selected until you attach them. Set allowEitherDirection to permit a net against the Normal Balance of the settled Account. Requires an idempotency-key header; retrying with the same key resumes and replays the original result. The response carries a Location header for the new Settlement."
 			)
 		),
 		HttpApiEndpoint.patch("patch", "/ledgers/:ledgerId/settlements/:settlementId", {
@@ -74,7 +74,7 @@ const SettlementsApi = HttpApiGroup.make("settlements")
 			operation(
 				"patchLedgerAccountSettlement",
 				"Update Ledger Account Settlement",
-				"Update Settlement metadata or lifecycle status"
+				"Edits the description or metadata of a Settlement, or moves it through its lifecycle: a drafting Settlement becomes pending, posted or voided, and a pending Settlement becomes posted or voided. Voiding a drafting or pending Settlement releases its Entries for later Settlements. Requires an idempotency-key header."
 			)
 		),
 		HttpApiEndpoint.patch("addEntries", "/ledgers/:ledgerId/settlements/:settlementId/entries", {
@@ -87,7 +87,7 @@ const SettlementsApi = HttpApiGroup.make("settlements")
 			operation(
 				"addLedgerAccountSettlementEntries",
 				"Add Ledger Account Settlement Entries",
-				"Attach ledger entries to a drafting settlement. Only entries from the settled account that are posted can be attached."
+				"Attaches Posted Entries of the settled Account to a drafting Settlement. Entries that already belong to an active or posted Settlement cannot be attached. Requires an idempotency-key header."
 			)
 		),
 		HttpApiEndpoint.delete("removeEntries", "/ledgers/:ledgerId/settlements/:settlementId/entries", {
@@ -100,7 +100,7 @@ const SettlementsApi = HttpApiGroup.make("settlements")
 			operation(
 				"removeLedgerAccountSettlementEntries",
 				"Remove Ledger Account Settlement Entries",
-				"Remove ledger entries from a drafting settlement."
+				"Removes Entries from a drafting Settlement so they stay eligible for later Settlements. Requires an idempotency-key header."
 			)
 		),
 		HttpApiEndpoint.get("listEntries", "/ledgers/:ledgerId/settlements/:settlementId/entries", {
@@ -112,14 +112,15 @@ const SettlementsApi = HttpApiGroup.make("settlements")
 			operation(
 				"listLedgerAccountSettlementEntries",
 				"List Settlement source Entries",
-				"List the source Entries belonging to a Settlement"
+				"Lists the Posted source Entries netted by a Settlement using offset and limit pagination. Their net is the Settlement's Amount."
 			)
 		)
 	)
 	.annotateMerge(
 		OpenApi.annotations({
 			title: "Ledger Account Settlements",
-			description: "A settlement nets posted entries of a ledger account into a balanced transaction.",
+			description:
+				"A Settlement nets the Posted Entries of one Account against a contra Account in a balanced Transaction, and releases those Entries from later Settlements if it is voided.",
 		})
 	);
 

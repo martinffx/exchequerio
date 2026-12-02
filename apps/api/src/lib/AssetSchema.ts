@@ -23,8 +23,20 @@ const MinorUnitExponentSchema = Schema.Int.check(
 	examples: [2, 6],
 });
 const AssetSelectorSchema = Schema.Union([
-	Schema.Struct({ assetId: AssetIdSchema, assetCode: Schema.optionalKey(Schema.Never) }),
-	Schema.Struct({ assetCode: AssetCodeSchema, assetId: Schema.optionalKey(Schema.Never) }),
+	Schema.Struct({
+		assetId: AssetIdSchema,
+		assetCode: Schema.optionalKey(
+			Schema.Never.annotate({ description: "Must be omitted when the Asset is selected by assetId." })
+		),
+	}),
+	Schema.Struct({
+		assetCode: AssetCodeSchema,
+		assetId: Schema.optionalKey(
+			Schema.Never.annotate({
+				description: "Must be omitted when the Asset is selected by assetCode.",
+			})
+		),
+	}),
 ]);
 const AssetSummarySchema = Schema.Struct({
 	assetId: AssetIdSchema,

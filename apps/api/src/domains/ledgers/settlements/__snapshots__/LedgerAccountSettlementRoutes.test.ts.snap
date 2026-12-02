@@ -4,27 +4,67 @@ exports[`Settlement routes > OpenAPI > locks the Settlement body schemas 1`] = `
 {
   "LedgerAccountSettlementRequest": {
     "additionalProperties": false,
+    "description": "A Settlement to create. It nets Posted Entries of the settled Account against a contra Account, either automatically or from Entries you attach to a drafting Settlement.",
+    "examples": [
+      {
+        "allowEitherDirection": false,
+        "contraAccountId": "lat_01h2xcejqtf2nbrexx3vqjhp44",
+        "description": "Daily cash sweep",
+        "effectiveAtUpperBound": "2026-12-02T23:59:59Z",
+        "externalReference": "bank-sweep-2026-12-02",
+        "metadata": {
+          "channel": "wire",
+          "invoice": "INV-1042",
+        },
+        "settledAccountId": "lat_01h2xcejqtf2nbrexx3vqjhp43",
+        "status": "pending",
+      },
+      {
+        "allowEitherDirection": true,
+        "contraAccountId": "lat_01h2xcejqtf2nbrexx3vqjhp44",
+        "description": "Manually selected sweep",
+        "settledAccountId": "lat_01h2xcejqtf2nbrexx3vqjhp43",
+        "status": "drafting",
+      },
+    ],
     "properties": {
       "allowEitherDirection": {
         "default": false,
+        "description": "Whether the net of the selected Entries may be either a Debit or a Credit balance. When false, a net that runs against the settled Account's Normal Balance is rejected.",
+        "examples": [
+          false,
+          true,
+        ],
         "type": "boolean",
       },
       "contraAccountId": {
+        "description": "The offsetting Account that receives the other side of the netting Transaction.",
+        "examples": [
+          "lat_01h2xcejqtf2nbrexx3vqjhp44",
+        ],
         "pattern": "^lat_[0-7][0-9a-hjkmnp-tv-z]{25}$",
         "type": "string",
       },
       "description": {
+        "description": "A free-text description of the Settlement.",
+        "examples": [
+          "Daily cash sweep",
+        ],
         "type": "string",
       },
       "effectiveAtUpperBound": {
-        "description": "An RFC 3339 date-time with a timezone.",
+        "description": "For automatic selection, only Entries whose Transaction is effective at or before this time are netted. Required for a pending or posted Settlement, which selects automatically; not allowed for a drafting Settlement.",
         "examples": [
-          "2026-12-02T09:30:00Z",
+          "2026-12-02T23:59:59Z",
         ],
         "format": "date-time",
         "type": "string",
       },
       "externalReference": {
+        "description": "An External Reference linking the Settlement to a concept in another system, such as a bank transfer or payment batch.",
+        "examples": [
+          "bank-sweep-2026-12-02",
+        ],
         "type": "string",
       },
       "metadata": {
@@ -41,15 +81,24 @@ exports[`Settlement routes > OpenAPI > locks the Settlement body schemas 1`] = `
         "type": "object",
       },
       "settledAccountId": {
+        "description": "The Account whose Posted Entries are netted. Its Asset is the Asset of the Settlement.",
+        "examples": [
+          "lat_01h2xcejqtf2nbrexx3vqjhp43",
+        ],
         "pattern": "^lat_[0-7][0-9a-hjkmnp-tv-z]{25}$",
         "type": "string",
       },
       "status": {
         "default": "pending",
+        "description": "The initial status. With pending or posted (the default is pending), effectiveAtUpperBound is required: the Ledger automatically selects every unsettled Posted Entry of the settled Account up to that time and creates the netting Transaction. Without it nothing is selected and creation fails with a 409. With drafting, no Entries are selected: attach them yourself with the entries endpoint, then move the Settlement to pending or posted.",
         "enum": [
           "drafting",
           "pending",
           "posted",
+        ],
+        "examples": [
+          "pending",
+          "drafting",
         ],
         "type": "string",
       },
@@ -62,17 +111,47 @@ exports[`Settlement routes > OpenAPI > locks the Settlement body schemas 1`] = `
   },
   "LedgerAccountSettlementResponse": {
     "additionalProperties": false,
+    "description": "A Settlement that nets Posted Entries of one Account against a contra Account in the Asset of the settled Account.",
+    "examples": [
+      {
+        "allowEitherDirection": false,
+        "amount": "10000",
+        "assetCode": "USD",
+        "assetId": "ast_01h2xcejqtf2nbrexx3vqjhp41",
+        "contraAccountId": "lat_01h2xcejqtf2nbrexx3vqjhp44",
+        "created": "2026-12-03T00:05:00Z",
+        "description": "Daily cash sweep",
+        "effectiveAtUpperBound": "2026-12-02T23:59:59Z",
+        "externalReference": "bank-sweep-2026-12-02",
+        "id": "las_01h2xcejqtf2nbrexx3vqjhp4g",
+        "ledgerId": "lgr_01h2xcejqtf2nbrexx3vqjhp42",
+        "metadata": {
+          "channel": "wire",
+          "invoice": "INV-1042",
+        },
+        "minorUnitExponent": 2,
+        "settledAccountId": "lat_01h2xcejqtf2nbrexx3vqjhp43",
+        "settlementEntryDirection": "credit",
+        "status": "pending",
+        "transactionId": "ltr_01h2xcejqtf2nbrexx3vqjhp4f",
+        "updated": "2026-12-03T00:05:00Z",
+      },
+    ],
     "properties": {
       "allowEitherDirection": {
+        "description": "Whether the net of the selected Entries may be either a Debit or a Credit balance. When false, a net that runs against the settled Account's Normal Balance is rejected.",
+        "examples": [
+          false,
+          true,
+        ],
         "type": "boolean",
       },
       "amount": {
         "anyOf": [
           {
-            "description": "Positive integer Minor Units, at most 9223372036854775807, encoded as a decimal string.",
+            "description": "The netted Amount of the Settlement in Minor Units of its Asset: the absolute net of the selected Entries.",
             "examples": [
               "10000",
-              "1",
             ],
             "maxLength": 19,
             "pattern": "^[1-9][0-9]*$",
@@ -81,6 +160,10 @@ exports[`Settlement routes > OpenAPI > locks the Settlement body schemas 1`] = `
           {
             "type": "null",
           },
+        ],
+        "description": "The netted Amount in Minor Units of the Asset, or null while the Settlement is drafting.",
+        "examples": [
+          "10000",
         ],
       },
       "assetCode": {
@@ -103,14 +186,26 @@ exports[`Settlement routes > OpenAPI > locks the Settlement body schemas 1`] = `
         "type": "string",
       },
       "contraAccountId": {
+        "description": "The TypeID of an Account, prefixed \`lat_\`.",
+        "examples": [
+          "lat_01h2xcejqtf2nbrexx3vqjhp43",
+        ],
         "pattern": "^lat_[0-7][0-9a-hjkmnp-tv-z]{25}$",
         "type": "string",
       },
       "created": {
+        "description": "The time the Settlement was created.",
+        "examples": [
+          "2026-12-03T00:05:00Z",
+        ],
         "format": "date-time",
         "type": "string",
       },
       "description": {
+        "description": "A free-text description of the Settlement.",
+        "examples": [
+          "Daily cash sweep",
+        ],
         "type": "string",
       },
       "effectiveAtUpperBound": {
@@ -123,15 +218,31 @@ exports[`Settlement routes > OpenAPI > locks the Settlement body schemas 1`] = `
             "type": "null",
           },
         ],
+        "description": "The latest effective time of the Entries selected automatically, or null when none was set.",
+        "examples": [
+          "2026-12-02T23:59:59Z",
+        ],
       },
       "externalReference": {
+        "description": "An External Reference linking the Settlement to a concept in another system, such as a bank transfer or payment batch.",
+        "examples": [
+          "bank-sweep-2026-12-02",
+        ],
         "type": "string",
       },
       "id": {
+        "description": "The TypeID of a Ledger Account Settlement, prefixed \`las_\`.",
+        "examples": [
+          "las_01h2xcejqtf2nbrexx3vqjhp4g",
+        ],
         "pattern": "^las_[0-7][0-9a-hjkmnp-tv-z]{25}$",
         "type": "string",
       },
       "ledgerId": {
+        "description": "The TypeID of a Ledger, prefixed \`lgr_\`.",
+        "examples": [
+          "lgr_01h2xcejqtf2nbrexx3vqjhp42",
+        ],
         "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
         "type": "string",
       },
@@ -139,7 +250,7 @@ exports[`Settlement routes > OpenAPI > locks the Settlement body schemas 1`] = `
         "additionalProperties": {
           "type": "string",
         },
-        "description": "Additional data represented as key-value pairs. Both the key and value must be strings.",
+        "description": "Additional data on the Settlement represented as key-value pairs. Both the key and value must be strings.",
         "examples": [
           {
             "channel": "wire",
@@ -159,13 +270,22 @@ exports[`Settlement routes > OpenAPI > locks the Settlement body schemas 1`] = `
         "type": "integer",
       },
       "settledAccountId": {
+        "description": "The TypeID of an Account, prefixed \`lat_\`.",
+        "examples": [
+          "lat_01h2xcejqtf2nbrexx3vqjhp43",
+        ],
         "pattern": "^lat_[0-7][0-9a-hjkmnp-tv-z]{25}$",
         "type": "string",
       },
       "settlementEntryDirection": {
         "anyOf": [
           {
+            "description": "Whether an Entry is a Debit or a Credit.",
             "enum": [
+              "debit",
+              "credit",
+            ],
+            "examples": [
               "debit",
               "credit",
             ],
@@ -175,11 +295,22 @@ exports[`Settlement routes > OpenAPI > locks the Settlement body schemas 1`] = `
             "type": "null",
           },
         ],
+        "description": "The direction of the Settlement's Entry on the settled Account, which offsets the net of the selected Entries; null while the Settlement is drafting.",
+        "examples": [
+          "credit",
+        ],
       },
       "status": {
+        "description": "The lifecycle state of the Settlement. A drafting Settlement still accepts Entry changes; processing is a transient state while its Transaction is being created and is resumed on retry; a pending Settlement can still be posted or voided; posted is final; voiding a drafting or pending Settlement releases its Entries.",
         "enum": [
           "drafting",
           "processing",
+          "pending",
+          "posted",
+          "voided",
+        ],
+        "examples": [
+          "drafting",
           "pending",
           "posted",
           "voided",
@@ -189,6 +320,10 @@ exports[`Settlement routes > OpenAPI > locks the Settlement body schemas 1`] = `
       "transactionId": {
         "anyOf": [
           {
+            "description": "The TypeID of a Ledger Transaction, prefixed \`ltr_\`.",
+            "examples": [
+              "ltr_01h2xcejqtf2nbrexx3vqjhp4f",
+            ],
             "pattern": "^ltr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
             "type": "string",
           },
@@ -196,8 +331,16 @@ exports[`Settlement routes > OpenAPI > locks the Settlement body schemas 1`] = `
             "type": "null",
           },
         ],
+        "description": "The netting Transaction created for the Settlement, or null while the Settlement is drafting.",
+        "examples": [
+          "ltr_01h2xcejqtf2nbrexx3vqjhp4f",
+        ],
       },
       "updated": {
+        "description": "The time the Settlement was last updated.",
+        "examples": [
+          "2026-12-03T00:05:00Z",
+        ],
         "format": "date-time",
         "type": "string",
       },
