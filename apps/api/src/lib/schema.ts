@@ -59,7 +59,6 @@ const dateTimeString = (annotations: {
 	}).check(
 		Schema.makeFilter(value => isCalendarDate(value) || "Expected a valid RFC 3339 date-time")
 	);
-const DateTimeString = dateTimeString({});
 
-export { DateTimeString, dateTimeString, MetadataSchema, OmittedWhenUndefined, PaginationQuery };
+export { dateTimeString, MetadataSchema, OmittedWhenUndefined, PaginationQuery };
 export type { Metadata };

@@ -249,23 +249,16 @@ const operation = (identifier: string, summary: string, description?: string) =>
 		description === undefined ? { identifier, summary } : { identifier, summary, description }
 	);
 
-/** An operation whose description repeats its summary. */
-const describedOperation = (identifier: string, summary: string) =>
-	operation(identifier, summary, summary);
-
 export {
 	BadRequestApiError,
 	commonErrors,
 	ConflictApiError,
 	ContentTooLargeApiError,
-	describedOperation,
 	ForbiddenApiError,
 	InternalServerApiError,
 	NotFoundApiError,
 	operation,
 	payloadErrors,
-	problemBody,
-	problemMediaType,
 	problemResponse,
 	ServiceUnavailableApiError,
 	throttledErrors,

@@ -475,41 +475,36 @@
         },
         {
           "id": "T11",
-          "name": "Annotate Statements (2 operations) and complete the contract",
+          "name": "Complete the contract (Statements were removed by exchequerio-lws)",
           "depends_on": [
             "T10"
           ],
           "inputs": [
             "CONTEXT.md terms and capitalization",
             "OpenApiDocument.test.ts coverage and decode tests from T3",
-            "Bead exchequerio-lws: Statements are removed later; no site content"
+            "Bead exchequerio-lws (closed): Statements were removed from LedgerApi in c94a3ba, so there is nothing to annotate"
           ],
-          "description": "Add a schema identifier to every Statements request and response body, field descriptions in CONTEXT.md terms, examples on request and success bodies and on the group's TypeID schemas, and a real operation description in place of each describedOperation echo. Statements stay in LedgerApi until exchequerio-lws and get no site content. Keep examples mutually consistent (TypeID prefixes, Asset scale against Amount, balanced Entries) and JSON-serializable (no undefined values; they are dropped silently). Remove the group from pendingGroups, regenerate openapi.json with openapi:gen, and update the group's route test and snapshot assertions to resolve schemas through components.schemas. Runs after the previous group task because every group task regenerates the single committed openapi.json. pendingGroups is now empty; remove it from the test.",
+          "description": "Amended 2026-12-02: Statements were removed from LedgerApi (exchequerio-lws, c94a3ba) before this plan ran, so the Statements annotation work is void. Remove the statements entry and the pendingGroups mechanism from OpenApiDocument.test.ts so every operation is covered unconditionally, remove the now-unused describedOperation helper and the unused problemBody/problemMediaType exports from ApiContract.ts and the unused DateTimeString from lib/schema.ts, and regenerate openapi.json with openapi:gen.",
           "files": {
             "reuse": [
               "apps/api/src/lib/ApiContract.ts"
             ],
             "create": [],
             "modify": [
-              "apps/api/src/domains/ledgers/accounts/statements/LedgerAccountStatementApi.ts",
-              "apps/api/src/domains/ledgers/accounts/statements/LedgerAccountStatementSchema.ts",
+              "apps/api/src/lib/ApiContract.ts",
+              "apps/api/src/lib/schema.ts",
               "apps/api/src/openapi/OpenApiDocument.test.ts",
-              "apps/api/openapi.json",
-              "apps/api/src/domains/ledgers/accounts/statements/LedgerAccountStatementRoutes.test.ts",
-              "apps/api/src/domains/ledgers/accounts/statements/__snapshots__/LedgerAccountStatementRoutes.test.ts.snap"
+              "apps/api/openapi.json"
             ],
             "delete": []
           },
           "new_abstractions": [],
           "validation": {
             "tests": [
-              "OpenApiDocument.test.ts (b) passes for every Statements operation: description and examples on request, success and error bodies",
-              "OpenApiDocument.test.ts (c) every emitted Statements example decodes against its schema",
-              "Staleness test (a) passes after regeneration",
-              "Statements route tests pass with component lookups"
+              "OpenApiDocument.test.ts covers every LedgerApi operation with no skip list",
+              "Staleness test (a) passes after regeneration"
             ],
             "acceptance": [
-              "Statements is absent from pendingGroups",
               "pnpm --filter=@exchequerio/api test passes",
               "No route, body or status behavior changes",
               "pendingGroups no longer exists; every operation is covered",

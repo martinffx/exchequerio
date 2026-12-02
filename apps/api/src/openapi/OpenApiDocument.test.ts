@@ -41,10 +41,6 @@ describe("OpenAPI document", () => {
 	});
 });
 
-// Groups whose operations are not annotated yet. Each group task deletes its entry; `statements`
-// has no operations in LedgerApi at the moment but keeps its place until the last task empties the set.
-const pendingGroups: ReadonlySet<string> = new Set(["statements"]);
-
 type JsonSchema = {
 	$ref?: string;
 	description?: string;
@@ -232,10 +228,9 @@ describe("OpenAPI operation coverage", () => {
 
 	for (const operation of operations) {
 		const name = `${operation.group}.${operation.endpoint}`;
-		const skip = pendingGroups.has(operation.group);
 		const doc = documented.get(operation.operationId);
 
-		it.skipIf(skip)(`${name} has a description and examples on every body`, () => {
+		it(`${name} has a description and examples on every body`, () => {
 			expect(doc?.description, "operation description").toBeTruthy();
 			expect(doc?.description, "description must add to the summary").not.toBe(doc?.summary);
 			const missing: string[] = [];
@@ -250,7 +245,7 @@ describe("OpenAPI operation coverage", () => {
 			expect(missing, "bodies without examples").toEqual([]);
 		});
 
-		it.skipIf(skip)(`${name} documents every field in the generated document`, () => {
+		it(`${name} documents every field in the generated document`, () => {
 			const schemas = [
 				...(doc?.parameters ?? []).map(parameter => ({
 					path: `parameter ${parameter.name}`,
@@ -279,7 +274,7 @@ describe("OpenAPI operation coverage", () => {
 			expect(missing, "fields and parameters without a description").toEqual([]);
 		});
 
-		it.skipIf(skip)(`${name} examples decode against the schemas they annotate`, () => {
+		it(`${name} examples decode against the schemas they annotate`, () => {
 			const failing = operation.roots.flatMap(root =>
 				collectExamples(root.ast, "root")
 					.filter(example => !decodes(example, root.wire))
