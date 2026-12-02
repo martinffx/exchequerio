@@ -76,9 +76,15 @@ class LedgerApi extends HttpApi.make("ledger")
 	.annotateMerge(
 		OpenApi.annotations({
 			title: "Ledger API",
-			description: "An API for ledger accounts",
+			description:
+				"An operational subledger for recording balanced accounting facts, calculating balances and grouping positions across Assets.",
 			version: "0.1.0",
-			servers: [{ url: "http://localhost:3000", description: "Development server" }],
+			servers: [
+				{
+					url: "{baseUrl}",
+					variables: { baseUrl: { default: "http://localhost:3000" } },
+				},
+			],
 		})
 	) {}
 

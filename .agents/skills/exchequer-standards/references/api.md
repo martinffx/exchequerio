@@ -23,7 +23,8 @@ classes in `lib/errors.ts`, encoded for HttpApi in `lib/ApiContract.ts`. Registe
 `runToCompletion` from `@/lib/utils`: a client abort or the drain cap never interrupts it, because
 services release idempotency claims and publish after commit, and an interrupted read would cancel
 its query through the shared pool. OpenAPI is generated from the API definition at `/docs/json`,
-with the UI at `/docs`.
+with the UI at `/docs`. The document is also committed as `apps/api/openapi.json` and regenerated
+with `pnpm --filter=@exchequerio/api openapi:gen`.
 
 Keep response schemas and response types in the slice's `*Schema.ts` file. Put the transformation on
 the entity as `toResponse()` or a specifically named response method when a resource has more than
@@ -108,9 +109,10 @@ Test application behavior at exactly three boundaries:
 Use `*Repo.test.ts`, `*Service.test.ts`, and `*Routes.test.ts` suites. Fixtures may construct domain
 objects directly; assertions must exercise the owning boundary. Do not create standalone entity,
 helper, Job, migration, or full-stack journey suites, or duplicate the same contract across layers.
-A filename change alone does not establish a testing boundary. The telemetry layer and the job-store
-adapter may have their own suites, because they are application-shell modules with no owning
-Repo, Service, or Routes boundary.
+A filename change alone does not establish a testing boundary. The telemetry layer, the job-store
+adapter and `src/openapi/OpenApiDocument.test.ts` (which guards the committed contract) may have
+their own suites, because they are application-shell modules with no owning Repo, Service, or
+Routes boundary.
 
 Jobs are thin adapters that call services. Test handler delegation with a stubbed service and test
 publication with mocked EffectMQ enqueue operations. Test our retry policy, captured payloads,
