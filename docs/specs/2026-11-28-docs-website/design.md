@@ -15,7 +15,7 @@
 - Repository tooling and standards updated from Docusaurus to Starlight.
 
 **Out of scope**
-- Ledger Account Statements (being removed, `exchequerio-lws`).
+- Ledger Account Statements (removed from the API by `exchequerio-lws`).
 - Point-in-time balances and entry-range reads (`exchequerio-ieh`, not built).
 - Closed Accounts (defined in CONTEXT.md, not implemented).
 - Self-hosting operations guide (configuration reference, worker operations, monitor job CLI, observability, production deployment).
@@ -157,7 +157,7 @@ Concept pages define terms and link to guides; guides show requests and link to 
 - **Examples on every operation**: most useful reference, largest upkeep. The decode test proves shape, not meaning — a valid but wrong example (unbalanced Entries, mismatched Asset) needs review.
 - **problem+json**: RFC 9457 error contract; the only runtime change in the stack; may affect clients that check `Content-Type` exactly.
 - **Hand-verified guide and Cookbook examples**: can drift between releases; automated execution was rejected as too much coupling.
-- **Documenting current gaps as-is**: pages on pagination, idempotency, balances and Statements need updates when `exchequerio-ieh` and `exchequerio-lws` land.
+- **Documenting current gaps as-is**: pages on pagination, idempotency and balances need updates when `exchequerio-ieh` lands.
 - **Four Cookbook pages**: the largest content cost; last in the stack so it blocks nothing.
 
 ## Open Questions
