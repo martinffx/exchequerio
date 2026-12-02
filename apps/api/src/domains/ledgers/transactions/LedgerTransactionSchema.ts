@@ -3,7 +3,12 @@ import { AssetSelectorSchema, AssetSummarySchema, type AssetSummary } from "@/li
 import { PositiveAmountSchema as AmountSchema } from "@/lib/amounts";
 import { IdempotencyHeaders } from "@/lib/IdempotencySchema";
 import { ListQuery } from "@/lib/ListQuery";
-import { dateTimeString, MetadataSchema, OmittedWhenUndefined } from "@/lib/schema";
+import {
+	dateTimeString,
+	MetadataSchema,
+	OmittedWhenUndefined,
+	responseDateTime,
+} from "@/lib/schema";
 import { LedgerIdSchema } from "../LedgerSchema";
 
 const exampleLedgerId = "lgr_01h2xcejqtf2nbrexx3vqjhp42";
@@ -338,28 +343,17 @@ const transactionResponseFields = {
 	}),
 	metadata: OmittedWhenUndefined(MetadataSchema),
 	postedAt: OmittedWhenUndefined(
-		Schema.String.annotate({
-			format: "date-time",
-			description:
-				"When the Transaction became Posted. Absent until it is Posted; equals the created time for a Transaction created as posted.",
-			examples: [exampleTimestamp],
-		})
+		responseDateTime(
+			"When the Transaction became Posted. Absent until it is Posted; equals the created time for a Transaction created as posted.",
+			exampleTimestamp
+		)
 	),
-	effectiveAt: Schema.String.annotate({
-		format: "date-time",
-		description: "The accounting time of the Transaction, inherited by all its Entries.",
-		examples: [exampleTimestamp],
-	}),
-	created: Schema.String.annotate({
-		format: "date-time",
-		description: "When the Transaction was created.",
-		examples: [exampleTimestamp],
-	}),
-	updated: Schema.String.annotate({
-		format: "date-time",
-		description: "When the Transaction was last updated.",
-		examples: [exampleTimestamp],
-	}),
+	effectiveAt: responseDateTime(
+		"The accounting time of the Transaction, inherited by all its Entries.",
+		exampleTimestamp
+	),
+	created: responseDateTime("When the Transaction was created.", exampleTimestamp),
+	updated: responseDateTime("When the Transaction was last updated.", exampleTimestamp),
 };
 const TransactionResponse = Schema.Struct({
 	...transactionResponseFields,

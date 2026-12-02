@@ -2,7 +2,7 @@ import { Schema } from "effect";
 import { AssetSelectorSchema, AssetSummarySchema } from "@/lib/AssetSchema";
 import { AmountSchema } from "@/lib/amounts";
 import { ListQuery } from "@/lib/ListQuery";
-import { MetadataSchema, OmittedWhenUndefined } from "@/lib/schema";
+import { MetadataSchema, OmittedWhenUndefined, responseDateTime } from "@/lib/schema";
 import { LedgerIdSchema } from "../LedgerSchema";
 
 const exampleLedgerId = "lgr_01h2xcejqtf2nbrexx3vqjhp42";
@@ -145,16 +145,8 @@ const AccountResponse = Schema.Struct({
 		description: "The version of the Account, incremented each time its balances or details change.",
 		examples: [3],
 	}),
-	created: Schema.String.annotate({
-		format: "date-time",
-		description: "When the Account was created.",
-		examples: [exampleTimestamp],
-	}),
-	updated: Schema.String.annotate({
-		format: "date-time",
-		description: "When the Account was last updated.",
-		examples: [exampleTimestamp],
-	}),
+	created: responseDateTime("When the Account was created.", exampleTimestamp),
+	updated: responseDateTime("When the Account was last updated.", exampleTimestamp),
 }).annotate({
 	identifier: "AccountResponse",
 	description:

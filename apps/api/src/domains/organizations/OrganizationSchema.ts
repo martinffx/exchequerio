@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 import { defaultedQueryNumber } from "@/lib/ListQuery";
-import { OmittedWhenUndefined } from "@/lib/schema";
+import { OmittedWhenUndefined, responseDateTime } from "@/lib/schema";
 
 const exampleId = "org_01hxk3v9q2m7n4p8r5t6w0yzab";
 const exampleTimestamp = "2026-12-02T09:30:00Z";
@@ -34,16 +34,8 @@ const organizationDescription = Schema.String.annotate({
 	description: "A free-text description of the Organization.",
 	examples: ["Treasury operations for Acme Payments"],
 });
-const createdAt = Schema.String.annotate({
-	format: "date-time",
-	description: "When the Organization was created.",
-	examples: [exampleTimestamp],
-});
-const updatedAt = Schema.String.annotate({
-	format: "date-time",
-	description: "When the Organization was last updated.",
-	examples: [exampleTimestamp],
-});
+const createdAt = responseDateTime("When the Organization was created.", exampleTimestamp);
+const updatedAt = responseDateTime("When the Organization was last updated.", exampleTimestamp);
 const OrganizationCreateRequest = Schema.Struct({
 	name: organizationName,
 	description: Schema.optionalKey(organizationDescription),

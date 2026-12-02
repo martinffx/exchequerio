@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 import { ListQuery } from "@/lib/ListQuery";
-import { MetadataSchema, OmittedWhenUndefined } from "@/lib/schema";
+import { MetadataSchema, OmittedWhenUndefined, responseDateTime } from "@/lib/schema";
 
 const exampleLedgerId = "lgr_01h2xcejqtf2nbrexx3vqjhp42";
 const exampleTimestamp = "2026-12-02T09:30:00Z";
@@ -65,16 +65,8 @@ const LedgerResponse = Schema.Struct({
 	name: ledgerName,
 	description: OmittedWhenUndefined(ledgerDescription),
 	metadata: OmittedWhenUndefined(MetadataSchema),
-	created: Schema.String.annotate({
-		format: "date-time",
-		description: "When the Ledger was created.",
-		examples: [exampleTimestamp],
-	}),
-	updated: Schema.String.annotate({
-		format: "date-time",
-		description: "When the Ledger was last updated.",
-		examples: [exampleTimestamp],
-	}),
+	created: responseDateTime("When the Ledger was created.", exampleTimestamp),
+	updated: responseDateTime("When the Ledger was last updated.", exampleTimestamp),
 }).annotate({
 	identifier: "LedgerResponse",
 	description:

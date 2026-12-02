@@ -29,6 +29,8 @@ const OmittedWhenUndefined = <S extends Schema.Top>(schema: S) =>
 		})
 	);
 
+const exampleResponseTimestamp = "2026-12-02T09:30:00Z";
+
 const dateTimePattern =
 	/^(\d{4})-(\d{2})-(\d{2})[Tt]([01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:[Zz]|[+-](?:[01]\d|2[0-3])(?::?[0-5]\d)?)$/;
 
@@ -58,5 +60,13 @@ const dateTimeString = (annotations: {
 		Schema.makeFilter(value => isCalendarDate(value) || "Expected a valid RFC 3339 date-time")
 	);
 
-export { dateTimeString, MetadataSchema, OmittedWhenUndefined, PaginationQuery };
+/**
+ * Response-only `date-time` documentation. It deliberately has no check: stored timestamps must
+ * encode as-is, so a response must never fail on a value that is not strict RFC 3339. Use
+ * `dateTimeString` for request fields that must be validated.
+ */
+const responseDateTime = (description: string, example: string = exampleResponseTimestamp) =>
+	Schema.String.annotate({ format: "date-time", description, examples: [example] });
+
+export { dateTimeString, MetadataSchema, OmittedWhenUndefined, PaginationQuery, responseDateTime };
 export type { Metadata };

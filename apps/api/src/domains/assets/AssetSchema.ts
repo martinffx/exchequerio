@@ -1,7 +1,7 @@
 import { Schema } from "effect";
 import { AssetCodeSchema, AssetIdSchema, MinorUnitExponentSchema } from "@/lib/AssetSchema";
 import { ListQuery } from "@/lib/ListQuery";
-import { MetadataSchema, OmittedWhenUndefined } from "@/lib/schema";
+import { MetadataSchema, OmittedWhenUndefined, responseDateTime } from "@/lib/schema";
 
 const exampleAssetId = "ast_01h2xcejqtf2nbrexx3vqjhp41";
 const exampleTimestamp = "2026-12-02T09:30:00Z";
@@ -81,16 +81,8 @@ const AssetResponse = Schema.Struct({
 	description: OmittedWhenUndefined(assetDescription),
 	metadata: OmittedWhenUndefined(MetadataSchema),
 	minorUnitExponent: MinorUnitExponentSchema,
-	created: Schema.String.annotate({
-		format: "date-time",
-		description: "When the Asset was created.",
-		examples: [exampleTimestamp],
-	}),
-	updated: Schema.String.annotate({
-		format: "date-time",
-		description: "When the Asset was last updated.",
-		examples: [exampleTimestamp],
-	}),
+	created: responseDateTime("When the Asset was created.", exampleTimestamp),
+	updated: responseDateTime("When the Asset was last updated.", exampleTimestamp),
 }).annotate({
 	identifier: "AssetResponse",
 	description:

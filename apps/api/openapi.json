@@ -3944,7 +3944,7 @@
             "schema": {
               "type": "string",
               "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-              "description": "The ID of the Ledger.",
+              "description": "The TypeID of a Ledger, prefixed `lgr_`.",
               "examples": [
                 "lgr_01h2xcejqtf2nbrexx3vqjhp42"
               ]
@@ -4151,7 +4151,7 @@
             "schema": {
               "type": "string",
               "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-              "description": "The ID of the Ledger.",
+              "description": "The TypeID of a Ledger, prefixed `lgr_`.",
               "examples": [
                 "lgr_01h2xcejqtf2nbrexx3vqjhp42"
               ]
@@ -4360,7 +4360,7 @@
             "schema": {
               "type": "string",
               "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-              "description": "The ID of the Ledger.",
+              "description": "The TypeID of a Ledger, prefixed `lgr_`.",
               "examples": [
                 "lgr_01h2xcejqtf2nbrexx3vqjhp42"
               ]
@@ -4583,7 +4583,7 @@
             "schema": {
               "type": "string",
               "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-              "description": "The ID of the Ledger.",
+              "description": "The TypeID of a Ledger, prefixed `lgr_`.",
               "examples": [
                 "lgr_01h2xcejqtf2nbrexx3vqjhp42"
               ]
@@ -4769,7 +4769,7 @@
             "schema": {
               "type": "string",
               "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-              "description": "The ID of the Ledger.",
+              "description": "The TypeID of a Ledger, prefixed `lgr_`.",
               "examples": [
                 "lgr_01h2xcejqtf2nbrexx3vqjhp42"
               ]
@@ -5003,7 +5003,7 @@
             "schema": {
               "type": "string",
               "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-              "description": "The ID of the Ledger.",
+              "description": "The TypeID of a Ledger, prefixed `lgr_`.",
               "examples": [
                 "lgr_01h2xcejqtf2nbrexx3vqjhp42"
               ]
@@ -5203,7 +5203,7 @@
             "schema": {
               "type": "string",
               "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-              "description": "The ID of the Ledger.",
+              "description": "The TypeID of a Ledger, prefixed `lgr_`.",
               "examples": [
                 "lgr_01h2xcejqtf2nbrexx3vqjhp42"
               ]
@@ -5229,7 +5229,7 @@
             "schema": {
               "type": "string",
               "pattern": "^lat_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-              "description": "The ID of the Account.",
+              "description": "The TypeID of an Account, prefixed `lat_`.",
               "examples": [
                 "lat_01h2xcejqtf2nbrexx3vqjhp43"
               ]
@@ -5414,7 +5414,7 @@
             "schema": {
               "type": "string",
               "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-              "description": "The ID of the Ledger.",
+              "description": "The TypeID of a Ledger, prefixed `lgr_`.",
               "examples": [
                 "lgr_01h2xcejqtf2nbrexx3vqjhp42"
               ]
@@ -5440,7 +5440,7 @@
             "schema": {
               "type": "string",
               "pattern": "^lat_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-              "description": "The ID of the Account.",
+              "description": "The TypeID of an Account, prefixed `lat_`.",
               "examples": [
                 "lat_01h2xcejqtf2nbrexx3vqjhp43"
               ]
@@ -5627,7 +5627,7 @@
             "schema": {
               "type": "string",
               "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-              "description": "The ID of the Ledger.",
+              "description": "The TypeID of a Ledger, prefixed `lgr_`.",
               "examples": [
                 "lgr_01h2xcejqtf2nbrexx3vqjhp42"
               ]
@@ -5838,7 +5838,7 @@
             "schema": {
               "type": "string",
               "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-              "description": "The ID of the Ledger.",
+              "description": "The TypeID of a Ledger, prefixed `lgr_`.",
               "examples": [
                 "lgr_01h2xcejqtf2nbrexx3vqjhp42"
               ]
@@ -7767,7 +7767,7 @@
             }
           }
         },
-        "description": "Creates a Settlement that nets the Posted Entries of the settled Account against a contra Account. With the default pending status, or posted, the Ledger selects the unsettled Entries automatically, up to the required effectiveAtUpperBound, and creates the netting Transaction; without effectiveAtUpperBound no Entries are selected and creation fails with a conflict. With drafting, no Entries are selected until you attach them. Set allowEitherDirection to permit a net against the Normal Balance of the settled Account. Requires an idempotency-key header; a retry with the same key within the idempotency window returns the Settlement's current state; the request body is not compared. The response carries a Location header for the new Settlement.",
+        "description": "Creates a Settlement that nets the Posted Entries of the settled Account against a contra Account. With the default pending status, or posted, the Ledger selects the unsettled Entries automatically, up to effectiveAtUpperBound (default: the time of the request), and creates the netting Transaction; creation fails with a conflict when no Entries are eligible or their net is zero or against the Normal Balance without allowEitherDirection. With drafting, effectiveAtUpperBound is not allowed and no Entries are selected until you attach them. Set allowEitherDirection to permit a net against the Normal Balance of the settled Account. Requires an idempotency-key header; a retry with the same key within the idempotency window returns the Settlement's current state; the request body is not compared. The response carries a Location header for the new Settlement.",
         "summary": "Create Ledger Account Settlement",
         "requestBody": {
           "content": {
@@ -11674,7 +11674,7 @@
                 "type": "null"
               }
             ],
-            "description": "The latest effective time of the Entries selected automatically, or null when none was set.",
+            "description": "The upper bound applied to automatic selection: the supplied value, or the time of the request when none was supplied. Null for a drafting Settlement, which selects no Entries automatically.",
             "examples": [
               "2026-12-02T23:59:59Z"
             ]
@@ -11846,7 +11846,7 @@
               "pending",
               "posted"
             ],
-            "description": "The initial status. With pending or posted (the default is pending), effectiveAtUpperBound is required: the Ledger automatically selects every unsettled Posted Entry of the settled Account up to that time and creates the netting Transaction. Without it nothing is selected and creation fails with a 409. With drafting, no Entries are selected: attach them yourself with the entries endpoint, then move the Settlement to pending or posted.",
+            "description": "The initial status. With pending or posted (the default is pending), the Ledger automatically selects every unsettled Posted Entry of the settled Account effective at or before effectiveAtUpperBound, which defaults to the time of the request, and creates the netting Transaction. Creation fails with a 409 when no Entries are eligible, when their net is zero, when the net is against the Normal Balance without allowEitherDirection, or when more than 10000 are selected. With drafting, no Entries are selected: attach them yourself with the entries endpoint, then move the Settlement to pending or posted.",
             "default": "pending",
             "examples": [
               "pending",
@@ -11882,7 +11882,7 @@
           },
           "effectiveAtUpperBound": {
             "type": "string",
-            "description": "For automatic selection, only Entries whose Transaction is effective at or before this time are netted. Required for a pending or posted Settlement, which selects automatically; not allowed for a drafting Settlement.",
+            "description": "For automatic selection, only Entries whose Transaction is effective at or before this time are netted. Optional for a pending or posted Settlement, which selects automatically; defaults to the time of the request. Not allowed for a drafting Settlement, which is rejected with a 400.",
             "format": "date-time",
             "examples": [
               "2026-12-02T23:59:59Z"
@@ -12841,7 +12841,7 @@
           "ledgerId": {
             "type": "string",
             "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-            "description": "The ID of the Ledger.",
+            "description": "The TypeID of a Ledger, prefixed `lgr_`.",
             "examples": [
               "lgr_01h2xcejqtf2nbrexx3vqjhp42"
             ]

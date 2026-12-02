@@ -3,7 +3,12 @@ import { AssetSummarySchema } from "@/lib/AssetSchema";
 import { PositiveAmountSchema } from "@/lib/amounts";
 import { IdempotencyHeaders } from "@/lib/IdempotencySchema";
 import { ListQuery } from "@/lib/ListQuery";
-import { dateTimeString, MetadataSchema, OmittedWhenUndefined } from "@/lib/schema";
+import {
+	dateTimeString,
+	MetadataSchema,
+	OmittedWhenUndefined,
+	responseDateTime,
+} from "@/lib/schema";
 import { LedgerIdSchema } from "../LedgerSchema";
 import { AccountIdSchema } from "../accounts/AccountSchema";
 
@@ -171,7 +176,7 @@ const LedgerAccountSettlementRequest = Schema.Struct({
 		.annotate({
 			default: "pending",
 			description:
-				"The initial status. With pending or posted (the default is pending), effectiveAtUpperBound is required: the Ledger automatically selects every unsettled Posted Entry of the settled Account up to that time and creates the netting Transaction. Without it nothing is selected and creation fails with a 409. With drafting, no Entries are selected: attach them yourself with the entries endpoint, then move the Settlement to pending or posted.",
+				"The initial status. With pending or posted (the default is pending), the Ledger automatically selects every unsettled Posted Entry of the settled Account effective at or before effectiveAtUpperBound, which defaults to the time of the request, and creates the netting Transaction. Creation fails with a 409 when no Entries are eligible, when their net is zero, when the net is against the Normal Balance without allowEitherDirection, or when more than 10000 are selected. With drafting, no Entries are selected: attach them yourself with the entries endpoint, then move the Settlement to pending or posted.",
 			examples: ["pending", "drafting"],
 		})
 		.pipe(Schema.withDecodingDefaultKey(Effect.succeed("pending" as const))),
@@ -181,7 +186,7 @@ const LedgerAccountSettlementRequest = Schema.Struct({
 	effectiveAtUpperBound: Schema.optionalKey(
 		dateTimeString({
 			description:
-				"For automatic selection, only Entries whose Transaction is effective at or before this time are netted. Required for a pending or posted Settlement, which selects automatically; not allowed for a drafting Settlement.",
+				"For automatic selection, only Entries whose Transaction is effective at or before this time are netted. Optional for a pending or posted Settlement, which selects automatically; defaults to the time of the request. Not allowed for a drafting Settlement, which is rejected with a 400.",
 			examples: [exampleUpperBound],
 		})
 	),
@@ -223,8 +228,6 @@ const LedgerAccountSettlementPatchRequest = Schema.Struct({
 		"Changes to a Settlement. Supply a status to move it through its lifecycle, and a description or metadata to edit those fields.",
 	examples: [{ status: "posted" }, { description: "Daily cash sweep", metadata: exampleMetadata }],
 });
-const responseTimestamp = (description: string, example = exampleTimestamp) =>
-	Schema.String.annotate({ format: "date-time", description, examples: [example] });
 /** Settlement response with nullable accounting fields derived from its Transaction. */
 const LedgerAccountSettlementResponse = Schema.Struct({
 	id: LedgerAccountSettlementId,
@@ -251,7 +254,7 @@ const LedgerAccountSettlementResponse = Schema.Struct({
 	allowEitherDirection: settlementAllowEitherDirection,
 	effectiveAtUpperBound: Schema.NullOr(Schema.String.annotate({ format: "date-time" })).annotate({
 		description:
-			"The latest effective time of the Entries selected automatically, or null when none was set.",
+			"The upper bound applied to automatic selection: the supplied value, or the time of the request when none was supplied. Null for a drafting Settlement, which selects no Entries automatically.",
 		examples: [exampleUpperBound],
 	}),
 	description: OmittedWhenUndefined(settlementDescription),
@@ -262,8 +265,8 @@ const LedgerAccountSettlementResponse = Schema.Struct({
 		})
 	),
 	externalReference: OmittedWhenUndefined(settlementExternalReference),
-	created: responseTimestamp("The time the Settlement was created."),
-	updated: responseTimestamp("The time the Settlement was last updated."),
+	created: responseDateTime("The time the Settlement was created.", exampleTimestamp),
+	updated: responseDateTime("The time the Settlement was last updated.", exampleTimestamp),
 }).annotate({
 	identifier: "LedgerAccountSettlementResponse",
 	description:
@@ -300,7 +303,7 @@ const LedgerAccountSettlementEntryResponse = Schema.Struct({
 		description: "The TypeID of the Transaction that holds the Entry, prefixed `ltr_`.",
 		examples: [exampleSourceTransactionId],
 	}),
-	effectiveAt: responseTimestamp(
+	effectiveAt: responseDateTime(
 		"The effective time inherited from the Entry's Transaction.",
 		exampleEntryTimestamp
 	),
@@ -318,7 +321,7 @@ const LedgerAccountSettlementEntryResponse = Schema.Struct({
 				"Additional data on the Entry represented as key-value pairs. Both the key and value must be strings.",
 		})
 	),
-	created: responseTimestamp("The time the Entry was created.", exampleEntryTimestamp),
+	created: responseDateTime("The time the Entry was created.", exampleEntryTimestamp),
 }).annotate({
 	identifier: "LedgerAccountSettlementEntryResponse",
 	description: "A Posted source Entry netted by a Settlement.",

@@ -53,7 +53,7 @@ exports[`Settlement routes > OpenAPI > locks the Settlement body schemas 1`] = `
         "type": "string",
       },
       "effectiveAtUpperBound": {
-        "description": "For automatic selection, only Entries whose Transaction is effective at or before this time are netted. Required for a pending or posted Settlement, which selects automatically; not allowed for a drafting Settlement.",
+        "description": "For automatic selection, only Entries whose Transaction is effective at or before this time are netted. Optional for a pending or posted Settlement, which selects automatically; defaults to the time of the request. Not allowed for a drafting Settlement, which is rejected with a 400.",
         "examples": [
           "2026-12-02T23:59:59Z",
         ],
@@ -90,7 +90,7 @@ exports[`Settlement routes > OpenAPI > locks the Settlement body schemas 1`] = `
       },
       "status": {
         "default": "pending",
-        "description": "The initial status. With pending or posted (the default is pending), effectiveAtUpperBound is required: the Ledger automatically selects every unsettled Posted Entry of the settled Account up to that time and creates the netting Transaction. Without it nothing is selected and creation fails with a 409. With drafting, no Entries are selected: attach them yourself with the entries endpoint, then move the Settlement to pending or posted.",
+        "description": "The initial status. With pending or posted (the default is pending), the Ledger automatically selects every unsettled Posted Entry of the settled Account effective at or before effectiveAtUpperBound, which defaults to the time of the request, and creates the netting Transaction. Creation fails with a 409 when no Entries are eligible, when their net is zero, when the net is against the Normal Balance without allowEitherDirection, or when more than 10000 are selected. With drafting, no Entries are selected: attach them yourself with the entries endpoint, then move the Settlement to pending or posted.",
         "enum": [
           "drafting",
           "pending",
@@ -218,7 +218,7 @@ exports[`Settlement routes > OpenAPI > locks the Settlement body schemas 1`] = `
             "type": "null",
           },
         ],
-        "description": "The latest effective time of the Entries selected automatically, or null when none was set.",
+        "description": "The upper bound applied to automatic selection: the supplied value, or the time of the request when none was supplied. Null for a drafting Settlement, which selects no Entries automatically.",
         "examples": [
           "2026-12-02T23:59:59Z",
         ],

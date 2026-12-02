@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 import { AssetSummarySchema } from "@/lib/AssetSchema";
-import { MetadataSchema, OmittedWhenUndefined } from "@/lib/schema";
+import { MetadataSchema, OmittedWhenUndefined, responseDateTime } from "@/lib/schema";
 import { LedgerIdSchema } from "@/domains/ledgers/LedgerSchema";
 import {
 	AccountBalanceResponse,
@@ -54,10 +54,8 @@ const exampleBalancesResponse = {
 	],
 };
 
-const LedgerId = LedgerIdSchema.annotate({ description: "The ID of the Ledger." });
-const LedgerIdParameters = Schema.Struct({ ledgerId: LedgerId });
+const LedgerIdParameters = Schema.Struct({ ledgerId: LedgerIdSchema });
 type LedgerIdParameters = typeof LedgerIdParameters.Type;
-const LedgerAccountId = AccountIdSchema.annotate({ description: "The ID of the Account." });
 
 const LedgerAccountCategoryId = Schema.String.check(
 	Schema.isPattern(/^lac_[0-7][0-9a-hjkmnp-tv-z]{25}$/u)
@@ -76,7 +74,7 @@ type LedgerAccountCategoryIdParameters = typeof LedgerAccountCategoryIdParameter
 const LinkAccountToCategoryParameters = Schema.Struct({
 	...LedgerIdParameters.fields,
 	categoryId: LedgerAccountCategoryId,
-	accountId: LedgerAccountId,
+	accountId: AccountIdSchema,
 });
 type LinkAccountToCategoryParameters = typeof LinkAccountToCategoryParameters.Type;
 
@@ -100,18 +98,16 @@ const categoryMetadata = MetadataSchema.annotate({
 		"Additional data on the Category represented as key-value pairs. Both the key and value must be strings.",
 	examples: [exampleMetadata],
 });
-const responseTimestamp = (description: string) =>
-	Schema.String.annotate({ format: "date-time", description, examples: [exampleTimestamp] });
 
 const LedgerAccountCategoryResponse = Schema.Struct({
 	id: LedgerAccountCategoryId,
-	ledgerId: LedgerId,
+	ledgerId: LedgerIdSchema,
 	name: categoryName,
 	description: OmittedWhenUndefined(categoryDescription),
 	normalBalance: NormalBalance,
 	metadata: OmittedWhenUndefined(categoryMetadata),
-	created: responseTimestamp("The time the Category was created."),
-	updated: responseTimestamp("The time the Category was last updated."),
+	created: responseDateTime("The time the Category was created.", exampleTimestamp),
+	updated: responseDateTime("The time the Category was last updated.", exampleTimestamp),
 }).annotate({
 	identifier: "LedgerAccountCategoryResponse",
 	description:

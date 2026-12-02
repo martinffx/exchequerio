@@ -11,7 +11,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "ledgerId",
         "required": true,
         "schema": {
-          "description": "The ID of the Ledger.",
+          "description": "The TypeID of a Ledger, prefixed \`lgr_\`.",
           "examples": [
             "lgr_01h2xcejqtf2nbrexx3vqjhp42",
           ],
@@ -216,7 +216,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "ledgerId",
         "required": true,
         "schema": {
-          "description": "The ID of the Ledger.",
+          "description": "The TypeID of a Ledger, prefixed \`lgr_\`.",
           "examples": [
             "lgr_01h2xcejqtf2nbrexx3vqjhp42",
           ],
@@ -437,7 +437,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "ledgerId",
         "required": true,
         "schema": {
-          "description": "The ID of the Ledger.",
+          "description": "The TypeID of a Ledger, prefixed \`lgr_\`.",
           "examples": [
             "lgr_01h2xcejqtf2nbrexx3vqjhp42",
           ],
@@ -635,7 +635,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "ledgerId",
         "required": true,
         "schema": {
-          "description": "The ID of the Ledger.",
+          "description": "The TypeID of a Ledger, prefixed \`lgr_\`.",
           "examples": [
             "lgr_01h2xcejqtf2nbrexx3vqjhp42",
           ],
@@ -821,7 +821,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "ledgerId",
         "required": true,
         "schema": {
-          "description": "The ID of the Ledger.",
+          "description": "The TypeID of a Ledger, prefixed \`lgr_\`.",
           "examples": [
             "lgr_01h2xcejqtf2nbrexx3vqjhp42",
           ],
@@ -847,7 +847,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "accountId",
         "required": true,
         "schema": {
-          "description": "The ID of the Account.",
+          "description": "The TypeID of an Account, prefixed \`lat_\`.",
           "examples": [
             "lat_01h2xcejqtf2nbrexx3vqjhp43",
           ],
@@ -1032,7 +1032,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "ledgerId",
         "required": true,
         "schema": {
-          "description": "The ID of the Ledger.",
+          "description": "The TypeID of a Ledger, prefixed \`lgr_\`.",
           "examples": [
             "lgr_01h2xcejqtf2nbrexx3vqjhp42",
           ],
@@ -1243,7 +1243,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "ledgerId",
         "required": true,
         "schema": {
-          "description": "The ID of the Ledger.",
+          "description": "The TypeID of a Ledger, prefixed \`lgr_\`.",
           "examples": [
             "lgr_01h2xcejqtf2nbrexx3vqjhp42",
           ],
@@ -1452,7 +1452,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "ledgerId",
         "required": true,
         "schema": {
-          "description": "The ID of the Ledger.",
+          "description": "The TypeID of a Ledger, prefixed \`lgr_\`.",
           "examples": [
             "lgr_01h2xcejqtf2nbrexx3vqjhp42",
           ],
@@ -1478,7 +1478,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "accountId",
         "required": true,
         "schema": {
-          "description": "The ID of the Account.",
+          "description": "The TypeID of an Account, prefixed \`lat_\`.",
           "examples": [
             "lat_01h2xcejqtf2nbrexx3vqjhp43",
           ],
@@ -1663,7 +1663,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "ledgerId",
         "required": true,
         "schema": {
-          "description": "The ID of the Ledger.",
+          "description": "The TypeID of a Ledger, prefixed \`lgr_\`.",
           "examples": [
             "lgr_01h2xcejqtf2nbrexx3vqjhp42",
           ],
@@ -1874,7 +1874,7 @@ exports[`LedgerAccountCategoryApi > documents all generated Category OpenAPI ope
         "name": "ledgerId",
         "required": true,
         "schema": {
-          "description": "The ID of the Ledger.",
+          "description": "The TypeID of a Ledger, prefixed \`lgr_\`.",
           "examples": [
             "lgr_01h2xcejqtf2nbrexx3vqjhp42",
           ],
@@ -2380,7 +2380,7 @@ exports[`LedgerAccountCategoryApi > locks the Category body schemas 1`] = `
         "type": "string",
       },
       "ledgerId": {
-        "description": "The ID of the Ledger.",
+        "description": "The TypeID of a Ledger, prefixed \`lgr_\`.",
         "examples": [
           "lgr_01h2xcejqtf2nbrexx3vqjhp42",
         ],

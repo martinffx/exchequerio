@@ -3,7 +3,6 @@ import { Context, Exit, Schema, SchemaAST } from "effect";
 import { HttpApi, HttpApiSchema, OpenApi } from "effect/http-api";
 import { describe, expect, it } from "vitest";
 import { LedgerApi } from "@/api";
-import { OrganizationResponse } from "@/domains/organizations/OrganizationSchema";
 import { useTestWebHandlers } from "@/lib/testing";
 import { openApiDocument } from "./document";
 
@@ -59,18 +58,18 @@ type Operation = {
 	roots: ReadonlyArray<Root>;
 };
 
-const document = JSON.parse(openApiDocument()) as {
+const openApi = JSON.parse(openApiDocument()) as {
 	paths: Record<string, Record<string, DocOperation>>;
 	components: { schemas: Record<string, JsonSchema> };
 };
-const documented = new Map<string, DocOperation>(
-	Object.values(document.paths).flatMap(path => Object.values(path).map(op => [op.operationId, op]))
+const documentedOperations = new Map<string, DocOperation>(
+	Object.values(openApi.paths).flatMap(path => Object.values(path).map(op => [op.operationId, op]))
 );
 
 const resolve = (schema: JsonSchema): JsonSchema => {
 	if (schema.$ref === undefined) return schema;
 	const name = schema.$ref.replace("#/components/schemas/", "");
-	const target = document.components.schemas[name];
+	const target = openApi.components.schemas[name];
 	if (target === undefined) throw new Error(`Unresolved schema reference ${schema.$ref}`);
 	return resolve(target);
 };
@@ -86,11 +85,11 @@ const examplesOf = (schema: JsonSchema): unknown[] | undefined => {
 };
 
 /** A description on the schema itself, a wrapping `allOf` branch, or a fixed literal value. */
-const described = (schema: JsonSchema): boolean =>
+const isDescribed = (schema: JsonSchema): boolean =>
 	schema.description !== undefined ||
 	schema.enum !== undefined ||
 	schema.const !== undefined ||
-	(schema.allOf ?? []).some(child => described(child));
+	(schema.allOf ?? []).some(child => isDescribed(child));
 
 /** Every inline property of the schema and of the components it references, that lacks a description. */
 const undescribedFields = (
@@ -110,7 +109,7 @@ const undescribedFields = (
 		...(schema.items === undefined ? [] : [schema.items]),
 	].flatMap(child => undescribedFields(child, path, visited));
 	const fields = Object.entries(schema.properties ?? {}).flatMap(([name, property]) => [
-		...(property.$ref === undefined && !described(property) ? [`${path}.${name}`] : []),
+		...(property.$ref === undefined && !isDescribed(property) ? [`${path}.${name}`] : []),
 		...undescribedFields(property, `${path}.${name}`, visited),
 	]);
 	return [...children, ...fields];
@@ -151,17 +150,42 @@ HttpApi.reflect(LedgerApi, {
 
 type Example = { readonly label: string; readonly schema: Schema.Top; readonly input: unknown };
 
-const annotatedExamples = (node: SchemaAST.AST): unknown[] => {
-	const sources = [node, ...(node.encoding ?? []).map(link => link.to)];
-	return sources.flatMap(source => {
-		const found: unknown[] = [
-			SchemaAST.resolveAt<unknown[]>("examples")(source),
-			source.context?.annotations?.examples,
+const examplesIn = (annotations: Readonly<Record<string, unknown>> | undefined): unknown[] => {
+	const examples = annotations?.examples;
+	return Array.isArray(examples) ? (examples as unknown[]) : [];
+};
+
+/**
+ * Examples annotated on the node, on every check, and on its context, plus those of its encoding
+ * targets. `SchemaAST.resolveAt` is not enough: with checks it returns only the last check's
+ * annotations, hiding an example annotated before `.check`.
+ */
+const annotatedExamples = (node: SchemaAST.AST): unknown[] =>
+	[node, ...(node.encoding ?? []).map(link => link.to)].flatMap(source => [
+		...examplesIn(source.annotations),
+		...(source.checks ?? []).flatMap(check => examplesIn(check.annotations)),
+		...examplesIn(source.context?.annotations),
+	]);
+
+type Child = { readonly node: SchemaAST.AST; readonly suffix: string; readonly name?: string };
+
+/** The structural children of a node, shared by every walker so they cannot diverge. */
+const childrenOf = (node: SchemaAST.AST): Child[] => {
+	if (node._tag === "Objects") {
+		return [
+			...node.propertySignatures.map(property => ({
+				node: property.type,
+				suffix: `.${String(property.name)}`,
+				name: String(property.name),
+			})),
+			...node.indexSignatures.map(signature => ({ node: signature.type, suffix: "[]" })),
 		];
-		return found.flatMap((examples): unknown[] =>
-			Array.isArray(examples) ? (examples as unknown[]) : []
-		);
-	});
+	}
+	if (node._tag === "Arrays") {
+		return [...node.elements, ...node.rest].map(element => ({ node: element, suffix: "[]" }));
+	}
+	if (node._tag === "Union") return node.types.map(member => ({ node: member, suffix: "" }));
+	return [];
 };
 
 /**
@@ -179,43 +203,83 @@ const collectExamples = (node: SchemaAST.AST, label: string, name?: string): Exa
 					input: { [name]: example },
 				}
 	);
-	const children: Example[] = [];
-	if (node._tag === "Objects") {
-		for (const property of node.propertySignatures) {
-			const key = String(property.name);
-			children.push(...collectExamples(property.type, `${label}.${key}`, key));
-		}
-		for (const signature of node.indexSignatures) {
-			children.push(...collectExamples(signature.type, `${label}[]`));
-		}
-	} else if (node._tag === "Arrays") {
-		for (const element of [...node.elements, ...node.rest]) {
-			children.push(...collectExamples(element, `${label}[]`));
-		}
-	} else if (node._tag === "Union") {
-		for (const member of node.types) children.push(...collectExamples(member, label));
-	}
-	return [...own, ...children];
+	return [
+		...own,
+		...childrenOf(node).flatMap(child =>
+			collectExamples(child.node, `${label}${child.suffix}`, child.name)
+		),
+	];
 };
 
 const decodes = ({ schema, input }: Example, wire: Wire): boolean => {
 	const codec =
 		wire === "string" ? Schema.toCodecStringTree(schema as Schema.Codec<unknown, unknown>) : schema;
-	return Exit.isSuccess(Schema.decodeUnknownExit(codec as Schema.Decoder<unknown>)(input));
+	// A misspelled key in a JSON body example must fail rather than be silently dropped.
+	return Exit.isSuccess(
+		Schema.decodeUnknownExit(codec as Schema.Decoder<unknown>)(
+			input,
+			wire === "json" ? { onExcessProperty: "error" } : undefined
+		)
+	);
 };
+
+/**
+ * The fewest examples the guard may decode across all operations. A collector that silently stops
+ * seeing examples would otherwise pass; raise this when examples are added.
+ */
+const MINIMUM_DECODED_EXAMPLES = 1283;
+
+describe("example collection", () => {
+	it("collects an example annotated before a check", () => {
+		const schema = Schema.String.annotate({ examples: ["short"] }).check(Schema.isMinLength(10));
+		const found = collectExamples(schema.ast, "root");
+		expect(found.map(example => example.input)).toEqual(["short"]);
+		// It is collected so that it is decoded: this example violates the check and must fail.
+		expect(found.filter(example => !decodes(example, "json"))).toHaveLength(1);
+	});
+
+	it("collects examples from the base node, every check and nested properties", () => {
+		const schema = Schema.Struct({
+			name: Schema.String.annotate({ examples: ["a"] })
+				.check(Schema.isMinLength(1, { examples: ["b"] }))
+				.check(Schema.isMaxLength(5)),
+		});
+		const inputs = collectExamples(schema.ast, "root").map(example => example.input);
+		expect(inputs).toEqual(expect.arrayContaining([{ name: "a" }, { name: "b" }]));
+	});
+
+	it("rejects a misspelled key in a JSON body example", () => {
+		const schema = Schema.Struct({ name: Schema.String });
+		expect(decodes({ label: "root", schema, input: { name: "a" } }, "json")).toBe(true);
+		expect(decodes({ label: "root", schema, input: { name: "a", nmae: "b" } }, "json")).toBe(false);
+	});
+
+	it("decodes at least the floor number of examples", () => {
+		const total = operations.reduce(
+			(sum, operation) =>
+				sum +
+				operation.roots.reduce(
+					(rootSum, root) => rootSum + collectExamples(root.ast, "root").length,
+					0
+				),
+			0
+		);
+		expect(total).toBeGreaterThanOrEqual(MINIMUM_DECODED_EXAMPLES);
+	});
+});
 
 describe("OpenAPI operation coverage", () => {
 	it("reflects every documented operation", () => {
 		expect(operations.length).toBeGreaterThan(0);
 		for (const operation of operations) {
-			expect(documented.has(operation.operationId), operation.operationId).toBe(true);
+			expect(documentedOperations.has(operation.operationId), operation.operationId).toBe(true);
 		}
-		expect(operations.length).toBe(documented.size);
+		expect(operations.length).toBe(documentedOperations.size);
 	});
 
 	for (const operation of operations) {
 		const name = `${operation.group}.${operation.endpoint}`;
-		const doc = documented.get(operation.operationId);
+		const doc = documentedOperations.get(operation.operationId);
 
 		it(`${name} has a description and examples on every body`, () => {
 			expect(doc?.description, "operation description").toBeTruthy();
@@ -250,7 +314,7 @@ describe("OpenAPI operation coverage", () => {
 				),
 			];
 			const missing = schemas.flatMap(({ path, schema }) => [
-				...(described(schema) ||
+				...(isDescribed(schema) ||
 				schema.$ref !== undefined ||
 				schema.anyOf !== undefined ||
 				schema.items !== undefined
@@ -283,14 +347,7 @@ const sourceDescriptions = (node: SchemaAST.AST, found: Set<string>, seen: Set<S
 	];
 	for (const description of own) if (typeof description === "string") found.add(description);
 	for (const link of node.encoding ?? []) sourceDescriptions(link.to, found, seen);
-	if (node._tag === "Objects") {
-		for (const property of node.propertySignatures) sourceDescriptions(property.type, found, seen);
-		for (const signature of node.indexSignatures) sourceDescriptions(signature.type, found, seen);
-	} else if (node._tag === "Arrays") {
-		for (const element of [...node.elements, ...node.rest]) sourceDescriptions(element, found, seen);
-	} else if (node._tag === "Union") {
-		for (const member of node.types) sourceDescriptions(member, found, seen);
-	}
+	for (const child of childrenOf(node)) sourceDescriptions(child.node, found, seen);
 };
 
 describe("source descriptions", () => {
@@ -301,24 +358,12 @@ describe("source descriptions", () => {
 			for (const root of operation.roots) sourceDescriptions(root.ast, found, seen);
 		expect(found.size).toBeGreaterThan(0);
 		const emitted = new Set<string>();
-		JSON.stringify(document, (_key, value: unknown) => {
+		JSON.stringify(openApi, (_key, value: unknown) => {
 			if (typeof value === "string") emitted.add(value);
 			return value;
 		});
 		// A description missing here was annotated where the OpenAPI generator cannot see it, for
 		// example with `.annotate` after a custom `.check`.
 		expect([...found].filter(description => !emitted.has(description))).toEqual([]);
-	});
-});
-
-describe("response documentation annotations", () => {
-	it("still encode an arbitrary stored timestamp string", () => {
-		const stored = {
-			id: "org_01hxk3v9q2m7n4p8r5t6w0yzab",
-			name: "Acme",
-			created: "not an RFC 3339 value",
-			updated: "2026-12-02 09:30:00",
-		};
-		expect(Exit.isSuccess(Schema.encodeUnknownExit(OrganizationResponse)(stored))).toBe(true);
 	});
 });

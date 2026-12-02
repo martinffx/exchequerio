@@ -1,7 +1,12 @@
 import { Schema } from "effect";
 
 import { AmountSchema } from "@/lib/amounts";
-import { MetadataSchema, OmittedWhenUndefined, PaginationQuery } from "@/lib/schema";
+import {
+	MetadataSchema,
+	OmittedWhenUndefined,
+	PaginationQuery,
+	responseDateTime,
+} from "@/lib/schema";
 import { AccountIdSchema, AccountItemParameters } from "../AccountSchema";
 
 const exampleMonitorId = "lbm_01h2xcejqtf2nbrexx3vqjhp4m";
@@ -139,12 +144,6 @@ const webhookSigningSecret = SigningSecret.annotate({
 		"The secret that signs webhooks, in the form `whsec_` followed by the base64 encoding of 32 random bytes. It is never returned. The example value is public and must never be used; generate a secret instead, for example with `printf 'whsec_'; openssl rand -base64 32`.",
 	examples: [exampleSigningSecret],
 });
-const responseTimestamp = (description: string) =>
-	Schema.String.annotate({
-		format: "date-time",
-		description,
-		examples: [exampleTimestamp],
-	});
 
 const LedgerAccountBalanceMonitorRequest = Schema.Struct({
 	description: Schema.optionalKey(monitorDescription),
@@ -222,8 +221,8 @@ const LedgerAccountBalanceMonitorResponse = Schema.Struct({
 		description: "The version of the Balance Monitor, which increases with every update.",
 		examples: [1],
 	}),
-	created: responseTimestamp("The time the Balance Monitor was created."),
-	updated: responseTimestamp("The time the Balance Monitor was last updated."),
+	created: responseDateTime("The time the Balance Monitor was created.", exampleTimestamp),
+	updated: responseDateTime("The time the Balance Monitor was last updated.", exampleTimestamp),
 }).annotate({
 	identifier: "LedgerAccountBalanceMonitorResponse",
 	description:

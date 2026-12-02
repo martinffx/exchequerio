@@ -90,6 +90,27 @@ describe("OrganizationRoutes", () => {
 		expect(implementation.createOrganization).toHaveBeenCalledWith({ name: "Example" });
 	});
 
+	it("echoes a stored timestamp that is not RFC 3339 instead of failing the response", async () => {
+		const implementation = service();
+		const stored = {
+			...organization.toResponse(),
+			created: "not an RFC 3339 value",
+			updated: "2026-12-02 09:30:00",
+		};
+		vi
+			.mocked(implementation.getOrganization)
+			.mockReturnValue(Effect.succeed({ toResponse: () => stored } as unknown as Organization));
+		const handler = build(implementation);
+
+		const response = await handler(request("GET", orgPath));
+
+		expect(response.status).toBe(200);
+		expect(await response.json()).toMatchObject({
+			created: "not an RFC 3339 value",
+			updated: "2026-12-02 09:30:00",
+		});
+	});
+
 	it("deletes through the Effect service with an empty 204 response", async () => {
 		const implementation = service();
 		const handler = build(implementation);
