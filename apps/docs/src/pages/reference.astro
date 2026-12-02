@@ -1,0 +1,20 @@
+---
+import { ScalarComponent } from "@scalar/astro";
+---
+
+<ScalarComponent
+	configuration={{
+		// The spec is copied to public/openapi.json by scripts/copy-openapi.mjs.
+		url: "/openapi.json",
+		pageTitle: "Exchequer API reference",
+		// Read-only reference: the API has no CORS, so a browser client cannot call it (exchequerio-1ec).
+		hideTestRequestButton: true,
+		hideClientButton: true,
+		// Pin the bundle. @scalar/astro emits a plain <script src> and offers no SRI
+		// option, so the exact version is the control.
+		// Bump by editing this version; Dependabot does not track it.
+		cdn: "https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.86.1",
+		telemetry: false,
+		withDefaultFonts: false,
+	}}
+/>

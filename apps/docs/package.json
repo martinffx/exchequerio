@@ -3,30 +3,26 @@
   "private": true,
   "version": "0.0.0",
   "scripts": {
-    "dev": "docusaurus start",
-    "build": "docusaurus build",
-    "serve": "docusaurus serve",
-    "clear": "docusaurus clear",
-    "lint": "oxlint -c ../../.oxlintrc.json ./src --max-warnings 0 --report-unused-disable-directives",
-    "lint:fix": "oxlint -c ../../.oxlintrc.json ./src --fix",
-    "format": "oxfmt ./src ./docs",
-    "format:check": "oxfmt --check ./src ./docs",
-    "types": "tsc --noEmit"
-  },
-  "dependencies": {
-    "@docusaurus/core": "^3",
-    "@docusaurus/preset-classic": "^3",
-    "@mdx-js/react": "^3",
-    "clsx": "^2",
-    "prism-react-renderer": "^2",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "predev": "node scripts/copy-openapi.mjs",
+    "dev": "astro dev",
+    "prebuild": "node scripts/copy-openapi.mjs",
+    "build": "astro build",
+    "types": "astro check",
+    "lint": "oxlint -c ../../.oxlintrc.json ./src ./scripts --max-warnings 0 --report-unused-disable-directives",
+    "lint:fix": "oxlint -c ../../.oxlintrc.json ./src ./scripts --fix",
+    "format": "oxfmt ./src ./scripts",
+    "format:check": "oxfmt --check ./src ./scripts"
   },
   "devDependencies": {
-    "@exchequerio/typescript-config": "workspace:*",
-    "@docusaurus/module-type-aliases": "^3",
-    "@docusaurus/types": "^3",
-    "@types/react": "^19.3.3",
-    "typescript": "npm:@typescript/typescript6@6.0.2"
+    "@astrojs/check": "^0.9.12",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "wrangler": "^4.170.0"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.2",
+    "@scalar/astro": "^0.4.44",
+    "astro": "^7.4.13",
+    "sharp": "^0.35.6",
+    "starlight-links-validator": "^0.27.1"
   }
 }

@@ -158,7 +158,25 @@ pnpm run ci
 | App         | Description   | Stack                               |
 | ----------- | ------------- | ----------------------------------- |
 | `apps/api`  | Ledger API    | Effect HttpApi, Drizzle, PostgreSQL |
-| `apps/docs` | Documentation | Docusaurus                          |
+| `apps/docs` | Documentation | Starlight                           |
+
+#### Docs deployment
+
+CI deploys `apps/docs/dist` to Cloudflare Pages.
+
+1. Create the Pages project once with
+   `pnpm --filter=@exchequerio/docs exec wrangler pages project create exchequer-docs --production-branch=main`.
+   The production branch must be `main`, or `main` deploys land as previews.
+2. Create an API token with the Account > Cloudflare Pages > Edit scope. Add it and the
+   account ID as repository secrets (not environment secrets): `CLOUDFLARE_API_TOKEN` and
+   `CLOUDFLARE_ACCOUNT_ID`.
+3. Add the custom domain `docs.exchequer.io` in the Pages project.
+
+Pushes to `main` deploy production. Same-repo pull requests into `main` get a preview.
+Without the token, deploys are skipped and `main` shows a warning.
+
+To roll back, use the Pages project's deployments in the Cloudflare dashboard. Re-running an
+older `main` run redeploys that commit, and the next push redeploys `HEAD`.
 
 ## Documentation
 
