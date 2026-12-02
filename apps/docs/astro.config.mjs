@@ -1,0 +1,38 @@
+import starlight from "@astrojs/starlight";
+import { defineConfig } from "astro/config";
+import starlightLinksValidator from "starlight-links-validator";
+
+export default defineConfig({
+	site: "https://docs.exchequer.io",
+	integrations: [
+		starlight({
+			title: "Exchequer",
+			social: [
+				{
+					icon: "github",
+					label: "GitHub",
+					href: "https://github.com/martinffx/exchequerio",
+				},
+			],
+			plugins: [
+				starlightLinksValidator({
+					// /reference is served by the API reference page, not by Starlight content.
+					exclude: ["/reference", "/reference#*", "/openapi.json"],
+				}),
+			],
+			sidebar: [
+				{ label: "Get started", items: [{ slug: "index" }] },
+				{ label: "Concepts", items: [] },
+				{
+					label: "Guides",
+					items: [{ slug: "guides/category-balances" }],
+				},
+				{
+					label: "API",
+					items: [{ label: "API reference", link: "/reference" }],
+				},
+				{ label: "Cookbook", items: [] },
+			],
+		}),
+	],
+});

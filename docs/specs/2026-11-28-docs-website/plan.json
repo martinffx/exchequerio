@@ -611,7 +611,7 @@
               "Build emits dist/reference/index.html, dist/openapi.json and dist/pagefind/"
             ],
             "acceptance": [
-              "Manual: operations render with examples, {baseUrl} is editable, try-it reaches pnpm run dev:api"
+              "Manual: operations render with examples; the reference is read-only, with Try it hidden until the API supports CORS (exchequerio-1ec)"
             ]
           }
         },

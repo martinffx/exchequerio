@@ -110,9 +110,6 @@ dist
 # vitepress cache directory
 **/.vitepress/cache
 
-# Docusaurus cache and generated files
-.docusaurus
-
 # Serverless directories
 .serverless/
 
@@ -153,7 +150,6 @@ dist/
 apps/*/build/
 apps/*/dist/
 apps/*/.react-router/
-apps/*/.docusaurus/
 
 # Beads / Dolt files (added by bd init)
 .dolt/

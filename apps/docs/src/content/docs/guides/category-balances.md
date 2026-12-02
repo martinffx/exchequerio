@@ -1,4 +1,7 @@
-# Category balances
+---
+title: Category balances
+description: Read a Category's current balances by Asset.
+---
 
 Read a Category's current balances by Asset:
 

@@ -66,7 +66,7 @@ they do not perform I/O. Code that owns I/O also owns its operational failure tr
   synchronous or Effect-based decoding as defined by the API addendum and type-only transport or
   row contracts. They must not perform I/O. Repositories own SQL, transactions, and database error
   translation.
-- Public documentation uses Docusaurus under `apps/docs`.
+- Public documentation uses Starlight under `apps/docs`, with content in `apps/docs/src/content/docs`.
 
 API import boundaries are linted from `.oxlintrc.json`. New API source files must be classified
 into a file category in `boundaries/files`, with their allowed imports added as a

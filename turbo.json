@@ -4,7 +4,7 @@
 	"tasks": {
 		"build": {
 			"dependsOn": ["^build"],
-			"outputs": ["dist/**", "build/**", ".react-router/**", ".docusaurus/**"]
+			"outputs": ["dist/**", "build/**", ".react-router/**"]
 		},
 		"dev": {
 			"cache": false,

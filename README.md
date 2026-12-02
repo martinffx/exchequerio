@@ -158,7 +158,7 @@ pnpm run ci
 | App         | Description   | Stack                               |
 | ----------- | ------------- | ----------------------------------- |
 | `apps/api`  | Ledger API    | Effect HttpApi, Drizzle, PostgreSQL |
-| `apps/docs` | Documentation | Docusaurus                          |
+| `apps/docs` | Documentation | Starlight                           |
 
 ## Documentation
 
