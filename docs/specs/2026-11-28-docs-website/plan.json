@@ -532,7 +532,7 @@
             "pnpm-workspace.yaml allowBuilds; pnpm 11 rejects unreviewed build scripts",
             "Turbo: a root pkg#task entry overwrites the task config; use a package turbo.json that extends //"
           ],
-          "description": "Delete the Docusaurus app. Create @exchequerio/docs with Astro, Starlight and starlight-links-validator, excluding /reference, /reference#* and /openapi.json from validation. Sidebar groups Get started, Concepts, Guides, API (with a /reference link) and Cookbook; GitHub social link to https://github.com/martinffx/exchequerio; placeholder Overview. predev and prebuild copy ../api/openapi.json to public/openapi.json (gitignored). Scripts dev, build, types (astro check), lint (oxlint on src), format and format:check (oxfmt on src). apps/docs/turbo.json extends // and sets build inputs [\"$TURBO_DEFAULT$\", \"$TURBO_ROOT$/apps/api/openapi.json\"]. Drop .docusaurus/** from root turbo.json. Add explicit allowBuilds decisions for new packages with build scripts (e.g. sharp). Move docs/category-balances.md to src/content/docs/guides/category-balances.md with title frontmatter.",
+          "description": "Delete the Docusaurus app. Create @exchequerio/docs with Astro, Starlight and starlight-links-validator, excluding /reference, /reference#*, /reference#*/** and /openapi.json from validation. Sidebar groups Get started, Concepts, Guides, API (with a /reference link) and Cookbook; GitHub social link to https://github.com/martinffx/exchequerio; placeholder Overview. predev and prebuild copy ../api/openapi.json to public/openapi.json (gitignored). Scripts dev, build, types (astro check), lint (oxlint on src), format and format:check (oxfmt on src). apps/docs/turbo.json extends // and sets build inputs [\"$TURBO_DEFAULT$\", \"$TURBO_ROOT$/apps/api/openapi.json\"]. Drop .docusaurus/** from root turbo.json. Add explicit allowBuilds decisions for new packages with build scripts (e.g. sharp). Move docs/category-balances.md to src/content/docs/guides/category-balances.md with title frontmatter.",
           "files": {
             "reuse": [
               "apps/docs/docs/category-balances.md",
@@ -626,7 +626,7 @@
             ".github/workflows/ci.yml",
             "Maintainer creates the Pages project and DNS manually; secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID"
           ],
-          "description": "Pin wrangler as an apps/docs devDependency with an explicit allowBuilds decision for workerd (false; confirm pages deploy works). In the existing ci job map the secrets to job env and add a deploy step after Run CI that reuses apps/docs/dist: wrangler pages deploy apps/docs/dist --project-name=<name>, with --branch=${{ github.head_ref }} on pull requests and production on pushes to main. Skip when env.CLOUDFLARE_API_TOKEN is empty. Add the deployments permission. Leave triggers and concurrency unchanged.",
+          "description": "Pin wrangler as an apps/docs devDependency with an explicit allowBuilds decision for workerd (false; confirm pages deploy works). In the existing ci job set a deploy flag in job env derived from CLOUDFLARE_API_TOKEN, map the secrets only into the deploy steps' env, and add a deploy step after Run CI that reuses apps/docs/dist: wrangler pages deploy apps/docs/dist --project-name=<name>, with --branch=${{ github.head_ref }} on pull requests and production on pushes to main. Skip when the deploy flag is false; main warns when it skips. Leave triggers and concurrency unchanged.",
           "files": {
             "reuse": [],
             "create": [],
@@ -674,7 +674,7 @@
           "new_abstractions": [],
           "validation": {
             "tests": [
-              "grep -ri docusaurus finds nothing outside pnpm-lock.yaml history and docs/specs"
+              "grep -ri docusaurus finds nothing outside pnpm-lock.yaml history, docs/specs and historical benchmark records (apps/api/docs/product/*-benchmark.md)"
             ],
             "acceptance": [
               "Validation commands listed match apps/docs/package.json scripts"

@@ -17,7 +17,8 @@ export default defineConfig({
 			plugins: [
 				starlightLinksValidator({
 					// /reference is served by the API reference page, not by Starlight content.
-					exclude: ["/reference", "/reference#*", "/openapi.json"],
+					// Scalar anchors are client-side and may contain slashes, hence the "/**" form.
+					exclude: ["/reference", "/reference#*", "/reference#*/**", "/openapi.json"],
 				}),
 			],
 			sidebar: [

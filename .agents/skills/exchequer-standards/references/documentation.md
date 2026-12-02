@@ -12,7 +12,8 @@ that content tree.
 - Use short sentences, concrete nouns, and active voice. Remove repetition and filler.
 - Keep one page title and a clear heading hierarchy.
 - Use descriptive link text and useful alternative text for meaningful images.
-- Include frontmatter only when Starlight or the surrounding section requires it.
+- Every page needs `title` frontmatter and should have a `description`. Starlight renders the title as the page heading, so body headings start at `##`.
+- `/reference` renders the committed `apps/api/openapi.json`. To change its text, edit the API's OpenAPI annotations, run `pnpm --filter=@exchequerio/api openapi:gen`, and restart `dev` (the spec is copied at startup).
 - Verify commands, paths, request fields, and code examples against the current repository.
 
 Document public behavior, not internal implementation steps, unless the page is explicitly for

@@ -116,7 +116,7 @@ Job: render content and the reference as a static site.
 
 ### 3. Deploy (`.github/workflows`, new)
 Job: publish the built site.
-- A job runs after `pnpm run ci` passes and runs `wrangler pages deploy apps/docs/dist`: production for pushes to `main`, a preview branch for pull requests.
+- A step in the ci job runs after `pnpm run ci` passes and runs `wrangler pages deploy apps/docs/dist`: production for pushes to `main`, a preview branch for pull requests.
 - Uses `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; skipped when secrets are unavailable (fork pull requests).
 
 ### 4. Tooling and standards (modify)
