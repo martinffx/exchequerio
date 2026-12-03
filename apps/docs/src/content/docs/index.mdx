@@ -1,6 +1,22 @@
 ---
 title: Exchequer
-description: An operational double-entry subledger for treasury operations.
+description: An operational double-entry subledger for organizations with treasury operations.
 ---
 
-Exchequer is an operational double-entry subledger for organizations with treasury operations.
+Exchequer is an operational double-entry subledger for organizations with treasury operations, such as broker-dealers, fintechs, marketplaces and payment service providers. It records balanced accounting facts, calculates balances and groups positions across Assets.
+
+It complements your General Ledger rather than replacing it. Exchequer does not prescribe your chart of accounts, and it does not model your customers, counterparties, payments or markets. You link Ledger resources to those concepts with names, metadata and External References. An External Reference is an identifier that links a Ledger resource to another system. Store it in metadata on any resource; Settlements also have a dedicated `externalReference` field. Pricing, invoicing, billing and statements belong in separate systems built on top of the Ledger.
+
+## What you build with
+
+- **Ledgers** isolate your accounting. Each Ledger records atomic Transactions and calculates balances.
+- **Assets** define what you measure, such as a fiat currency, a share class or a Usage Credit.
+- **Ledger Accounts** hold balances, one Asset each.
+- **Ledger Transactions** move value between Accounts as balanced Debits and Credits.
+- **Categories**, **Settlements** and **Balance Monitors** group positions, net Entries and alert on balances.
+
+## Where to go next
+
+- Read [Concepts](/concepts/ledgers-and-assets/) to learn the vocabulary, starting with Ledgers and Assets.
+- Follow the [Quickstart](/quickstart/) to run Exchequer and post your first Transaction.
+- Look up every endpoint in the [API reference](/reference).
