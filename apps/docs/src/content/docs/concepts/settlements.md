@@ -25,25 +25,14 @@ The Ledger sums the selected Entries on the settled Account. Entries in the Acco
 
 For example, a debit-normal USD Account has one Posted debit of `"10000"`, which is 100.00 USD. A Settlement creates a credit of `"10000"` on that Account and a debit of `"10000"` on the contra Account. The Settlement's `settlementEntryDirection` is `credit`.
 
-A net that runs against the Normal Balance fails with a `409` unless `allowEitherDirection` is `true`.
+The net must be nonzero and fit in a signed 64-bit integer. A net that runs against the Normal Balance is rejected unless `allowEitherDirection` is `true`.
 
-## Create a Settlement
+## Selecting Entries
 
-Create a Settlement with a `status` of `pending`, `posted` or `drafting`. The default is `pending`. Every write requires an `idempotency-key` header, which should be a fresh UUID for each new action. Reuse it only to retry the same action.
+A Settlement selects Entries in one of two ways:
 
-**Automatic selection** applies to `pending` and `posted`. The Ledger selects every unsettled Posted Entry of the settled Account whose Transaction is effective at or before `effectiveAtUpperBound`, and creates the netting Transaction. `effectiveAtUpperBound` is optional and defaults to the time of the request. The response reports the bound that was applied.
-
-**Manual selection** applies to `drafting`. No Entries are selected. Attach Posted Entries of the settled Account with the entries endpoint, 1 to 500 distinct Entry IDs per request, then move the Settlement to `pending` or `posted`. Sending `effectiveAtUpperBound` with `drafting` fails with a `400`.
-
-Creation fails with a `409` when:
-
-- No Entries are eligible.
-- The net is zero, or does not fit in a signed 64-bit integer.
-- The net runs against the Normal Balance and `allowEitherDirection` is `false`.
-- More than 10000 Entries are selected.
-- The two Accounts are not distinct Accounts of the Ledger.
-
-Accounts that use different Assets fail with a `400`.
+- **Automatic selection** nets every unsettled Posted Entry of the settled Account whose Transaction is effective at or before `effectiveAtUpperBound`. It applies to a Settlement created as `pending` or `posted`.
+- **Manual selection** applies to a `drafting` Settlement. No Entries are selected until you attach Posted Entries of the settled Account. A `drafting` Settlement has no `effectiveAtUpperBound`.
 
 An Entry is eligible when its Transaction is Posted and it is not already in an active or posted Settlement. Offsetting Entries that a Settlement created on its own settled Account are not eligible. Contra Entries are ordinary Entries and remain eligible.
 
@@ -57,17 +46,15 @@ An Entry is eligible when its Transaction is Posted and it is not already in an 
 | `posted`     | The netting Transaction is Posted. This is final.                     |
 | `voided`     | The Settlement was cancelled and released its Entries. This is final. |
 
-Move a Settlement with a `PATCH` that sets `status`:
-
 - A `drafting` Settlement can become `pending`, `posted` or `voided`.
 - A `pending` Settlement can become `posted` or `voided`.
-- A `posted` or `voided` Settlement cannot change to a different status. The request fails with a `409`. Requesting the status a Settlement already has succeeds and keeps that status.
+- A `posted` or `voided` Settlement cannot change to a different status.
 
-`processing` is a short in-flight state, not a target. If a request is interrupted, a retry with the same `idempotency-key` and the same target resumes it. A request for a different target while one is processing fails with a `409`.
+`processing` is a short in-flight state, not a target. A transition that is interrupted can be resumed by repeating it.
 
-Voiding a `drafting` or `pending` Settlement releases its Entries, so later Settlements can select them.
+Voiding a `drafting` or `pending` Settlement releases its Entries, so later Settlements can select them. Only a `drafting` Settlement can have Entries attached or removed. A `posted` or `voided` Settlement accepts only `metadata` edits.
 
-Only a `drafting` Settlement can have Entries attached or removed. Other states fail with a `409`. Entries must be Posted Entries of the settled Account that no active or posted Settlement already holds. A `posted` or `voided` Settlement accepts only `metadata`. Any request that includes `description`, even an unchanged one, fails with a `409`.
+To create, select, post and void Settlements, and for the limits and the errors of each step, see [Settle Accounts](/guides/settle-accounts/).
 
 ## Settlements and Transactions
 
