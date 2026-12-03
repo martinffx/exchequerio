@@ -5,7 +5,7 @@ description: How a Ledger Account Settlement nets an Account's Posted Entries in
 
 A Ledger Account Settlement nets previously unsettled Posted Entries of one Account against a contra Account. The Ledger records the net as a balanced Transaction between the two Accounts. Entries that are not selected stay eligible for a later Settlement. Each Entry belongs to at most one active or posted Settlement.
 
-A Ledger Settlement nets Ledger Entries. It does not say that a payment, bank transfer or trade has settled in another system. Record that link in metadata or the External Reference field of the Settlement.
+A Ledger Settlement nets Ledger Entries. It does not say that a payment, bank transfer or trade has settled in another system. Record that link as an External Reference. An External Reference is an identifier that links a Ledger resource to another system. Store it in metadata on any resource; Settlements also have a dedicated `externalReference` field.
 
 ## What a Settlement holds
 
@@ -67,7 +67,7 @@ Move a Settlement with a `PATCH` that sets `status`:
 
 Voiding a `drafting` or `pending` Settlement releases its Entries, so later Settlements can select them.
 
-Only a `drafting` Settlement can have Entries attached or removed. Other states fail with a `409`. Entries must be Posted Entries of the settled Account that no active or posted Settlement already holds. A `posted` or `voided` Settlement accepts metadata edits only. Changing its description fails with a `409`.
+Only a `drafting` Settlement can have Entries attached or removed. Other states fail with a `409`. Entries must be Posted Entries of the settled Account that no active or posted Settlement already holds. A `posted` or `voided` Settlement accepts only `metadata`. Any request that includes `description`, even an unchanged one, fails with a `409`.
 
 ## Settlements and Transactions
 

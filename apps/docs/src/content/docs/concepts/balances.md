@@ -47,7 +47,7 @@ For a credit-normal Account the roles swap: Pending Credits are excluded from th
 
 ## Negative Balances
 
-A Balance can be negative. The Ledger does not reject a Transaction because it would make a Balance negative. A negative Balance records an overdraft, a short position or an issuer position. Enforce spending limits in your own workflow before you create the Transaction. To be alerted instead, use a Balance Monitor, which never blocks a Transaction.
+A Balance can be negative. The Ledger does not reject a Transaction because it would make a Balance negative. A negative Balance records an overdraft, a short position or an issuer position. Enforce spending limits in your own workflow before you create the Transaction. Reading a balance and then creating a Transaction is not atomic, so concurrent Transactions can both pass the check. Serialize writes per Account in your own system. To be alerted instead, use a Balance Monitor, which never blocks a Transaction.
 
 A Balance, including its `credits` and `debits`, must fit in a signed 64-bit integer. A Transaction that would push a stored value outside that range is rejected with a conflict.
 

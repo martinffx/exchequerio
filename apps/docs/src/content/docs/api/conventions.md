@@ -35,7 +35,7 @@ Metadata is a set of key-value pairs in which both the key and the value are str
 
 ## External Reference
 
-An External Reference links a Ledger resource to a concept in another system. The API has one field for it, `externalReference`, and only Settlements carry it. To link a Transaction or any other resource to your own system, use metadata. See [Settlements](/concepts/settlements/).
+An External Reference is an identifier that links a Ledger resource to another system. Store it in metadata on any resource; Settlements also have a dedicated `externalReference` field. See [Settlements](/concepts/settlements/).
 
 ## Pagination
 
@@ -69,9 +69,11 @@ A key is remembered for 15 minutes. It is scoped to your Organization and to the
 
 - **A retry with the same key** within the window returns the resource's current state, not the response the first request received. If you changed the resource in between, the retry shows the change. Replaying an attach or remove of Settlement Entries answers 204 with no body.
 - **The request body is not compared.** A retry with the same key and a different body does not fail and does not apply the new body. Use a new key for a new write.
-- **A retry while the first request is still running** may answer 409 with `retryable` set to `true` and a `retry-after` header of 1 second. Wait that long and send the same request again. See [Errors](/api/errors/).
+- **A retry while the key is still claimed by an earlier attempt** answers 409 with `retryable` set to `true` and a `retry-after` header of 1 second. Retry it for a few seconds at most. The claim completes only after the write commits, so it can stay pending for the full 15 minutes even when the write succeeded. If the 409 persists, treat the outcome as unknown.
 - **A 4xx response normally releases the key**, so you can correct the request and send it again with the same key.
-- **A 5xx response may keep the key claimed.** The outcome of the write is unknown: it may have been applied. Read the resource, or list the Transactions or Settlements, to find out before you write again. A retry with the same key can answer 409 until the 15-minute window ends, and after that the write runs again. Creating generates a new ID each time, so a repeated create after the window can produce a duplicate.
+- **A 5xx response may keep the key claimed.** A timeout or a lost connection with no response leaves the same uncertainty. The outcome of the write is unknown: it may have been applied. This holds for every 5xx, including a 503 with `retryable: true`. Only the load-shedding 503 described below is known to have had no effect.
+
+**Reconcile an unknown outcome** before you write again. Store your own reference in the Transaction's `metadata` when you create it, so you can recognise the write later. List the Transactions, which come newest first, and look for that reference. A retry with the same key can answer 409 until the 15-minute window ends, and after that the write runs again. Creating generates a new ID each time, so a repeated create after the window can produce a duplicate.
 
 ## Creation responses
 
@@ -111,7 +113,7 @@ If the rate-limit store is unavailable, the API lets requests through and omits 
 
 ## Load shedding
 
-When a server is overloaded, it answers 503 before it handles the request, and the request has no effect. The response carries `retry-after: 50` and `retryable: true`. Retry after that delay, and reuse the same `idempotency-key` for a Transaction or Settlement write. Only this load-shedding 503 is known to have had no effect. Any other 5xx on a write follows the unknown-outcome rule in [Errors](/api/errors/#retry-rules), even when it carries `retryable: true`. See [Errors](/api/errors/#retry-rules).
+When a server is overloaded, it answers 503 before it handles the request, and the request has no effect. The response carries `retry-after: 50` and `retryable: true`. Retry after that delay, and reuse the same `idempotency-key` for a Transaction or Settlement write. Only this load-shedding 503 is known to have had no effect. Any other 5xx on a write follows the unknown-outcome rule under [Idempotency](#idempotency), even when it carries `retryable: true`.
 
 ## Request size
 

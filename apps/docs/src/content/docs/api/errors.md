@@ -61,7 +61,7 @@ Nothing is wrong with your request. Another operation held a resource at the sam
 
 - A Transaction or Account that another operation modified at the same time.
 - A Category link that waits on a busy Category graph.
-- An `idempotency-key` whose first request is still running. It answers with `retry-after: 1`.
+- An `idempotency-key` that an earlier attempt still claims. It answers with `retry-after: 1`. Retry it for a few seconds at most. If it persists, treat the outcome as unknown and reconcile. See [Request conventions](/api/conventions/#idempotency).
 
 ```json
 {
@@ -75,7 +75,7 @@ Nothing is wrong with your request. Another operation held a resource at the sam
 }
 ```
 
-Reuse the same `idempotency-key` when you retry a Transaction or Settlement write after this 409. See [Request conventions](/api/conventions/#idempotency).
+Reuse the same `idempotency-key` when you retry a Transaction or Settlement write after this 409.
 
 ### Not retryable: `retryable` is `false` or absent
 
@@ -101,4 +101,4 @@ The request contradicts the state of the Ledger, and repeating it fails the same
 
 - **Retry** a 429, a load-shedding 503 (it carries `retry-after: 50`), and a 409 only when `retryable` is `true`. Honor `retry-after`, and add jitter to your backoff.
 - **Do not retry** other 4xx responses without changing the request.
-- **After a 5xx on a write, the outcome is unknown.** A 500 is not marked retryable. For a Transaction or Settlement write, a 5xx can leave the `idempotency-key` claimed, so read the resource or list first. This applies to every other 5xx, including a 503 with `retryable: true`. A retry with the same key may answer 409 until the 15-minute window ends, and after that the write runs again. A 4xx normally releases the key. See [Request conventions](/api/conventions/#idempotency).
+- **After a 5xx, a timeout or a lost connection on a write, the outcome is unknown.** Follow the unknown-outcome rule in [Request conventions](/api/conventions/#idempotency).

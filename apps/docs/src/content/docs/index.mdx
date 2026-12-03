@@ -5,7 +5,7 @@ description: An operational double-entry subledger for organizations with treasu
 
 Exchequer is an operational double-entry subledger for organizations with treasury operations, such as broker-dealers, fintechs, marketplaces and payment service providers. It records balanced accounting facts, calculates balances and groups positions across Assets.
 
-It complements your General Ledger rather than replacing it. Exchequer does not prescribe your chart of accounts, and it does not model your customers, counterparties, payments or markets. You link Ledger resources to those concepts with names, metadata and External References. Pricing, invoicing, billing and statements belong in separate systems built on top of the Ledger.
+It complements your General Ledger rather than replacing it. Exchequer does not prescribe your chart of accounts, and it does not model your customers, counterparties, payments or markets. You link Ledger resources to those concepts with names, metadata and External References. An External Reference is an identifier that links a Ledger resource to another system. Store it in metadata on any resource; Settlements also have a dedicated `externalReference` field. Pricing, invoicing, billing and statements belong in separate systems built on top of the Ledger.
 
 ## What you build with
 

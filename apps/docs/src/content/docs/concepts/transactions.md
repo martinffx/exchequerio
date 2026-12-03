@@ -46,11 +46,11 @@ The transitions are:
 
 Any other transition fails with a conflict: a Posted Transaction cannot be updated or voided, and a Voided Transaction cannot be updated or posted.
 
-Posted does not mean that an external payment, trade or bank transfer has settled. Record that in your own system and link it to the Transaction with metadata.
+Posted does not mean that an external payment, trade or bank transfer has settled. Record that in your own system and store it as an External Reference in the Transaction's metadata.
 
 ## Corrections
 
-A Posted Transaction is never reversed or edited. To correct it, create a new balanced Transaction that offsets the original, and leave the original unchanged. Link the two with metadata if you want to keep the relationship.
+A Posted Transaction is never reversed or edited. To correct it, create a new balanced Transaction that offsets the original, and leave the original unchanged. Store each Transaction's ID in the other's metadata as an External Reference if you want to keep the relationship.
 
 A Pending Transaction is different: update or void it freely until you post it.
 

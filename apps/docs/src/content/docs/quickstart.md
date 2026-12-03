@@ -5,7 +5,7 @@ description: Run Exchequer locally, create your first Ledger resources, post a T
 
 This page takes a fresh clone to a Balance read. You run the Ledger API locally, create an Organization, an Asset, a Ledger and two Accounts, post a Transaction between them and read both Balances.
 
-You need Node.js, pnpm, Docker with Compose, `curl`, `jq` and `openssl`. Run every command from the repository root, in one shell, unless a step says otherwise.
+You need Node.js 26 (see `.node-version`), pnpm 11.18 or later, Docker with Compose, `curl`, `jq` and `openssl`. Run every command from the repository root, in one shell, unless a step says otherwise.
 
 ## Start PostgreSQL and Valkey
 
@@ -77,14 +77,14 @@ export API=http://localhost:3000/api
 
 The API accepts a JWT signed with HMAC-SHA256 (`HS256`) with two claims. `sub` is the ID of an Organization, and `scope` is a list whose first item is the role: `super_admin`, `org_admin`, `org_user` or `org_readonly`. The API reads the role from the first item. Every Organization-scoped request acts on the Organization in `sub`.
 
-Define a helper that signs a token with Node.js, using no extra dependencies. It takes the `sub` claim and the role.
+Define a helper that signs a token with Node.js, using no extra dependencies. It takes the `sub` claim and the role, and the token expires after one hour. Mint a new token if a later step answers 401.
 
 ```bash
 mint_jwt() {
   SUB="$1" ROLE="$2" node -e '
     const { createHmac } = require("node:crypto");
     const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
-    const unsigned = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: process.env.SUB, scope: [process.env.ROLE] })}`;
+    const unsigned = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: process.env.SUB, scope: [process.env.ROLE], exp: Math.floor(Date.now() / 1000) + 3600 })}`;
     const signature = createHmac("sha256", process.env.JWT_SECRET).update(unsigned).digest("base64url");
     console.log(`${unsigned}.${signature}`);
   '
@@ -97,7 +97,7 @@ Only a `super_admin` can create Organizations. Its `sub` must be a well-formed O
 SUPER_ADMIN_TOKEN=$(mint_jwt org_01hxk3v9q2m7n4p8r5t6w0yzab super_admin)
 ```
 
-These tokens carry no expiry. That suits a local run, but give production tokens an `exp` claim.
+This helper is for a local run. For tokens in production, see [Authentication](/api/authentication/).
 
 ## Create an Organization
 
@@ -119,13 +119,13 @@ ORGANIZATION_ID=$(curl -s -X POST "$API/organizations/" \
 }
 ```
 
-The command saves the new ID. Mint an `org_admin` token whose `sub` is that Organization.
+The command saves the new ID. Mint an `org_user` token whose `sub` is that Organization. It is the smallest role the remaining steps need.
 
 ```bash
-TOKEN=$(mint_jwt "$ORGANIZATION_ID" org_admin)
+TOKEN=$(mint_jwt "$ORGANIZATION_ID" org_user)
 ```
 
-Use `$TOKEN` for everything that follows. An `org_admin` can manage every Ledger resource of its own Organization, and none of another Organization.
+Use `$TOKEN` for everything that follows. An `org_user` can read, create and update the Ledger resources of its own Organization, and none of another Organization.
 
 ## Create an Asset
 
@@ -214,10 +214,14 @@ Record a 100.00 USD customer deposit. A [Transaction](/concepts/transactions/) h
 Creating a Transaction requires an `idempotency-key` header. Use a fresh UUID for each new Transaction, and reuse it only to retry that same request.
 
 ```bash
+IDEMPOTENCY_KEY=$(node -e 'console.log(crypto.randomUUID())')
+```
+
+```bash
 curl -s -X POST "$API/ledgers/$LEDGER_ID/transactions/" \
   -H "authorization: Bearer $TOKEN" \
   -H "content-type: application/json" \
-  -H "idempotency-key: $(node -e 'console.log(crypto.randomUUID())')" \
+  -H "idempotency-key: $IDEMPOTENCY_KEY" \
   -d "{
     \"status\": \"posted\",
     \"description\": \"Customer deposit\",
@@ -260,6 +264,8 @@ curl -s -X POST "$API/ledgers/$LEDGER_ID/transactions/" \
 	]
 }
 ```
+
+Rerunning only the `curl` command is a safe retry, because it reuses the same key. Assign a new `IDEMPOTENCY_KEY` before you post a different Transaction.
 
 The Transaction is created as `posted`, so it is an immutable accounting fact at once. Create it as `pending` to hold it open until you post or void it.
 

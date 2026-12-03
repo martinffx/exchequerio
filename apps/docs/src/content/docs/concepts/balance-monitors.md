@@ -5,7 +5,7 @@ description: How a Balance Monitor watches an Account's balances and sends a sig
 
 A Balance Monitor is an alerting rule on one Account's balances. It sends a signed webhook when its alert condition changes from false to true. It never blocks a Transaction.
 
-Use a Balance Monitor to be told about a low Available Balance or an overdrawn Account. To stop a Transaction from overdrawing an Account, check the balance in your own workflow before you create it. The Ledger does not reject a Transaction for creating a negative Balance. See [Balances](/concepts/balances/).
+Use a Balance Monitor to be told about a low Available Balance or an overdrawn Account. To stop a Transaction from overdrawing an Account, check the balance in your own workflow before you create it. Reading a balance and then creating a Transaction is not atomic, so concurrent Transactions can both pass the check. Serialize writes per Account in your own system. The Ledger does not reject a Transaction for creating a negative Balance. See [Balances](/concepts/balances/).
 
 ## What a Monitor watches
 
@@ -51,5 +51,7 @@ The signing secret is `whsec_` followed by the base64 encoding of 32 random byte
 An alert is a `POST` with a JSON body whose `type` is `balance_monitor.triggered`. The body includes the Monitor, Account, Transaction and Asset, the `occurredAt` time, the balances `before` and `after`, and the `alertCondition`. The request carries three headers for verifying it: `webhook-id`, `webhook-timestamp` and `webhook-signature`. The signature has the form `v1,` followed by a base64 HMAC-SHA256 of `{webhook-id}.{webhook-timestamp}.{body}`, keyed with the decoded secret.
 
 Respond with a `2xx` status to acknowledge delivery. A `408`, `429`, `5xx`, timeout or network failure is retried with exponential backoff, for up to 12 attempts. Other responses are not retried. The same alert keeps the same `webhook-id` across retries, so use it to ignore duplicates.
+
+Verify every alert before you act on it. Check the signature over the raw request body, not re-serialized JSON, with a constant-time comparison. Reject a `webhook-timestamp` (Unix seconds) more than five minutes from your clock. The key is the base64-decoded text after `whsec_`. Respond within 10 seconds, because the Ledger treats a slower response as a timeout and retries. After you change the signing secret, keep the old one until in-flight alerts drain: retries run for about 17 hours.
 
 See [Ledger Account Balance Monitors](/reference#tag/ledger-account-balance-monitors) in the API reference.

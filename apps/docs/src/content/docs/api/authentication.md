@@ -15,14 +15,14 @@ Exchequer verifies tokens but does not issue them. Your own identity system, or 
 
 The token needs two claims.
 
-| Claim   | Meaning                                                                                             |
-| ------- | --------------------------------------------------------------------------------------------------- |
-| `sub`   | The ID of the Organization the request acts on, for example `org_01hxk3v9q2m7n4p8r5t6w0yzab`.       |
-| `scope` | A list of role names. Only the first item, `scope[0]`, counts as the role. Later items are ignored. |
+| Claim   | Meaning                                                                                                                           |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `sub`   | The ID of the Organization the request acts on, for example `org_01hxk3v9q2m7n4p8r5t6w0yzab`.                                     |
+| `scope` | A JSON array of role names, such as `["org_user"]`. Only the first item, `scope[0]`, counts as the role. Later items are ignored. |
 
 The `sub` must be a well-formed Organization ID. A token with any other `sub` is rejected with a 401. Every Organization-scoped request acts on the Organization in `sub`, so one token never reaches another Organization's Ledgers, Accounts or Transactions.
 
-A `scope` whose first item is not a known role grants no permissions. The token is accepted, and every operation answers 403.
+A `scope` whose first item is not a known role grants no permissions. The token is accepted, and every operation answers 403. A space-separated string such as `"org_user org_admin"` is not an array, so its first character is read as the role and every operation answers 403. A token with no `scope` claim is rejected with a 401.
 
 ## Roles
 
@@ -59,7 +59,7 @@ Each operation in the [API reference](/reference) requires a permission, and the
 The API answers `401 Unauthorized` when it cannot accept the token at all:
 
 - The `Authorization` header is missing or empty.
-- The signature does not verify against the API's `JWT_SECRET`.
+- The signature does not verify against the API's `JWT_SECRET`, or the token is not HMAC-signed. The API accepts `HS256`, `HS384` and `HS512`.
 - The token is malformed, or has expired where it carries an `exp` claim.
 - The `sub` claim is not a well-formed Organization ID.
 
@@ -93,10 +93,14 @@ The API answers `403 Forbidden` when it accepts the token but the role lacks the
 
 A 403 does not go away on retry. Send a token with a role that includes the permission. Use the `traceId` to find the request in your logs or traces.
 
-## Self-minted tokens
+## Signing keys and expiry
 
-You can mint tokens yourself, signed with HMAC-SHA256 and the API's `JWT_SECRET`. The [Quickstart](/quickstart/) shows how, and notes that its tokens carry no expiry. Give production tokens an `exp` claim.
+The API checks every token against one HMAC secret, `JWT_SECRET`. It does not use a JWKS endpoint or a per-issuer key, and it does not check `iss` or `aud`. Sign tokens with `HS256`, `HS384` or `HS512` and that secret. The [Quickstart](/quickstart/) shows how to mint one.
+
+- **Expiry**: a token without an `exp` claim never expires. Give every production token a short `exp`.
+- **Revocation**: there is no per-token revocation. Rotating `JWT_SECRET` invalidates every token at once.
+- **`super_admin`**: this role is a cross-tenant operator credential. Give it only to operators, with a short `exp`.
 
 :::caution
-Set a strong `JWT_SECRET`, and never leave it empty or unset. Anyone who holds the secret can mint a token for any Organization and role, so keep it out of source control and rotate it if it leaks.
+Set a strong `JWT_SECRET`, and never leave it empty or unset. Generate one with `openssl rand -base64 32`, and never deploy the value in `.env.example`. Use a secret dedicated to the Ledger, because `iss` and `aud` are not checked and a token from another system signed with the same secret would be accepted. Anyone who holds the secret can mint a token for any Organization and role, so keep it out of source control and rotate it if it leaks.
 :::
