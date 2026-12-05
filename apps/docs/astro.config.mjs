@@ -56,7 +56,15 @@ export default defineConfig({
 						{ label: "API reference", link: "/reference" },
 					],
 				},
-				{ label: "Cookbook", items: [] },
+				{
+					label: "Cookbook",
+					items: [
+						{ slug: "cookbook/digital-wallet" },
+						{ slug: "cookbook/brokerage-omnibus" },
+						{ slug: "cookbook/marketplace-payouts" },
+						{ slug: "cookbook/usage-credits" },
+					],
+				},
 			],
 		}),
 	],
