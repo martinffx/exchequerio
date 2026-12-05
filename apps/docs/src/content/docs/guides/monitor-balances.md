@@ -5,7 +5,9 @@ description: Create a Balance Monitor, read its alert condition, receive and ver
 
 This guide adds a Balance Monitor to the Operating Cash Account from the [Quickstart](/quickstart/), then shows how to receive and verify its alert. For the model, including how an alert fires, see [Balance Monitors](/concepts/balance-monitors/). For the operations, see [Ledger Account Balance Monitors](/reference#tag/ledger-account-balance-monitors) in the API reference.
 
-After the Quickstart you have the shell variables `API`, `TOKEN` and `LEDGER_ID`, the Operating Cash Account (`CASH_ID`) that holds 100.00 USD, and the Customer Funds Account (`FUNDS_ID`). An `org_user` token has the `ledger:account:balance_monitor:read` and `ledger:account:balance_monitor:write` permissions that creating, updating and reading a Monitor need. Deleting a Monitor needs `ledger:account:balance_monitor:delete`, which an `org_admin` has and an `org_user` does not. The Ledger and the Account must belong to the Organization in the token, or the request answers `404`. The amounts below assume this guide runs right after the Quickstart.
+This guide continues from the Quickstart. Keep the Quickstart's API, PostgreSQL and Valkey running, skip its "Stop and clean up" step, and use the same shell, because it holds the variables, `mint_jwt` and `JWT_SECRET`. If you already cleaned up, rerun the Quickstart. If you ran another guide first, rerun the Quickstart from [Create a Ledger](/quickstart/#create-a-ledger) to get a fresh Ledger with Operating Cash at 100.00 USD. If a request answers `401`, the token has expired. Run `TOKEN=$(mint_jwt "$ORGANIZATION_ID" org_user)` again, and `ADMIN_TOKEN=$(mint_jwt "$ORGANIZATION_ID" org_admin)` for the delete step.
+
+After the Quickstart you have the shell variables `API`, `TOKEN`, `ORGANIZATION_ID`, `LEDGER_ID` and `mint_jwt`, the Operating Cash Account (`CASH_ID`) that holds 100.00 USD, and the Customer Funds Account (`FUNDS_ID`). An `org_user` token has the `ledger:account:balance_monitor:read` and `ledger:account:balance_monitor:write` permissions that creating, updating and reading a Monitor need. Deleting a Monitor needs `ledger:account:balance_monitor:delete`, which an `org_admin` has and an `org_user` does not. The Ledger and the Account must belong to the Organization in the token, or the request answers `404`. The amounts below assume this guide runs right after the Quickstart.
 
 ## Before you start: self-hosted setup
 
@@ -20,18 +22,20 @@ pnpm --filter=@exchequerio/api dev:worker
 
 The signing secret is separate from this key. You choose the signing secret, and it signs every alert for the Monitor.
 
-Define the base path for the Monitors of the Account, and a signing secret. A signing secret is `whsec_` followed by the base64 encoding of 32 random bytes.
+Define the base path for the Monitors of the Account, the URL of your receiver, a signing secret and an admin token for deleting. A signing secret is `whsec_` followed by the base64 encoding of 32 random bytes. Set `WEBHOOK_URL` to the public HTTPS URL of your own receiver. The `example.com` URL is only an example, and the response bodies below show it in place of yours.
 
 ```bash
 MONITORS="$API/ledgers/$LEDGER_ID/accounts/$CASH_ID/balance-monitors"
+WEBHOOK_URL="https://example.com/hooks/balance"
 SIGNING_SECRET="whsec_$(openssl rand -base64 32)"
+ADMIN_TOKEN=$(mint_jwt "$ORGANIZATION_ID" org_admin)
 ```
 
-Store the secret where your receiver can read it. The API never returns it. Replace `https://example.com/hooks/balance` in the request below with the public HTTPS URL of your own receiver.
+Store the secret where your receiver can read it. The API never returns it.
 
 ## Create a Monitor
 
-Alert when the Available Balance falls below 50.00 USD while the Posted Balance is not negative. Each comparison has a `balanceType` (`posted`, `pending` or `availableBalance`), an `operator` (`=`, `!=`, `<`, `<=`, `>` or `>=`) and a `value`. The `value` is a decimal string in Minor Units of the Account's Asset, and it can be negative, so `"5000"` is 50.00 USD. The `mode` is `all`, where every comparison must hold, or `any`, where one is enough. At least one comparison is required.
+Alert when the Available Balance falls below 50.00 USD while the Posted Balance is not negative. The `value` is a decimal string in Minor Units of the Account's Asset, so `"5000"` is 50.00 USD. At least one comparison is required. See [What a Monitor watches](/concepts/balance-monitors/#what-a-monitor-watches) for the `balanceType`, `operator` and `mode` choices.
 
 ```bash
 MONITOR_ID=$(curl -s -X POST "$MONITORS/" \
@@ -46,7 +50,7 @@ MONITOR_ID=$(curl -s -X POST "$MONITORS/" \
         {\"balanceType\": \"posted\", \"operator\": \">=\", \"value\": \"0\"}
       ]
     },
-    \"webhook\": {\"url\": \"https://example.com/hooks/balance\", \"signingSecret\": \"$SIGNING_SECRET\"},
+    \"webhook\": {\"url\": \"$WEBHOOK_URL\", \"signingSecret\": \"$SIGNING_SECRET\"},
     \"metadata\": {\"team\": \"treasury\"}
   }" | tee /dev/stderr | jq -r .id)
 ```
@@ -74,7 +78,7 @@ MONITOR_ID=$(curl -s -X POST "$MONITORS/" \
 
 Creating a Monitor answers `200`. The response has no `signingSecret`. `description` and `metadata` are optional, and metadata values must be strings. `lockVersion` is the version, which increases with every update.
 
-Creating a Monitor takes the current balance as its baseline, so no alert is sent even when the condition is already true. Creating takes no `idempotency-key`, so repeating a create that timed out can leave two Monitors on the Account. List the Monitors to check before you repeat it.
+Creating a Monitor sends no alert, see [When an alert is sent](/concepts/balance-monitors/#when-an-alert-is-sent). Creating takes no `idempotency-key`, so repeating a create that timed out can leave two Monitors on the Account. List the Monitors to check before you repeat it.
 
 ### The webhook URL
 
@@ -94,30 +98,9 @@ List the Monitors of the Account. The list is a bare array, newest first, with `
 curl -s "$MONITORS/" -H "authorization: Bearer $TOKEN"
 ```
 
-```json
-[
-	{
-		"id": "<monitor_id>",
-		"accountId": "<cash_account_id>",
-		"ledgerId": "<ledger_id>",
-		"description": "Low available balance",
-		"alertCondition": {
-			"mode": "all",
-			"conditions": [
-				{ "balanceType": "availableBalance", "operator": "<", "value": "5000" },
-				{ "balanceType": "posted", "operator": ">=", "value": "0" }
-			]
-		},
-		"webhook": { "url": "https://example.com/hooks/balance" },
-		"metadata": { "team": "treasury" },
-		"lockVersion": 1,
-		"created": "2026-12-03T06:55:34.289Z",
-		"updated": "2026-12-03T06:55:34.289Z"
-	}
-]
-```
+The response is an array with one item, the same Monitor object as in the create response above.
 
-Read one Monitor by its ID. The response is the same object as one list item.
+Read one Monitor by its ID. The response is the same object again.
 
 ```bash
 curl -s "$MONITORS/$MONITOR_ID" -H "authorization: Bearer $TOKEN"
@@ -138,29 +121,29 @@ A Monitor that does not exist answers `404`.
 
 ## Update or delete a Monitor
 
-An update replaces the alert condition, webhook, description and metadata with the request body. Omit `webhook.signingSecret` to keep the existing secret. Send a new one to rotate it, as described below.
+An update replaces the alert condition and the webhook URL with the request body. An omitted `description` or `metadata` keeps its stored value, so send a value to change it. This differs from Transactions, which clear an omitted description. Omit `webhook.signingSecret` to keep the existing secret. Send a new one to rotate it, as described below. This request keeps the same URL. Send another `url` to change it.
 
 ```bash
 curl -s -X PUT "$MONITORS/$MONITOR_ID" \
   -H "authorization: Bearer $TOKEN" \
   -H "content-type: application/json" \
-  -d '{
-    "description": "Low available balance",
-    "alertCondition": {
-      "mode": "all",
-      "conditions": [
-        {"balanceType": "availableBalance", "operator": "<", "value": "5000"},
-        {"balanceType": "posted", "operator": ">=", "value": "0"}
+  -d "{
+    \"description\": \"Low available balance\",
+    \"alertCondition\": {
+      \"mode\": \"all\",
+      \"conditions\": [
+        {\"balanceType\": \"availableBalance\", \"operator\": \"<\", \"value\": \"5000\"},
+        {\"balanceType\": \"posted\", \"operator\": \">=\", \"value\": \"0\"}
       ]
     },
-    "webhook": {"url": "https://example.com/hooks/balance-v2"},
-    "metadata": {"team": "treasury"}
-  }'
+    \"webhook\": {\"url\": \"$WEBHOOK_URL\"},
+    \"metadata\": {\"team\": \"treasury\"}
+  }"
 ```
 
-The response is the Monitor with `lockVersion` increased to `2` and a new `updated` time. An update takes the current balance as the new baseline and sends no alert. An alert that was captured before the update keeps the condition, URL and secret that applied when it was captured.
+The response is the Monitor with `lockVersion` increased to `2` and a new `updated` time. An update sends no alert, see [When an alert is sent](/concepts/balance-monitors/#when-an-alert-is-sent). An alert that was captured before the update keeps the condition, URL and secret that applied when it was captured.
 
-Delete a Monitor with `DELETE` to its path, using an `org_admin` token. It answers `200` with no body. Deleting stops monitoring for future balance changes, and alerts already captured for earlier changes are still delivered.
+Delete a Monitor with `DELETE` to its path, using `$ADMIN_TOKEN`. It answers `200` with no body. Alerts already captured are still delivered.
 
 ```http
 DELETE /api/ledgers/:ledgerId/accounts/:accountId/balance-monitors/:balanceMonitorId
@@ -168,7 +151,7 @@ DELETE /api/ledgers/:ledgerId/accounts/:accountId/balance-monitors/:balanceMonit
 
 ## When an alert is sent
 
-A Transaction or Settlement that changes the Account's balances makes the Ledger compare the Posted, Pending and Available balances before and after the change. A Transaction with several Entries on the Account counts as one change. An alert is captured when the condition was false before and is true after. It stays quiet while the condition remains true, and it can fire again only after the condition has become false.
+The rule, and which writes trigger it, are in [When an alert is sent](/concepts/balance-monitors/#when-an-alert-is-sent). This example crosses it once.
 
 Post a Transaction that withdraws 60.00 USD from Operating Cash. Available drops from 10000 to 4000, below 5000, so the condition crosses from false to true.
 
@@ -194,8 +177,6 @@ This sends one alert. Three more changes show the other cases.
 | Withdraw 10.00 USD more | 3000              | None. The condition was already true.                |
 | Deposit 50.00 USD       | 8000              | None. The condition became false.                    |
 | Withdraw 40.00 USD      | 4000              | One alert. The condition crossed from false to true. |
-
-A Transaction that does not change the Account's balances sends no alert, and neither does a failed Transaction or a replay of a completed one. Monitoring never rejects a Transaction.
 
 Alerts are best effort. The Ledger captures the alert when the Transaction commits and queues it afterwards. If the process fails in between, or queuing fails after retries, the alert can be lost, and nothing sends it again. Treat an alert as a prompt to read the balance, and read the balance if you suspect a missed one.
 
@@ -253,7 +234,7 @@ The signing follows the [Standard Webhooks](https://github.com/standard-webhooks
 
 ## Verify an alert
 
-Verify every alert before you act on it. Check the signature over the raw request body bytes, not re-serialized JSON. Compare in constant time. Reject a `webhook-timestamp` more than five minutes from your clock. The example below is a complete Node.js receiver. Save it as `receiver.mjs`, set `WEBHOOK_SECRETS` to your signing secret, or to a comma-separated list during a rotation, and run it.
+Verify every alert before you act on it. Check the signature over the raw request body bytes, not re-serialized JSON. Compare in constant time. Reject a `webhook-timestamp` more than five minutes from your clock. The example below is a complete Node.js receiver. Save it as `receiver.mjs`, set `WEBHOOK_SECRETS` to your signing secret, or to a comma-separated list during a rotation, and run it. The receiver refuses to start without at least one valid signing secret.
 
 ```bash
 WEBHOOK_SECRETS="$SIGNING_SECRET" node receiver.mjs
@@ -263,11 +244,28 @@ WEBHOOK_SECRETS="$SIGNING_SECRET" node receiver.mjs
 import { createServer } from "node:http";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
+// The Ledger accepts only this form of signing secret.
+const secretPattern = /^whsec_[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/;
+
 // Each key is the base64 decoding of the text after "whsec_". Keep the old
-// secret in the list while you rotate.
-const keys = process.env.WEBHOOK_SECRETS.split(",").map(secret =>
-	Buffer.from(secret.slice("whsec_".length), "base64")
-);
+// secret in the list while you rotate. Empty and malformed entries are dropped.
+const keys = (process.env.WEBHOOK_SECRETS ?? "")
+	.split(",")
+	.map(secret => secret.trim())
+	.filter(secret => secret !== "")
+	.filter(secret => {
+		if (secretPattern.test(secret)) return true;
+		console.error("Ignoring a malformed entry in WEBHOOK_SECRETS");
+		return false;
+	})
+	.map(secret => Buffer.from(secret.slice("whsec_".length), "base64"))
+	.filter(key => key.length === 32);
+
+// Fail closed: with no key, every signature would be forgeable.
+if (keys.length === 0) {
+	console.error("WEBHOOK_SECRETS holds no valid signing secret");
+	process.exit(1);
+}
 
 // Remembers the alerts handled so far. Use a shared store if you run several
 // receivers, or if duplicates must be caught across restarts.
@@ -315,7 +313,7 @@ createServer((request, response) => {
 }).listen(3001);
 ```
 
-This receiver was tested against signatures produced with the same algorithm as the Ledger: a valid signature passes, and a changed body, id, timestamp or secret fails. It accepts plain HTTP on port 3001, so put it behind a TLS-terminating proxy at the public HTTPS URL that you register.
+This receiver was tested against signatures produced with the same algorithm as the Ledger: a valid signature passes, and a changed body, id, timestamp or secret fails, as does a signature made with an empty key. It accepts plain HTTP on port 3001, so put it behind a TLS-terminating proxy at the public HTTPS URL that you register.
 
 The body is read as bytes, and the HMAC takes those bytes unchanged. A framework that parses JSON before you sign changes the bytes, so configure it to keep the raw body. The check of `age <= 300` is written so that a missing or non-numeric timestamp is rejected.
 

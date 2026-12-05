@@ -5,6 +5,8 @@ description: Net an Account's Posted Entries against a contra Account automatica
 
 This guide settles Operating Cash from the [Quickstart](/quickstart/) into a clearing Account. For the model, including how the net is calculated and what each status means, see [Settlements](/concepts/settlements/). For the operations, see [Ledger Account Settlements](/reference#tag/ledger-account-settlements) in the API reference.
 
+This guide continues from the Quickstart. Keep the Quickstart's API, PostgreSQL and Valkey running, skip its "Stop and clean up" step, and use the same shell, because it holds the variables, `mint_jwt` and `JWT_SECRET`. If you already cleaned up, rerun the Quickstart. If you ran another guide first, rerun the Quickstart from [Create a Ledger](/quickstart/#create-a-ledger) to get a fresh Ledger with Operating Cash at 100.00 USD. If a request answers `401`, the token has expired. Run `TOKEN=$(mint_jwt "$ORGANIZATION_ID" org_user)` again, and `ADMIN_TOKEN=$(mint_jwt "$ORGANIZATION_ID" org_admin)` for the void step.
+
 After the Quickstart you have the shell variables `API`, `TOKEN`, `ORGANIZATION_ID`, `LEDGER_ID` and `mint_jwt`, the Operating Cash Account (`CASH_ID`) and the Customer Funds Account (`FUNDS_ID`). Operating Cash holds one Posted Debit of 100.00 USD from the Quickstart deposit. An `org_user` token has the `ledger:account:settlement:read` and `ledger:account:settlement:write` permissions that create, update and attach need. Voiding needs `ledger:account:settlement:delete` as well, which only `org_admin` and `super_admin` have, because a void releases Entries and voids the netting Transaction. Mint an admin token for that step. The Ledger and the Settlement must belong to the Organization in the token, or the request answers `404`. The amounts below assume this guide runs right after the Quickstart.
 
 ```bash
@@ -26,7 +28,7 @@ A Settlement needs a contra Account in the same Ledger with the same Asset. Crea
 CLEARING_ID=$(curl -s -X POST "$API/ledgers/$LEDGER_ID/accounts/" \
   -H "authorization: Bearer $TOKEN" \
   -H "content-type: application/json" \
-  -d '{"name": "Settlement Clearing", "normalBalance": "debit", "assetCode": "USD"}' | jq -r .id)
+  -d '{"name": "Settlement Clearing", "normalBalance": "debit", "assetCode": "USD"}' | tee /dev/stderr | jq -r .id)
 ```
 
 Post two more Transactions so Operating Cash has Entries of both directions: a 50.00 USD deposit and a 15.00 USD withdrawal. The request bodies follow the Quickstart, and `$(idem)` gives each its own key.
@@ -169,33 +171,19 @@ curl -s -X PATCH "$SETTLEMENTS/$SETTLEMENT_ID" \
   -H "authorization: Bearer $TOKEN" \
   -H "content-type: application/json" \
   -H "idempotency-key: $(idem)" \
-  -d '{"status": "posted"}'
+  -d '{"status": "posted"}' | jq '{status, transactionId, amount, settlementEntryDirection}'
 ```
 
 ```json
 {
-	"id": "<settlement_id>",
-	"ledgerId": "<ledger_id>",
-	"transactionId": "<netting_transaction_id>",
 	"status": "posted",
-	"settledAccountId": "<cash_account_id>",
-	"contraAccountId": "<clearing_account_id>",
+	"transactionId": "<netting_transaction_id>",
 	"amount": "13500",
-	"settlementEntryDirection": "credit",
-	"assetId": "<asset_id>",
-	"assetCode": "USD",
-	"minorUnitExponent": 2,
-	"allowEitherDirection": false,
-	"effectiveAtUpperBound": "2026-12-03T06:51:13.471Z",
-	"description": "Daily cash sweep",
-	"metadata": { "channel": "wire" },
-	"externalReference": "bank-sweep-2026-12-03",
-	"created": "2026-12-03T06:51:13.471Z",
-	"updated": "2026-12-03T06:51:18.344Z"
+	"settlementEntryDirection": "credit"
 }
 ```
 
-Operating Cash's Posted Balance is now `"0"`. A `posted` Settlement is final. It accepts only `metadata` edits, which replace the stored metadata. A request that includes a `description` answers `409`, even when the value is unchanged.
+The response is the Settlement in the same shape as above, filtered here. Operating Cash's Posted Balance is now `"0"`. A `posted` Settlement is final. It accepts only `metadata` edits, which replace the stored metadata. A request that includes a `description` answers `409`, even when the value is unchanged.
 
 ```bash
 curl -s -X PATCH "$SETTLEMENTS/$SETTLEMENT_ID" \
@@ -220,7 +208,24 @@ Asking for the status the Settlement already has succeeds and keeps it. Asking a
 
 ## Net against the Normal Balance
 
-Post a 7.00 USD withdrawal, so the only unsettled Entry on Operating Cash is a Credit. Operating Cash is debit-normal, so the net runs against its Normal Balance. By default the Ledger refuses.
+Post a 7.00 USD withdrawal, so the only unsettled Entry on Operating Cash is a Credit.
+
+```bash
+curl -s -X POST "$API/ledgers/$LEDGER_ID/transactions/" \
+  -H "authorization: Bearer $TOKEN" \
+  -H "content-type: application/json" \
+  -H "idempotency-key: $(idem)" \
+  -d "{
+    \"status\": \"posted\",
+    \"description\": \"Customer withdrawal\",
+    \"ledgerEntries\": [
+      {\"accountId\": \"$FUNDS_ID\", \"direction\": \"debit\", \"amount\": \"700\", \"assetCode\": \"USD\"},
+      {\"accountId\": \"$CASH_ID\", \"direction\": \"credit\", \"amount\": \"700\", \"assetCode\": \"USD\"}
+    ]
+  }"
+```
+
+Operating Cash is debit-normal, so the net runs against its Normal Balance. By default the Ledger refuses.
 
 ```bash
 curl -s -X POST "$SETTLEMENTS/" \
@@ -248,27 +253,15 @@ curl -s -X POST "$SETTLEMENTS/" \
   -H "authorization: Bearer $TOKEN" \
   -H "content-type: application/json" \
   -H "idempotency-key: $(idem)" \
-  -d "{\"settledAccountId\": \"$CASH_ID\", \"contraAccountId\": \"$CLEARING_ID\", \"status\": \"posted\", \"allowEitherDirection\": true, \"description\": \"Net withdrawals\"}"
+  -d "{\"settledAccountId\": \"$CASH_ID\", \"contraAccountId\": \"$CLEARING_ID\", \"status\": \"posted\", \"allowEitherDirection\": true, \"description\": \"Net withdrawals\"}" | jq '{status, amount, settlementEntryDirection, allowEitherDirection}'
 ```
 
 ```json
 {
-	"id": "<settlement_id>",
-	"ledgerId": "<ledger_id>",
-	"transactionId": "<netting_transaction_id>",
 	"status": "posted",
-	"settledAccountId": "<cash_account_id>",
-	"contraAccountId": "<clearing_account_id>",
 	"amount": "700",
 	"settlementEntryDirection": "debit",
-	"assetId": "<asset_id>",
-	"assetCode": "USD",
-	"minorUnitExponent": 2,
-	"allowEitherDirection": true,
-	"effectiveAtUpperBound": "2026-12-03T06:51:25.215Z",
-	"description": "Net withdrawals",
-	"created": "2026-12-03T06:51:25.215Z",
-	"updated": "2026-12-03T06:51:25.251Z"
+	"allowEitherDirection": true
 }
 ```
 
@@ -291,7 +284,7 @@ post_deposit() {
         {\"accountId\": \"$CASH_ID\", \"direction\": \"debit\", \"amount\": \"$1\", \"assetCode\": \"USD\"},
         {\"accountId\": \"$FUNDS_ID\", \"direction\": \"credit\", \"amount\": \"$1\", \"assetCode\": \"USD\"}
       ]
-    }" | jq -r --arg cash "$CASH_ID" '.ledgerEntries[] | select(.accountId == $cash) | .id'
+    }" | tee /dev/stderr | jq -r --arg cash "$CASH_ID" '.ledgerEntries[] | select(.accountId == $cash) | .id'
 }
 
 E1=$(post_deposit 2000)
@@ -299,7 +292,7 @@ E2=$(post_deposit 3000)
 E3=$(post_deposit 800)
 ```
 
-Create the draft. No Entries are selected, `transactionId`, `amount` and `settlementEntryDirection` are `null`, and `effectiveAtUpperBound` is `null`.
+Create the draft.
 
 ```bash
 DRAFT_ID=$(curl -s -X POST "$SETTLEMENTS/" \
@@ -371,7 +364,13 @@ curl -s -i -X DELETE "$SETTLEMENTS/$DRAFT_ID/entries" \
 HTTP/1.1 204 No Content
 ```
 
-List the Entries to check the selection. Two Entries remain, a Debit of `"3000"` and a Debit of `"2000"`.
+List the Entries to check the selection.
+
+```bash
+curl -s "$SETTLEMENTS/$DRAFT_ID/entries" -H "authorization: Bearer $TOKEN"
+```
+
+Two Entries remain, a Debit of `"3000"` and a Debit of `"2000"`.
 
 Move the draft to `pending`. The Ledger creates the netting Transaction from the attached Entries.
 
@@ -380,27 +379,15 @@ curl -s -X PATCH "$SETTLEMENTS/$DRAFT_ID" \
   -H "authorization: Bearer $TOKEN" \
   -H "content-type: application/json" \
   -H "idempotency-key: $(idem)" \
-  -d '{"status": "pending"}'
+  -d '{"status": "pending"}' | jq '{status, transactionId, amount, settlementEntryDirection}'
 ```
 
 ```json
 {
-	"id": "<draft_id>",
-	"ledgerId": "<ledger_id>",
-	"transactionId": "<netting_transaction_id>",
 	"status": "pending",
-	"settledAccountId": "<cash_account_id>",
-	"contraAccountId": "<clearing_account_id>",
+	"transactionId": "<netting_transaction_id>",
 	"amount": "5000",
-	"settlementEntryDirection": "credit",
-	"assetId": "<asset_id>",
-	"assetCode": "USD",
-	"minorUnitExponent": 2,
-	"allowEitherDirection": false,
-	"effectiveAtUpperBound": null,
-	"description": "Manually selected sweep",
-	"created": "2026-12-03T06:51:32.876Z",
-	"updated": "2026-12-03T06:51:43.392Z"
+	"settlementEntryDirection": "credit"
 }
 ```
 
@@ -417,27 +404,16 @@ curl -s -X PATCH "$SETTLEMENTS/$DRAFT_ID" \
   -H "authorization: Bearer $ADMIN_TOKEN" \
   -H "content-type: application/json" \
   -H "idempotency-key: $(idem)" \
-  -d '{"status": "voided", "description": "Manual sweep of two deposits"}'
+  -d '{"status": "voided", "description": "Manual sweep of two deposits"}' | jq '{status, transactionId, amount, settlementEntryDirection, description}'
 ```
 
 ```json
 {
-	"id": "<draft_id>",
-	"ledgerId": "<ledger_id>",
-	"transactionId": "<netting_transaction_id>",
 	"status": "voided",
-	"settledAccountId": "<cash_account_id>",
-	"contraAccountId": "<clearing_account_id>",
+	"transactionId": "<netting_transaction_id>",
 	"amount": "5000",
 	"settlementEntryDirection": "credit",
-	"assetId": "<asset_id>",
-	"assetCode": "USD",
-	"minorUnitExponent": 2,
-	"allowEitherDirection": false,
-	"effectiveAtUpperBound": null,
-	"description": "Manual sweep of two deposits",
-	"created": "2026-12-03T06:51:32.876Z",
-	"updated": "2026-12-03T06:51:43.773Z"
+	"description": "Manual sweep of two deposits"
 }
 ```
 
@@ -461,18 +437,18 @@ Repeating a void with the same key returns the `voided` Settlement with the same
 
 A `409` answers when:
 
-- No Entries are eligible, or a `drafting` Settlement has none attached when you move it on. The detail is `Settlement requires source Entries`, and the Settlement stays `drafting`.
+- No Entries are eligible, or a `drafting` Settlement has none attached when you move it on. The detail is `Settlement requires source Entries`, and a `drafting` Settlement stays `drafting`.
 - The net is zero, or does not fit in a signed 64-bit integer.
 - The net runs against the Normal Balance and `allowEitherDirection` is `false`.
 - More than 10000 Entries are selected, by automatic selection or by attaching.
 - The settled and contra Accounts are not two distinct Accounts of the Ledger. Using the same Account for both answers `Settlement requires two distinct Accounts in its Ledger`.
-- A `posted` or `voided` Settlement is asked for a different status. The detail is `Invalid Settlement transition`.
+- A `posted` or `voided` Settlement is asked for a different status.
 - Another transition is processing.
 - A `posted` or `voided` Settlement receives a `description`.
-- Entries are attached or removed while the Settlement is not `drafting`. The detail is `Only drafting Settlement membership can change`.
-- An attached Entry is not eligible or is held by another Settlement. The detail is `Entries must be eligible and unassigned`.
+- Entries are attached or removed while the Settlement is not `drafting`.
+- An attached Entry is not eligible or is held by another Settlement.
 
-An Entry is eligible when its Transaction is Posted and no active or posted Settlement holds it. Offsetting Entries that a Settlement created on its own settled Account are not eligible. Contra Entries are ordinary Entries and remain eligible.
+See [Selecting Entries](/concepts/settlements/#selecting-entries) for which Entries are eligible.
 
 Different Assets on the two Accounts answer like this.
 

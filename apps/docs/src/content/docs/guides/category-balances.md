@@ -5,7 +5,9 @@ description: Create a Category, link Accounts, nest Categories and read the Posi
 
 This guide builds a Category over the Accounts from the [Quickstart](/quickstart/) and reads its balances. For the model, including how a Category aggregates and orients balances, see [Categories](/concepts/categories/). For the operations, see [Ledger Account Categories](/reference#tag/ledger-account-categories) in the API reference.
 
-After the Quickstart you have the shell variables `API`, `TOKEN` and `LEDGER_ID`, and the Operating Cash Account (`CASH_ID`) that holds 100.00 USD. An `org_user` token has the `ledger:account:category:read` and `ledger:account:category:write` permissions that every step here needs. The Ledger and the Category must belong to the Organization in the token, or the request answers `404`. The amounts below assume this guide runs right after the Quickstart.
+This guide continues from the Quickstart. Keep the Quickstart's API, PostgreSQL and Valkey running, skip its "Stop and clean up" step, and use the same shell, because it holds the variables, `mint_jwt` and `JWT_SECRET`. If you already cleaned up, rerun the Quickstart. If you ran another guide first, rerun the Quickstart from [Create a Ledger](/quickstart/#create-a-ledger) to get a fresh Ledger with Operating Cash at 100.00 USD. If a request answers `401`, the token has expired. Run `TOKEN=$(mint_jwt "$ORGANIZATION_ID" org_user)` again.
+
+After the Quickstart you have the shell variables `API`, `TOKEN`, `ORGANIZATION_ID` and `LEDGER_ID`, and the Operating Cash Account (`CASH_ID`) that holds 100.00 USD. An `org_user` token has the `ledger:account:category:read` and `ledger:account:category:write` permissions that every step here needs. The Ledger and the Category must belong to the Organization in the token, or the request answers `404`. The amounts below assume this guide runs right after the Quickstart.
 
 Define the base path for the Categories of the Ledger.
 
@@ -123,13 +125,7 @@ curl -s "$CATEGORIES/$CASH_POSITION_ID/balances" -H "authorization: Bearer $TOKE
 
 `amount` is `"10000"`, which is 100.00 USD. Amounts and counters are signed 64-bit integer Minor Units encoded as decimal strings. The Category reports one entry per Asset, ordered by immutable Asset ID. The `assetCode` is the Asset's current label, so renaming it does not change which balances belong together.
 
-The three views are:
-
-- **Posted Balance** includes Posted Transactions.
-- **Pending Balance** includes Posted and Pending Transactions.
-- **Available Balance** includes Posted increases and both Posted and Pending decreases, excluding Pending increases.
-
-All three use the queried Category's Normal Balance. A debit-normal Category calculates Debits minus Credits, and a credit-normal Category calculates Credits minus Debits. Available Balance follows that same orientation, even when the descendant Accounts have different orientations. See [Balances](/concepts/balances/).
+The Category's Normal Balance orients all three Balances. See [Categories](/concepts/categories/#how-balances-aggregate) for how they are calculated and [Balances](/concepts/balances/) for what each counts.
 
 An Asset stays in the response when its Accounts have zero balances. Category list and detail responses contain metadata only, so read this endpoint when you need balances.
 
@@ -149,29 +145,10 @@ HTTP/1.1 200 OK
 The parent now reports every Account below it.
 
 ```bash
-curl -s "$CATEGORIES/$TREASURY_ID/balances" -H "authorization: Bearer $TOKEN"
+curl -s "$CATEGORIES/$TREASURY_ID/balances" -H "authorization: Bearer $TOKEN" | jq .assets
 ```
 
-```json
-{
-	"categoryId": "<treasury_category_id>",
-	"normalBalance": "debit",
-	"assets": [
-		{
-			"assetId": "<asset_id>",
-			"assetCode": "USD",
-			"minorUnitExponent": 2,
-			"balances": [
-				{ "balanceType": "pending", "credits": "0", "debits": "10000", "amount": "10000" },
-				{ "balanceType": "posted", "credits": "0", "debits": "10000", "amount": "10000" },
-				{ "balanceType": "availableBalance", "credits": "0", "debits": "10000", "amount": "10000" }
-			]
-		}
-	]
-}
-```
-
-A Category includes the full current balances of all its descendant Accounts. An Account contributes once even when several paths reach it, and a Category can have several parents. Unlinking removes an Account's contribution only when no other descendant path remains.
+The `assets` are the same as in the Cash Position response above, and `categoryId` is the Treasury Assets ID. The Category counts each descendant Account once, however many paths reach it. See [Categories](/concepts/categories/#membership).
 
 To remove the nesting, send `DELETE` to the same path. Unlinking removes only the link and keeps both Categories.
 
@@ -200,8 +177,6 @@ Linking a Category to itself answers the same way, with the detail `Category can
 
 Concurrent parent-link additions or Ledger changes can make a link answer `409` with `retryable: true`. Nothing is wrong with the request: the Category graph was busy. The server does not retry automatically, so retry the request after the competing operation finishes, with a short backoff. A duplicate link remains successful once contention clears. Linking and unlinking take no `idempotency-key`. Repeating a link is safe. Repeating an unlink that already succeeded answers `404`, because the link no longer exists, so treat that `404` as done. For the general retry rules, see [Request conventions](/api/conventions/) and [Errors](/api/errors/).
 
-Existing cycles are preserved. Balance reads terminate safely on them and count every reachable Account once.
-
 ## Errors and limits
 
 | Status | When                                                                                                                            |
@@ -227,6 +202,6 @@ A missing Category answers like this.
 
 If any resulting amount or counter exceeds the signed 64-bit range, the balances endpoint returns a non-retryable `409` without a partial balance vector.
 
-Each balance read returns a consistent snapshot. Membership and balance changes committed after that snapshot appear on the next read, and concurrent Account creation or linking does not invalidate a response. Effective Time does not delay live balance effects.
+Effective Time does not delay live balance effects.
 
 The endpoint provides current balances only, without historical queries, filtering or pagination. Query cost grows with Category membership, so measure the effect of frequent reads for large Categories. Category balance alerts are not supported.

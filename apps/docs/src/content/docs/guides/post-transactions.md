@@ -5,6 +5,8 @@ description: Create a Transaction as Pending or Posted, update, post and void it
 
 This guide moves money between the Accounts from the [Quickstart](/quickstart/). For the model, including Entries, balancing and statuses, see [Transactions and Entries](/concepts/transactions/). For the operations, see [Ledger Transactions](/reference#tag/ledger-transactions) in the API reference.
 
+This guide continues from the Quickstart. Keep the Quickstart's API, PostgreSQL and Valkey running, skip its "Stop and clean up" step, and use the same shell, because it holds the variables, `mint_jwt` and `JWT_SECRET`. If you already cleaned up, rerun the Quickstart. If you ran another guide first, rerun the Quickstart from [Create a Ledger](/quickstart/#create-a-ledger) to get a fresh Ledger with Operating Cash at 100.00 USD. If a request answers `401`, the token has expired. Run `TOKEN=$(mint_jwt "$ORGANIZATION_ID" org_user)` again, and `ADMIN_TOKEN=$(mint_jwt "$ORGANIZATION_ID" org_admin)` for the void step.
+
 After the Quickstart you have the shell variables `API`, `TOKEN`, `ORGANIZATION_ID`, `LEDGER_ID` and `mint_jwt`, the Operating Cash Account (`CASH_ID`) and the Customer Funds Account (`FUNDS_ID`). Operating Cash holds 100.00 USD from the Quickstart deposit. An `org_user` token has the `ledger:transaction:read` and `ledger:transaction:write` permissions that create, update and post need. Voiding needs `ledger:transaction:delete`, which only `org_admin` and `super_admin` have, so mint an admin token for that step. The Ledger and the Transaction must belong to the Organization in the token, or the request answers `404`. The amounts below assume this guide runs right after the Quickstart.
 
 ```bash
@@ -23,19 +25,21 @@ IDEMPOTENCY_KEY=$(node -e 'console.log(crypto.randomUUID())')
 ```
 
 ```bash
+BODY="{
+  \"status\": \"pending\",
+  \"description\": \"Customer withdrawal\",
+  \"metadata\": {\"requestId\": \"wd-1042\"},
+  \"ledgerEntries\": [
+    {\"accountId\": \"$FUNDS_ID\", \"direction\": \"debit\", \"amount\": \"2500\", \"assetCode\": \"USD\"},
+    {\"accountId\": \"$CASH_ID\", \"direction\": \"credit\", \"amount\": \"2500\", \"assetCode\": \"USD\"}
+  ]
+}"
+
 PENDING_ID=$(curl -s -X POST "$TRANSACTIONS/" \
   -H "authorization: Bearer $TOKEN" \
   -H "content-type: application/json" \
   -H "idempotency-key: $IDEMPOTENCY_KEY" \
-  -d "{
-    \"status\": \"pending\",
-    \"description\": \"Customer withdrawal\",
-    \"metadata\": {\"requestId\": \"wd-1042\"},
-    \"ledgerEntries\": [
-      {\"accountId\": \"$FUNDS_ID\", \"direction\": \"debit\", \"amount\": \"2500\", \"assetCode\": \"USD\"},
-      {\"accountId\": \"$CASH_ID\", \"direction\": \"credit\", \"amount\": \"2500\", \"assetCode\": \"USD\"}
-    ]
-  }" | tee /dev/stderr | jq -r .id)
+  -d "$BODY" | tee /dev/stderr | jq -r .id)
 ```
 
 ```json
@@ -91,17 +95,17 @@ The Pending Balance counts the Pending Credit, and the Posted Balance does not. 
 
 ### Retry the same request
 
-If the response is lost, send the same request again with the same `idempotency-key`. A retry answers `201` with the same Transaction, not a second one, and writes nothing again.
+If the response is lost, send the same request again with the same `idempotency-key`. Within the 15-minute window, a retry of a create that completed answers `201` with the same Transaction, not a second one, and writes nothing again. If the retry answers `409` with `retryable: true`, or the window has passed, the outcome is unknown. Reconcile first, using the `requestId` in the metadata as the reference described in [Idempotency](/api/conventions/#idempotency), before you create again.
 
 ```bash
 curl -s -i -X POST "$TRANSACTIONS/" \
   -H "authorization: Bearer $TOKEN" \
   -H "content-type: application/json" \
   -H "idempotency-key: $IDEMPOTENCY_KEY" \
-  -d "<the same body>"
+  -d "$BODY"
 ```
 
-After you post the Transaction in a later step, the same retry returns it with `status` set to `posted`. Use a new key for each update, post or void. For the retry window, scope and unknown-outcome rules, see [Idempotency](/api/conventions/#idempotency).
+After you post the Transaction in a later step, the same retry returns it with `status` set to `posted`. Use a new key for each update, post or void.
 
 ## Update a Pending Transaction
 
@@ -119,43 +123,22 @@ curl -s -X PUT "$TRANSACTIONS/$PENDING_ID" \
       {\"accountId\": \"$FUNDS_ID\", \"direction\": \"debit\", \"amount\": \"3000\", \"assetCode\": \"USD\"},
       {\"accountId\": \"$CASH_ID\", \"direction\": \"credit\", \"amount\": \"3000\", \"assetCode\": \"USD\"}
     ]
-  }"
+  }" | jq '{description, status, updated, ledgerEntries: [.ledgerEntries[] | {direction, amount}]}'
 ```
 
 ```json
 {
-	"id": "<transaction_id>",
-	"ledgerId": "<ledger_id>",
 	"description": "Customer withdrawal, corrected",
 	"status": "pending",
-	"metadata": { "requestId": "wd-1042" },
-	"effectiveAt": "2026-12-03T06:46:12.042Z",
-	"created": "2026-12-03T06:46:12.042Z",
 	"updated": "2026-12-03T06:46:17.226Z",
 	"ledgerEntries": [
-		{
-			"id": "<entry_id>",
-			"accountId": "<funds_account_id>",
-			"direction": "debit",
-			"amount": "3000",
-			"assetId": "<asset_id>",
-			"assetCode": "USD",
-			"minorUnitExponent": 2
-		},
-		{
-			"id": "<entry_id>",
-			"accountId": "<cash_account_id>",
-			"direction": "credit",
-			"amount": "3000",
-			"assetId": "<asset_id>",
-			"assetCode": "USD",
-			"minorUnitExponent": 2
-		}
+		{ "direction": "debit", "amount": "3000" },
+		{ "direction": "credit", "amount": "3000" }
 	]
 }
 ```
 
-The Transaction keeps its ID and its created time. The Entries are new, so they have new IDs. An omitted `effectiveAt` keeps the current value, and an omitted `description` is cleared. Send `description` and `metadata` again whenever you update, so that your request states everything you want to keep.
+The response is the Transaction in the same shape as above, filtered here to the fields that changed. The Transaction keeps its ID and its created time. The Entries are new, so they have new IDs. An omitted `effectiveAt` keeps the current value, and an omitted `description` is cleared. Send `description` and `metadata` again whenever you update, so that your request states everything you want to keep.
 
 ## Post the Transaction
 
@@ -164,40 +147,15 @@ Posting makes the Transaction immutable. The request has no body.
 ```bash
 curl -s -X POST "$TRANSACTIONS/$PENDING_ID/post" \
   -H "authorization: Bearer $TOKEN" \
-  -H "idempotency-key: $(node -e 'console.log(crypto.randomUUID())')"
+  -H "idempotency-key: $(node -e 'console.log(crypto.randomUUID())')" | jq '{status, postedAt, effectiveAt, updated}'
 ```
 
 ```json
 {
-	"id": "<transaction_id>",
-	"ledgerId": "<ledger_id>",
-	"description": "Customer withdrawal, corrected",
 	"status": "posted",
-	"metadata": { "requestId": "wd-1042" },
 	"postedAt": "2026-12-03T06:46:21.685Z",
 	"effectiveAt": "2026-12-03T06:46:12.042Z",
-	"created": "2026-12-03T06:46:12.042Z",
-	"updated": "2026-12-03T06:46:21.685Z",
-	"ledgerEntries": [
-		{
-			"id": "<entry_id>",
-			"accountId": "<funds_account_id>",
-			"direction": "debit",
-			"amount": "3000",
-			"assetId": "<asset_id>",
-			"assetCode": "USD",
-			"minorUnitExponent": 2
-		},
-		{
-			"id": "<entry_id>",
-			"accountId": "<cash_account_id>",
-			"direction": "credit",
-			"amount": "3000",
-			"assetId": "<asset_id>",
-			"assetCode": "USD",
-			"minorUnitExponent": 2
-		}
-	]
+	"updated": "2026-12-03T06:46:21.685Z"
 }
 ```
 
@@ -225,7 +183,7 @@ VOID_ID=$(curl -s -X POST "$TRANSACTIONS/" \
       {\"accountId\": \"$FUNDS_ID\", \"direction\": \"debit\", \"amount\": \"500\", \"assetCode\": \"USD\"},
       {\"accountId\": \"$CASH_ID\", \"direction\": \"credit\", \"amount\": \"500\", \"assetCode\": \"USD\"}
     ]
-  }" | jq -r .id)
+  }" | tee /dev/stderr | jq -r .id)
 ```
 
 Then void it.
@@ -243,38 +201,14 @@ HTTP/1.1 204 No Content
 The response has no body. Read the Transaction to see its status.
 
 ```bash
-curl -s "$TRANSACTIONS/$VOID_ID" -H "authorization: Bearer $TOKEN"
+curl -s "$TRANSACTIONS/$VOID_ID" -H "authorization: Bearer $TOKEN" | jq '{description, status, updated}'
 ```
 
 ```json
 {
-	"id": "<transaction_id>",
-	"ledgerId": "<ledger_id>",
 	"description": "Withdrawal to cancel",
 	"status": "voided",
-	"effectiveAt": "2026-12-03T06:46:40.267Z",
-	"created": "2026-12-03T06:46:40.267Z",
-	"updated": "2026-12-03T06:46:40.391Z",
-	"ledgerEntries": [
-		{
-			"id": "<entry_id>",
-			"accountId": "<funds_account_id>",
-			"direction": "debit",
-			"amount": "500",
-			"assetId": "<asset_id>",
-			"assetCode": "USD",
-			"minorUnitExponent": 2
-		},
-		{
-			"id": "<entry_id>",
-			"accountId": "<cash_account_id>",
-			"direction": "credit",
-			"amount": "500",
-			"assetId": "<asset_id>",
-			"assetCode": "USD",
-			"minorUnitExponent": 2
-		}
-	]
+	"updated": "2026-12-03T06:46:40.391Z"
 }
 ```
 
@@ -282,7 +216,7 @@ Voiding an already Voided Transaction also answers `204`. A Voided Transaction c
 
 ## Post several Assets in one Transaction
 
-A Transaction can use more than one Asset. Each Account keeps its own Asset, and the Entries must balance for every Asset on its own. This exchange takes 100.00 USD out of Customer Funds and Operating Cash, and puts 92.00 EUR into Euro Cash and Euro Funds. Operating Cash holds less than 100.00 USD by now, so this Transaction leaves it with a negative Balance. The Ledger allows that, see [Balances](/concepts/balances/). It needs a EUR Asset and two EUR Accounts, which you create the same way as in the Quickstart. `EURCASH_ID` is a debit-normal Account and `EURFUNDS_ID` is a credit-normal one.
+A Transaction can use more than one Asset. Each Account keeps its own Asset, and the Entries must balance for every Asset on its own. This exchange takes 100.00 USD out of Customer Funds and Operating Cash, and puts 92.00 EUR into Euro Cash and Euro Funds. Operating Cash holds less than 100.00 USD by now, so this Transaction leaves it with a negative Balance. The Ledger allows that, see [Balances](/concepts/balances/). It needs a EUR Asset and two EUR Accounts, which you create the same way as in the Quickstart. If you run this step again, creating the EUR Asset answers `409`, because Asset codes are unique per Organization. That is harmless: the existing EUR Asset is used. `EURCASH_ID` is a debit-normal Account and `EURFUNDS_ID` is a credit-normal one.
 
 ```bash
 curl -s -X POST "$API/assets/" \
@@ -293,15 +227,15 @@ curl -s -X POST "$API/assets/" \
 EURCASH_ID=$(curl -s -X POST "$API/ledgers/$LEDGER_ID/accounts/" \
   -H "authorization: Bearer $TOKEN" \
   -H "content-type: application/json" \
-  -d '{"name": "Euro Cash", "normalBalance": "debit", "assetCode": "EUR"}' | jq -r .id)
+  -d '{"name": "Euro Cash", "normalBalance": "debit", "assetCode": "EUR"}' | tee /dev/stderr | jq -r .id)
 
 EURFUNDS_ID=$(curl -s -X POST "$API/ledgers/$LEDGER_ID/accounts/" \
   -H "authorization: Bearer $TOKEN" \
   -H "content-type: application/json" \
-  -d '{"name": "Euro Funds", "normalBalance": "credit", "assetCode": "EUR"}' | jq -r .id)
+  -d '{"name": "Euro Funds", "normalBalance": "credit", "assetCode": "EUR"}' | tee /dev/stderr | jq -r .id)
 ```
 
-Each Account answers with its `id`, in the same shape as the Quickstart responses. Now post the exchange.
+Each Account answers in the same shape as the Quickstart responses. Now post the exchange.
 
 ```bash
 curl -s -X POST "$TRANSACTIONS/" \
@@ -317,61 +251,22 @@ curl -s -X POST "$TRANSACTIONS/" \
       {\"accountId\": \"$EURCASH_ID\", \"direction\": \"debit\", \"amount\": \"9200\", \"assetCode\": \"EUR\"},
       {\"accountId\": \"$EURFUNDS_ID\", \"direction\": \"credit\", \"amount\": \"9200\", \"assetCode\": \"EUR\"}
     ]
-  }"
+  }" | jq '{status, ledgerEntries: [.ledgerEntries[] | {direction, amount, assetCode}]}'
 ```
 
 ```json
 {
-	"id": "<transaction_id>",
-	"ledgerId": "<ledger_id>",
-	"description": "Currency exchange",
 	"status": "posted",
-	"postedAt": "2026-12-03T06:47:01.879Z",
-	"effectiveAt": "2026-12-03T06:47:01.879Z",
-	"created": "2026-12-03T06:47:01.879Z",
-	"updated": "2026-12-03T06:47:01.879Z",
 	"ledgerEntries": [
-		{
-			"id": "<entry_id>",
-			"accountId": "<funds_account_id>",
-			"direction": "debit",
-			"amount": "10000",
-			"assetId": "<usd_asset_id>",
-			"assetCode": "USD",
-			"minorUnitExponent": 2
-		},
-		{
-			"id": "<entry_id>",
-			"accountId": "<cash_account_id>",
-			"direction": "credit",
-			"amount": "10000",
-			"assetId": "<usd_asset_id>",
-			"assetCode": "USD",
-			"minorUnitExponent": 2
-		},
-		{
-			"id": "<entry_id>",
-			"accountId": "<eur_cash_account_id>",
-			"direction": "debit",
-			"amount": "9200",
-			"assetId": "<eur_asset_id>",
-			"assetCode": "EUR",
-			"minorUnitExponent": 2
-		},
-		{
-			"id": "<entry_id>",
-			"accountId": "<eur_funds_account_id>",
-			"direction": "credit",
-			"amount": "9200",
-			"assetId": "<eur_asset_id>",
-			"assetCode": "EUR",
-			"minorUnitExponent": 2
-		}
+		{ "direction": "debit", "amount": "10000", "assetCode": "USD" },
+		{ "direction": "credit", "amount": "10000", "assetCode": "USD" },
+		{ "direction": "debit", "amount": "9200", "assetCode": "EUR" },
+		{ "direction": "credit", "amount": "9200", "assetCode": "EUR" }
 	]
 }
 ```
 
-Amounts of different Assets never offset each other. If you change the EUR Credit to `"9000"`, the Debits and Credits of EUR differ and the request fails, even though the sums of the two Assets could otherwise cancel out.
+Amounts of different Assets never offset each other. Change the USD Credit to `"10200"` and the EUR Credit to `"9000"`. Debits and Credits are 19200 each across both Assets, but they differ within USD and within EUR, so the request fails. The body below is derived from the Ledger source, not from a captured run of this request.
 
 ```json
 {

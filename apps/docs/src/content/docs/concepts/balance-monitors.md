@@ -34,10 +34,12 @@ For example, this condition is true when the Available Balance is below 100.00 U
 
 ## When an alert is sent
 
-When a Transaction changes the Account's balances, the Ledger compares the balances before and after it. The Monitor emits when the condition was false before and is true after. Then it stays quiet until the condition becomes false and later true again.
+The Ledger compares the Account's Posted, Pending and Available balances before and after each write that changes them: creating, updating, posting or voiding a Transaction, including the netting Transaction that a Settlement creates, posts or voids. A Transaction with several Entries on the Account counts as one change. The Monitor emits when the condition was false before and is true after. Then it stays quiet until the condition becomes false and later true again.
+
+A write that leaves the balances unchanged sends no alert, and neither does a failed Transaction or a replay of a completed one.
 
 - **Creating a Monitor** takes the current balance as the baseline. No alert is sent, even when the condition is already true.
-- **Updating a Monitor** replaces its condition, webhook and details. The current balance becomes the new baseline, and no alert is sent.
+- **Updating a Monitor** replaces its alert condition and webhook URL. An omitted description or metadata keeps its stored value. The current balance becomes the new baseline, and no alert is sent.
 - **Deleting a Monitor** stops monitoring for future balance changes. Alerts already captured for earlier changes are still delivered.
 
 An alert keeps the configuration that applied when it was captured.
