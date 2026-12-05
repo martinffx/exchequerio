@@ -326,6 +326,8 @@ Both Accounts show `10000`, which is 100.00 USD.
 
 ## Stop and clean up
 
+The [guides](/guides/category-balances/) continue from the state you have now: the API, PostgreSQL and Valkey running, and this shell with its variables. Skip this step until you have finished with them.
+
 Stop the API with Ctrl+C in its terminal. Then stop PostgreSQL and Valkey and remove their data. Use `pnpm run docker:down` instead to keep the data.
 
 ```bash
@@ -336,3 +338,4 @@ pnpm run docker:clean
 
 - Read [Concepts](/concepts/ledgers-and-assets/) for the full vocabulary.
 - Look up every endpoint in the [API reference](/reference).
+- Follow a guide that continues from this state: [Category balances](/guides/category-balances/), [Post Transactions](/guides/post-transactions/), [Settle Accounts](/guides/settle-accounts/) or [Monitor balances](/guides/monitor-balances/).

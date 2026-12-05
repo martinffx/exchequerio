@@ -40,7 +40,12 @@ export default defineConfig({
 				},
 				{
 					label: "Guides",
-					items: [{ slug: "guides/category-balances" }],
+					items: [
+						{ slug: "guides/category-balances" },
+						{ slug: "guides/post-transactions" },
+						{ slug: "guides/settle-accounts" },
+						{ slug: "guides/monitor-balances" },
+					],
 				},
 				{
 					label: "API",
