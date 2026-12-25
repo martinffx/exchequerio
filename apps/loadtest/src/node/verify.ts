@@ -119,6 +119,27 @@ const pool = async <T>(items: readonly T[], limit: number, fn: (item: T) => Prom
 	await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
 };
 
+/** Reads every run account's Posted Balance. */
+const readPostedBalances = async (): Promise<Map<string, Totals>> => {
+	const balancesByAccount = new Map<string, Totals>();
+	await pool(results.accountIds, CONCURRENCY, async accountId => {
+		const account = await getOk(`${base}/accounts/${accountId}`, "account");
+		const balances = isRecord(account) ? account["balances"] : undefined;
+		const posted = Array.isArray(balances)
+			? (balances as unknown[]).find(b => isRecord(b) && b["balanceType"] === "posted")
+			: undefined;
+		if (!isRecord(posted)) return die(`account ${accountId} has no posted balance`);
+		balancesByAccount.set(accountId, {
+			debits: parseBig(posted["debits"], BALANCE, `account ${accountId} posted debits`),
+			credits: parseBig(posted["credits"], BALANCE, `account ${accountId} posted credits`),
+		});
+	});
+	return balancesByAccount;
+};
+
+// 0. Snapshot balances: a create k6 gave up on can still commit while verify reads.
+const balancesBefore = await readPostedBalances();
+
 // 1. Page the list: dedupe ids, collect keys.
 const keyTransactions = new Map<string, string[]>();
 const seen = new Set<string>();
@@ -176,20 +197,14 @@ await pool([...seen], CONCURRENCY, async id => {
 	}
 });
 
-// 3. Read the posted balances.
-const apiBalances = new Map<string, Totals>();
-await pool(results.accountIds, CONCURRENCY, async accountId => {
-	const account = await getOk(`${base}/accounts/${accountId}`, "account");
-	const balances = isRecord(account) ? account["balances"] : undefined;
-	const posted = Array.isArray(balances)
-		? (balances as unknown[]).find(b => isRecord(b) && b["balanceType"] === "posted")
-		: undefined;
-	if (!isRecord(posted)) return die(`account ${accountId} has no posted balance`);
-	apiBalances.set(accountId, {
-		debits: parseBig(posted["debits"], BALANCE, `account ${accountId} posted debits`),
-		credits: parseBig(posted["credits"], BALANCE, `account ${accountId} posted credits`),
-	});
-});
+// 3. Read the posted balances again; any change means the Ledger moved mid-read.
+const apiBalances = await readPostedBalances();
+for (const [accountId, after] of apiBalances) {
+	const before = balancesBefore.get(accountId);
+	if (before?.debits !== after.debits || before.credits !== after.credits) {
+		die("Ledger still changing during verify (a late create committed); re-run verify");
+	}
+}
 
 const count = {
 	confirmed: results.confirmedCreates,

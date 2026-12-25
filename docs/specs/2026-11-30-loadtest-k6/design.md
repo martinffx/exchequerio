@@ -81,7 +81,7 @@ A k6 suite that does not depend on any infrastructure provider. It measures how 
 | Concern                   | Existing solution                                                                                                                                                                                                                                   | Decision                                    | Current requirement  |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | -------------------- |
 | Base path                 | All routes under `/api` (`apps/api/src/api.ts`, `.prefix("/api")`); `GET /health` outside it, no auth                                                                                                                                               | reuse                                       | One target URL       |
-| Token claims              | `{ sub: "org_…", scope: [role] }`; only `scope[0]` is used; fast-jwt `createSigner({ key: JWT_SECRET })`; no `exp` required (`apps/api/src/auth.ts:104-132`)                                                                                        | reuse (claims replicated in `token`)        | US-1                 |
+| Token claims              | `{ sub: "org_…", scope: [role] }`; only `scope[0]` is used; fast-jwt `createSigner({ key: JWT_SECRET })`; no `exp` required (`apps/api/src/auth.ts:104-132`); the persisted token is signed with `exp` = 24h                                        | reuse (claims replicated in `token`)        | US-1                 |
 | Organization bootstrap    | `POST /api/organizations/` needs `organization:write`, which only `super_admin` has (`OrganizationRoutes.ts:42`)                                                                                                                                    | reuse                                       | US-1                 |
 | Seeding                   | Asset (`code`, `name`, `minorUnitExponent`), Ledger (`name`), Account (`name`, `normalBalance`, `assetId`) creatable with `org_user` or higher                                                                                                      | reuse                                       | US-2                 |
 | Create Ledger Transaction | `POST /api/ledgers/{id}/transactions/`; `status: "pending" \| "posted"`; `ledgerEntries` 2–200; `amount` a positive decimal string; `metadata` `Record<string,string>`; `idempotency-key` header required; 201 (`LedgerTransactionSchema.ts:21-47`) | reuse                                       | US-2, US-5           |
@@ -112,7 +112,7 @@ apps/loadtest/
     main.ts        options from profiles; setup() seeds a fresh Ledger; default function drives workload; handleSummary
     client.ts      k6/http calls, idempotency headers, tags and metrics per classify outcome
   src/node/
-    token.ts       JWT_SECRET + target → super_admin → Organization → org_admin token → run.json
+    token.ts       JWT_SECRET + target → super_admin → Organization → org_user token → run.json
     verify.ts      run.json + results JSON → read back the run's Ledger through the API → invariants → exit code
 ```
 

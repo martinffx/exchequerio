@@ -85,8 +85,9 @@ A sweep is expected to exit non-zero once it passes capacity. Read the per-level
 
 - `verify` prints a counts line, one JSON line per Violation, then `verify: clean` or `verify: N violations`.
 - A read-back it could not finish prints an error on stderr naming the URL and phase (and the underlying cause for transport errors), with no verdict line. It retries transport errors and 429, 502, 503 and 504 first.
+- If any run account's Posted Balance changed while `verify` was reading, it exits non-zero with `Ledger still changing during verify` and no verdict. A create k6 timed out on can still commit after k6 exits; re-run `verify` once the target is idle.
 - On sweep and autoscale runs, `run` exits non-zero once load passes capacity, so read `verify`'s verdict line, or re-run `verify` alone for its own exit code.
-- `verify` only reads, so it can be re-run as long as `token` has not run since. If it has, plain `verify` reports stale results, and `verify <results-file>` reports that the results belong to a different Organization.
+- `verify` only reads, so it can be re-run as long as `token` has not run since and the token in `run.json` has not expired (24 hours after `token`). If it has, plain `verify` reports stale results, and `verify <results-file>` reports that the results belong to a different Organization.
 - On autoscale-sized runs `verify` can take a long time, because it pages the Ledger Transaction list by offset.
 
 Reading back more than about 10,100 Ledger Transactions pages past an offset of 10,000, which needs prerequisite 2 below.
