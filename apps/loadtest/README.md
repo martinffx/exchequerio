@@ -7,7 +7,7 @@ A k6 suite that measures how many Posted Transactions/sec a Ledger API deploymen
 
 ## Requirements
 
-- Node 24 and pnpm, from this repository checkout.
+- Node 26 and pnpm, from this repository checkout.
 - [k6](https://k6.io) v1 or later (tested with v2.4.0), on your `PATH`.
 - A reachable Ledger API and its `JWT_SECRET`.
 
