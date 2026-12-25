@@ -1,20 +1,69 @@
 ---
+import "@fontsource-variable/ibm-plex-sans/index.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import "../styles/tokens.css";
+import "../styles/reference.css";
 import { ScalarComponent } from "@scalar/astro";
 ---
 
-<ScalarComponent
-	configuration={{
-		// The spec is copied to public/openapi.json by scripts/copy-openapi.mjs.
-		url: "/openapi.json",
-		pageTitle: "Exchequer API reference",
-		// Read-only reference: the API has no CORS, so a browser client cannot call it (exchequerio-1ec).
-		hideTestRequestButton: true,
-		hideClientButton: true,
-		// Pin the bundle. @scalar/astro emits a plain <script src> and offers no SRI
-		// option, so the exact version is the control.
-		// Bump by editing this version; Dependabot does not track it.
-		cdn: "https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.86.1",
-		telemetry: false,
-		withDefaultFonts: false,
-	}}
-/>
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>API reference | Exchequer</title>
+		<meta name="description" content="Every endpoint, field and error of the Exchequer Ledger API." />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<script is:inline>
+			// Start in the theme chosen in the docs, or the system's when none was.
+			const chosen = localStorage.getItem("starlight-theme");
+			const light = matchMedia("(prefers-color-scheme: light)").matches;
+			const theme = chosen || (light ? "light" : "dark");
+			document.documentElement.dataset.theme = theme;
+			localStorage.setItem("colorMode", theme);
+		</script>
+	</head>
+	<body>
+		<header class="reference-header">
+			<a class="home" href="/">
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M0 0h8v8H0zM16 0h8v8h-8zM8 8h8v8H8zM0 16h8v8H0zM16 16h8v8h-8z"></path>
+				</svg>
+				Exchequer
+			</a>
+			<a href="/introduction/">Docs</a>
+			<a class="wide" href="/api/conventions/">Conventions</a>
+			<a class="wide" href="https://github.com/martinffx/exchequerio">GitHub</a>
+		</header>
+		<ScalarComponent
+			renderMode="client"
+			configuration={{
+				// The spec is copied to public/openapi.json by scripts/copy-openapi.mjs.
+				url: "/openapi.json",
+				// Read-only reference: the API has no CORS, so a browser client cannot call it (exchequerio-1ec).
+				hideTestRequestButton: true,
+				hideClientButton: true,
+				// Pin the bundle. @scalar/astro emits a plain script tag and offers no SRI
+				// option, so the exact version is the control.
+				// Bump by editing this version; Dependabot does not track it.
+				cdn: "https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.86.1",
+				telemetry: false,
+				withDefaultFonts: false,
+				theme: "none",
+				showDeveloperTools: "never",
+				agent: { disabled: true },
+			}}
+		/>
+		<script is:inline>
+			// Keep the docs in step when the theme is changed here.
+			new MutationObserver(() => {
+				const { classList } = document.body;
+				const theme = classList.contains("light-mode") ? "light" : classList.contains("dark-mode") && "dark";
+				if (!theme || document.documentElement.dataset.theme === theme) return;
+				document.documentElement.dataset.theme = theme;
+				localStorage.setItem("starlight-theme", theme);
+			}).observe(document.body, { attributeFilter: ["class"] });
+		</script>
+	</body>
+</html>

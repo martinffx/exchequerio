@@ -1,0 +1,456 @@
+---
+import { pieces, shape, table } from "./board";
+import { rows, steps } from "./run";
+
+const { data } = Astro.locals.starlightRoute.entry;
+const { title = data.title, tagline, actions = [] } = data.hero ?? {};
+
+const names = { spend: "Acme can spend", held: "Held for this run", used: "Used" };
+
+const { bottom } = table;
+const pad = 16;
+const { rx, ry, edge } = shape;
+const n = (value: number) => Number(value.toFixed(3));
+const box = { width: 2 * rx, height: 2 * ry + edge };
+/** One band of a counter's side, from a height above its base down to another. */
+const band = (from: number, to: number) =>
+	`M${n(-rx)} ${n(-from)}V${n(-to)}A${n(rx)} ${n(ry)} 0 0 0 ${n(rx)} ${n(-to)}V${n(-from)}A${n(rx)} ${n(ry)} 0 0 1 ${n(-rx)} ${n(-from)}Z`;
+---
+
+<div class="hero">
+	<div class="words">
+		<h1 id="_top" data-page-title set:html={title} />
+		{tagline && <p set:html={tagline} />}
+		<ul>
+			{
+				actions.map(({ text, link }, i) => (
+					<li>
+						<a class:list={["pill", { glass: i > 0 }]} href={link}>
+							{text}
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+
+	<div class="table">
+		<div class="planet" aria-hidden="true"></div>
+		<div class="scene" style={`--bottom:${n(bottom)}`}>
+			<svg
+				class="wood"
+				aria-hidden="true"
+				viewBox={`${-pad} ${-pad} ${100 + 2 * pad} ${n(bottom + 2 * pad)}`}
+				style={`left:${-pad}cqw;top:${-pad}cqw;width:${100 + 2 * pad}cqw`}
+			>
+				<defs>
+					<linearGradient id="side" x1="0" y1="0" x2="0" y2="1">
+						<stop offset=".8" stop-color="#dfe6fb"></stop>
+						<stop offset="1" stop-color="#8c9bd0"></stop>
+					</linearGradient>
+					<linearGradient id="under" x1="0" y1="0" x2="1" y2="0">
+						<stop offset="0" stop-color="#2947d6"></stop>
+						<stop offset=".5" stop-color="#ff7f8f"></stop>
+						<stop offset="1" stop-color="#17c48f"></stop>
+					</linearGradient>
+					<linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+						<stop offset="0" stop-color="#ffe6df"></stop>
+						<stop offset=".35" stop-color="#f7f8ff"></stop>
+						<stop offset="1" stop-color="#ffffff"></stop>
+					</linearGradient>
+					<linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="70" y2={n(bottom)}>
+						<stop offset="0" stop-color="#5b5bf5"></stop>
+						<stop offset="1" stop-color="#1f3fd6"></stop>
+					</linearGradient>
+					<filter id="spill" x="-30%" y="-60%" width="160%" height="220%">
+						<feGaussianBlur stdDeviation="5"></feGaussianBlur>
+					</filter>
+				</defs>
+				<ellipse cx="50" cy={n(bottom - 3)} rx="42" ry="7" fill="url(#under)" opacity=".75" filter="url(#spill)"></ellipse>
+				<polygon fill="url(#under)" points={table.under}></polygon>
+				<polygon fill="url(#side)" points={table.side}></polygon>
+				<polygon fill="url(#face)" points={table.face}></polygon>
+				{table.squares.map(({ dark, points }) => <polygon class="square" fill={dark ? "url(#blue)" : "#dbe3fa"} points={points} />)}
+			</svg>
+			<div class="shadows" aria-hidden="true">
+				{pieces.map(({ shadow }) => <i style={shadow} />)}
+			</div>
+			<svg class="parts" width="0" height="0" aria-hidden="true">
+				<defs>
+					<linearGradient id="milled">
+						<stop offset="0" stop-color="#6d7894"></stop>
+						<stop offset=".22" stop-color="#f4f6fb"></stop>
+						<stop offset=".45" stop-color="#9aa5bf"></stop>
+						<stop offset=".7" stop-color="#d9dfec"></stop>
+						<stop offset="1" stop-color="#4f5a78"></stop>
+					</linearGradient>
+					<linearGradient id="silver" x1="0" y1="0" x2="1" y2="1">
+						<stop offset="0" stop-color="#ffffff"></stop>
+						<stop offset=".4" stop-color="#c3cbdc"></stop>
+						<stop offset=".55" stop-color="#f3f5fa"></stop>
+						<stop offset="1" stop-color="#929db8"></stop>
+					</linearGradient>
+				</defs>
+				<symbol id="counter" viewBox={`${n(-rx)} ${n(-ry - edge)} ${n(box.width)} ${n(box.height)}`}>
+					<path fill="url(#milled)" d={band(edge, 0)}></path>
+					<path fill="#2c3757" d={band(edge * 0.2, 0)}></path>
+					<ellipse fill="url(#silver)" cy={n(-edge)} rx={n(rx)} ry={n(ry)}></ellipse>
+					<ellipse
+						fill="none"
+						stroke="#6d7894"
+						stroke-width=".22"
+						cy={n(-edge)}
+						rx={n(rx * 0.86)}
+						ry={n(ry * 0.86)}></ellipse>
+					{/* Struck with the chequered mark. */}
+					<path
+						fill="#66718e"
+						transform={`translate(0 ${n(-edge)}) scale(${n(rx * 0.29)} ${n(ry * 0.29)}) translate(-1.5 -1.5)`}
+						d="M0 0h1v1H0zM2 0h1v1H2zM1 1h1v1H1zM0 2h1v1H0zM2 2h1v1H2z"></path>
+				</symbol>
+			</svg>
+			<div
+				class="counters"
+				aria-hidden="true"
+				style={`--w:${n(box.width)}cqw;--h:${n(box.height)}cqw;--foot:${n(ry)}cqw`}
+			>
+				{
+					pieces.map(({ counter }) => (
+						<i style={counter}>
+							<svg><use href="#counter" /></svg>
+						</i>
+					))
+				}
+			</div>
+			<div class="heads" aria-hidden="true">
+				{
+					table.columns.map(({ value, x, y }) => (
+						<span style={`left:${n(x)}cqw;top:${n(y)}cqw`}>{value.toLocaleString("en")}</span>
+					))
+				}
+			</div>
+			<dl>
+				{
+					table.rows.map(({ row, x, y }) => (
+						<div style={`--x:${n(x)};--y:${n(y)}`}>
+							<dt>{names[row]}</dt>
+							<dd>
+								{steps.map((step, i) => (
+									<span data-at={i}>{step[row].toLocaleString("en")}</span>
+								))}
+							</dd>
+						</div>
+					))
+				}
+			</dl>
+		</div>
+		<fieldset>
+			<legend class="sr-only">Show Acme’s credits at each point in the run</legend>
+			{
+				steps.map(({ label }, i) => (
+					<label>
+						<input
+							type="radio"
+							name="run-step"
+							value={i}
+							checked={i === steps.length - 1}
+							autocomplete="off"
+						/>
+						{label}
+					</label>
+				))
+			}
+		</fieldset>
+	</div>
+</div>
+
+<script is:inline>
+	// Play the run once. Anything the reader does to it stops the playback.
+	(() => {
+		const inputs = [...document.querySelectorAll('input[name="run-step"]')];
+		if (!inputs.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		inputs[0].checked = true;
+		const timers = [900, 2900].map((delay, i) =>
+			setTimeout(() => {
+				inputs[i + 1].checked = true;
+			}, delay),
+		);
+		const stop = () => {
+			for (const timer of timers) clearTimeout(timer);
+		};
+		for (const event of ["pointerdown", "keydown"]) addEventListener(event, stop, { once: true });
+	})();
+</script>
+
+<style>
+	/* Progress through the run, from 0 to 2. Each counter follows it on its own. */
+	@property --t {
+		syntax: "<number>";
+		inherits: false;
+		initial-value: 2;
+	}
+
+	.hero {
+		position: relative;
+		isolation: isolate;
+		overflow: clip;
+		padding: clamp(2rem, 4vw, 3.5rem) 0 6rem;
+		background: linear-gradient(#070b22, var(--exq-night) 60%);
+		color: var(--exq-on-night);
+	}
+	.words {
+		padding-inline: var(--sl-content-pad-x);
+		text-align: center;
+	}
+	h1 {
+		max-width: 20em;
+		margin: 0 auto 1rem;
+		font-size: clamp(2.25rem, 3.9vw, 3.75rem);
+		font-weight: 500;
+		line-height: 1.08;
+		letter-spacing: -0.035em;
+		color: inherit;
+		text-wrap: balance;
+	}
+	p {
+		max-width: 38rem;
+		margin: 0 auto;
+		font-size: 1.125rem;
+		line-height: 1.55;
+		color: #c9d2f2;
+		text-wrap: balance;
+	}
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.75rem;
+		margin: 1.5rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.table {
+		position: relative;
+		margin-top: clamp(4rem, 7vw, 6rem);
+	}
+	/* The planet's edge, with the dawn behind it. */
+	.planet {
+		position: absolute;
+		z-index: -1;
+		top: -1.5rem;
+		left: 50%;
+		width: max(150vw, 90rem);
+		aspect-ratio: 1;
+		translate: -50%;
+		border-radius: 50%;
+		background: radial-gradient(circle at 50% 0, #1b2a78, var(--exq-night) 32%);
+		box-shadow: inset 0 2px 3px #ffffffd9;
+	}
+	.planet::before {
+		content: "";
+		position: absolute;
+		z-index: -1;
+		inset: -1.75rem 0 auto;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: linear-gradient(
+			90deg,
+			#1f49ff 22%,
+			#7a4dff 35%,
+			#ff5f8a 44%,
+			#ffb888 50%,
+			#6ff0b4 57%,
+			#14c48d 66%,
+			#0f8fd6 80%
+		);
+		filter: blur(1.75rem);
+	}
+
+	.scene {
+		container-type: inline-size;
+		position: relative;
+		width: calc(100% - 8.25rem);
+		margin-inline: 7.25rem 1rem;
+		aspect-ratio: 100 / var(--bottom);
+	}
+	.parts,
+	.wood {
+		position: absolute;
+	}
+
+	/* The steps, as one control. */
+	fieldset {
+		display: flex;
+		width: max-content;
+		margin: 2rem auto 0;
+		padding: 0.25rem;
+		border: 1px solid #ffffff2e;
+		border-radius: 99rem;
+		background: #ffffff14;
+	}
+	label {
+		padding: 0.5rem 1.125rem;
+		border-radius: 99rem;
+		font-size: 0.9375rem;
+		line-height: 1.4;
+		cursor: pointer;
+		transition: background-color 0.15s;
+	}
+	label:hover {
+		background: #ffffff1f;
+	}
+	label:has(:checked) {
+		background: #fff;
+		color: var(--exq-night);
+	}
+	label:has(:focus-visible) {
+		outline: 2px solid #fff;
+		outline-offset: 3px;
+	}
+	input {
+		position: absolute;
+		appearance: none;
+		margin: 0;
+		outline: none;
+	}
+
+	.shadows,
+	.counters {
+		position: absolute;
+		inset: 0;
+	}
+	/* One layer, so shadows that overlap do not add up. */
+	.shadows {
+		opacity: 0.42;
+	}
+	i {
+		--a: clamp(0, var(--t), 1);
+		--b: clamp(0, var(--t) - 1, 1);
+		--lift: calc(
+			4 * (var(--m1) * var(--a) * (1 - var(--a)) + var(--m2) * var(--b) * (1 - var(--b)))
+		);
+		--x: calc(var(--x0) + var(--x1) * var(--a) + var(--x2) * var(--b));
+		--y: calc(var(--y0) + var(--y1) * var(--a) + var(--y2) * var(--b));
+		--s: calc(var(--s0) + var(--s1) * var(--a) + var(--s2) * var(--b));
+		--o: calc(
+			var(--o0) + var(--o1) * clamp(0, var(--a) * 400, 1) + var(--o2) * clamp(0, var(--b) * 400, 1)
+		);
+		position: absolute;
+		display: block;
+	}
+	.counters i {
+		left: calc(var(--w) / -2);
+		top: calc(var(--foot) - var(--h));
+		width: var(--w);
+		height: var(--h);
+		z-index: calc(
+			var(--z0) + var(--z1) * var(--a) + var(--z2) * var(--b) + 100 * min(1, var(--lift) * 20)
+		);
+		opacity: var(--o);
+		transform-origin: 50% calc(var(--h) - var(--foot));
+		transform: translate(calc(var(--x) * 1cqw), calc((var(--y) - 13 * var(--lift)) * 1cqw))
+			scale(var(--s)) rotate(calc(-16deg * var(--lift))) scaleY(calc(1 - 0.45 * var(--lift)));
+	}
+	.counters svg {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+	}
+	.shadows i {
+		left: -6cqw;
+		top: -3.7cqw;
+		width: 12cqw;
+		height: 7.4cqw;
+		border-radius: 50%;
+		background: radial-gradient(closest-side, #060b2a 72%, transparent);
+		opacity: calc(var(--o) * (1 - 0.55 * var(--lift)));
+		transform: translate(
+				calc(var(--x) * 1cqw),
+				calc((var(--y) + 4 * var(--lift)) * 1cqw)
+			)
+			scale(calc(var(--s) * (1 + 0.25 * var(--lift))));
+	}
+	.table:has(input[value="0"]:checked) i {
+		--t: 0;
+		--d: var(--d0);
+	}
+	.table:has(input[value="1"]:checked) i {
+		--t: 1;
+		--d: var(--d1);
+	}
+	.table:has(input[value="2"]:checked) i {
+		--t: 2;
+		--d: var(--d2);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		i {
+			transition: --t 1s cubic-bezier(0.45, 0, 0.2, 1) calc(var(--d) * 45ms);
+		}
+	}
+
+	.heads span {
+		position: absolute;
+		translate: -50% -50%;
+		font-size: clamp(0.6875rem, 2.5cqw, 1rem);
+		font-weight: 500;
+		color: #3a4672;
+	}
+	dl {
+		margin: 0;
+	}
+	dl > div {
+		position: absolute;
+		top: calc(var(--y) * 1cqw);
+		left: calc(var(--sl-content-pad-x) - 7.25rem);
+		translate: 0 -50%;
+		white-space: nowrap;
+	}
+	dt {
+		font-size: 0.8125rem;
+		line-height: 1.3;
+		color: #c9d2f2;
+	}
+	dd {
+		margin: 0;
+		font-size: 1.25rem;
+		font-weight: 500;
+		font-variant-numeric: tabular-nums;
+		line-height: 1.2;
+	}
+	dd span {
+		display: none;
+	}
+	.table:has(input[value="0"]:checked) [data-at="0"],
+	.table:has(input[value="1"]:checked) [data-at="1"],
+	.table:has(input[value="2"]:checked) [data-at="2"] {
+		display: inline;
+	}
+
+	/* With room, each row reads across the table: what it is, the coins, the amount. */
+	@media (min-width: 40rem) {
+		.scene {
+			width: min(56vw, 46rem);
+			margin-inline: auto;
+		}
+		dl > div {
+			right: 0;
+			left: 0;
+		}
+		:is(dt, dd) {
+			position: absolute;
+			translate: 0 -50%;
+		}
+		dt {
+			right: calc(100cqw - var(--x) * 1cqw + 1.75rem);
+			font-size: 1rem;
+		}
+		dd {
+			left: calc(100cqw - var(--x) * 1cqw + 1.75rem);
+			font-size: 1.875rem;
+			letter-spacing: -0.02em;
+		}
+	}
+</style>
