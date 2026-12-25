@@ -8,7 +8,7 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: "Exchequer",
-			logo: { src: "./src/assets/mark.svg", alt: "" },
+			logo: { light: "./src/assets/mark-light.svg", dark: "./src/assets/mark-dark.svg", alt: "" },
 			components: { Hero: "./src/components/Hero.astro" },
 			favicon: "/favicon.svg",
 			customCss: [
