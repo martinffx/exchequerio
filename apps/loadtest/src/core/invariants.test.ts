@@ -3,6 +3,7 @@ import { checkInvariants, type InvariantInput, type Totals } from "./invariants.
 
 type Mutable = InvariantInput & {
 	apiBalances: Map<string, Totals>;
+	entrySums: Map<string, Totals>;
 	keyTransactions: Map<string, string[]>;
 };
 
@@ -15,8 +16,6 @@ const clean = (): Mutable => ({
 		["acc-a", { debits: 100n, credits: 0n }],
 		["acc-b", { debits: 0n, credits: 100n }],
 	]),
-	ledgerDebits: 100n,
-	ledgerCredits: 100n,
 	keyTransactions: new Map([
 		["k1", ["t1"]],
 		["k2", ["t2"]],
@@ -66,7 +65,9 @@ describe("checkInvariants", () => {
 	});
 
 	it("reports unbalanced-ledger when debits differ from credits", () => {
-		const input = { ...clean(), ledgerDebits: 100n, ledgerCredits: 99n };
+		const input = clean();
+		input.entrySums.set("acc-b", { debits: 0n, credits: 99n });
+		input.apiBalances.set("acc-b", { debits: 0n, credits: 99n });
 		expect(checkInvariants(input)).toEqual([
 			{ kind: "unbalanced-ledger", debits: 100n, credits: 99n },
 		]);

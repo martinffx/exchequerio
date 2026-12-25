@@ -24,8 +24,6 @@ export interface InvariantInput {
 	apiBalances: ReadonlyMap<string, Totals>;
 	/** Sum of each Ledger Account's Ledger Entries. */
 	entrySums: ReadonlyMap<string, Totals>;
-	ledgerDebits: bigint;
-	ledgerCredits: bigint;
 	/** Idempotency key -> ids of the Ledger Transactions carrying it. */
 	keyTransactions: ReadonlyMap<string, readonly string[]>;
 	missingKeyCount: number;
@@ -57,12 +55,14 @@ export const checkInvariants = (input: InvariantInput): Violation[] => {
 		}
 	}
 
-	if (input.ledgerDebits !== input.ledgerCredits) {
-		violations.push({
-			kind: "unbalanced-ledger",
-			debits: input.ledgerDebits,
-			credits: input.ledgerCredits,
-		});
+	let debits = 0n;
+	let credits = 0n;
+	for (const sums of input.entrySums.values()) {
+		debits += sums.debits;
+		credits += sums.credits;
+	}
+	if (debits !== credits) {
+		violations.push({ kind: "unbalanced-ledger", debits, credits });
 	}
 
 	const keys = [...input.keyTransactions.keys()].sort();

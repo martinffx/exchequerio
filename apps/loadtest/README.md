@@ -42,7 +42,7 @@ Use `run` explicitly: `pnpm token` without it hits pnpm's built-in command of th
 | `LOADTEST_ACCOUNTS`           | k6      | `200` cold Ledger Accounts, plus 2 hot                         |
 | `LOADTEST_RATES`              | k6      | per-profile levels; comma-separated transactions/sec overrides |
 | `LOADTEST_LABEL`              | k6      | free text recorded in the results                              |
-| `LOADTEST_VERIFY_CONCURRENCY` | verify  | `32`                                                           |
+| `LOADTEST_VERIFY_CONCURRENCY` | verify  | `32`; anything but a positive integer exits 1                  |
 
 ## Profiles
 
@@ -84,7 +84,8 @@ A sweep is expected to exit non-zero once it passes capacity. Read the per-level
 ## Reading the result
 
 - `verify` prints a counts line, one JSON line per Violation, then `verify: clean` or `verify: N violations`.
-- A read-back it could not finish prints an error on stderr naming the URL and phase (and the underlying cause for transport errors), with no verdict line. It retries transport errors and 429, 502, 503 and 504 first.
+- A read-back it could not finish prints an error on stderr naming the URL and phase (and the underlying cause for transport errors), with no verdict line. It retries transport errors and 429, 502, 503 and 504 first, up to 10 times. Each request times out after 30 s, which counts as a transport error. It waits for the `retry-after` seconds, capped at 60 s, or 1 s without one.
+- Progress goes to stderr: a line for each phase, a count about every 1,000 Ledger Transactions while listing and fetching them, and a line for each retry. stdout carries only the counts line, the Violations and the verdict.
 - If any run account's Posted Balance changed while `verify` was reading, it exits non-zero with `Ledger still changing during verify` and no verdict. A create k6 timed out on can still commit after k6 exits; re-run `verify` once the target is idle.
 - On sweep and autoscale runs, `run` exits non-zero once load passes capacity, so read `verify`'s verdict line, or re-run `verify` alone for its own exit code.
 - `verify` only reads, so it can be re-run as long as `token` has not run since and the token in `run.json` has not expired (24 hours after `token`). If it has, plain `verify` reports stale results, and `verify <results-file>` reports that the results belong to a different Organization.
