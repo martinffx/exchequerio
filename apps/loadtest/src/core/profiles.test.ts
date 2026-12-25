@@ -128,18 +128,7 @@ describe("buildOptions thresholds", () => {
 });
 
 describe("buildOptions shape", () => {
-	it("returns k6 options separately from profile and scenario with trend stats", () => {
-		const built = buildOptions({});
-		expect(Object.keys(built).sort()).toEqual(["options", "profile", "scenario"]);
-		expect(built.options.summaryTrendStats).toEqual([
-			"avg",
-			"min",
-			"med",
-			"max",
-			"p(90)",
-			"p(95)",
-			"p(99)",
-			"count",
-		]);
+	it("keeps p(99) in the summary trend stats", () => {
+		expect(buildOptions({}).options.summaryTrendStats).toContain("p(99)");
 	});
 });

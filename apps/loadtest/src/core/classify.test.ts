@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { classify, settleKey } from "./classify.ts";
+import { classify, isBadOk, sameTx, settleKey } from "./classify.ts";
 
 describe("classify", () => {
 	it("treats 201 as ok", () => {
@@ -85,5 +85,42 @@ describe("settleKey", () => {
 
 	it("is none with no attempts", () => {
 		expect(settleKey([])).toBe("none");
+	});
+});
+
+describe("response verdicts", () => {
+	const tx = { id: "tx_1", entries: "e1,e2" };
+
+	it("accepts a 201 with a parsed body", () => {
+		expect(isBadOk("ok", 201, tx)).toBe(false);
+	});
+
+	it("flags a non-201 success on create", () => {
+		expect(isBadOk("ok", 200, tx)).toBe(true);
+	});
+
+	it("flags an unparseable body", () => {
+		expect(isBadOk("ok", 201, undefined)).toBe(true);
+	});
+
+	it("flags a replay whose id differs from the original", () => {
+		expect(isBadOk("ok", 201, { ...tx, id: "tx_2" }, tx)).toBe(true);
+	});
+
+	it("flags a replay whose entry set differs from the original", () => {
+		expect(isBadOk("ok", 201, { ...tx, entries: "e1,e3" }, tx)).toBe(true);
+	});
+
+	it("accepts a replay matching the original", () => {
+		expect(isBadOk("ok", 201, { ...tx }, tx)).toBe(false);
+	});
+
+	it("never flags a non-ok outcome", () => {
+		expect(isBadOk("lock-409", 409, undefined, tx)).toBe(false);
+	});
+
+	it("treats a missing side as no mismatch", () => {
+		expect(sameTx(tx, undefined)).toBe(true);
+		expect(sameTx(tx, { ...tx, entries: "e9" })).toBe(false);
 	});
 });

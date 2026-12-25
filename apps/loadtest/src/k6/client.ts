@@ -8,8 +8,8 @@
 import http from "k6/http";
 import type { RefinedResponse } from "k6/http";
 import { Counter, Rate } from "k6/metrics";
-import { classify, settleKey } from "../core/classify.ts";
-import type { Attempt, Outcome } from "../core/classify.ts";
+import { classify, isBadOk, sameTx, settleKey } from "../core/classify.ts";
+import type { Attempt, Outcome, Tx } from "../core/classify.ts";
 import type { RunFile, Scenario } from "../core/files.ts";
 import { nextAction } from "../core/workload.ts";
 import type { AccountPair, ConfirmedKey } from "../core/workload.ts";
@@ -65,12 +65,6 @@ const headers = (run: RunFile, extra: Record<string, string> = {}): Record<strin
 	"content-type": "application/json",
 	...extra,
 });
-
-interface Tx {
-	id: string;
-	/** Sorted entry ids joined with commas, for set comparison. */
-	entries: string;
-}
 
 const parseTx = (res: Res): Tx | undefined => {
 	try {
@@ -208,7 +202,7 @@ export const createVu = (run: RunFile, data: SeedData, scenario: Scenario) => {
 		const attempt = attemptOf(res);
 		const outcome = classify(res.status, attempt.hasRetryAfter, "create");
 		const tx = res.status === 201 ? parseTx(res) : undefined;
-		record("create", outcome, outcome === "ok" && (res.status !== 201 || !tx));
+		record("create", outcome, isBadOk(outcome, res.status, tx));
 		settle([attempt]);
 		if (tx) remember(key, body, tx, Date.now());
 	};
@@ -220,14 +214,10 @@ export const createVu = (run: RunFile, data: SeedData, scenario: Scenario) => {
 		if (!a || !b) throw new Error("batch returned fewer responses than requests");
 		const txs = [a, b].map(r => (r.status === 201 ? parseTx(r) : undefined));
 		const attempts = [attemptOf(a), attemptOf(b)];
-		const mismatch =
-			txs[0] !== undefined &&
-			txs[1] !== undefined &&
-			(txs[0].id !== txs[1].id || txs[0].entries !== txs[1].entries);
+		const mismatch = !sameTx(txs[0], txs[1]);
 		for (const [i, res] of [a, b].entries()) {
 			const outcome = classify(res.status, attempts[i].hasRetryAfter, "replay-pair");
-			const badBody = outcome === "ok" && (res.status !== 201 || !txs[i]);
-			record("replay", outcome, badBody || mismatch);
+			record("replay", outcome, isBadOk(outcome, res.status, txs[i]) || mismatch);
 		}
 		settle(attempts);
 		const tx = txs[0] ?? txs[1];
@@ -241,10 +231,7 @@ export const createVu = (run: RunFile, data: SeedData, scenario: Scenario) => {
 		const res = http.post(req.url, req.body, req.params);
 		const outcome = classify(res.status, attemptOf(res).hasRetryAfter, "replay-seq");
 		const tx = res.status === 201 ? parseTx(res) : undefined;
-		const bad =
-			outcome === "ok" &&
-			(res.status !== 201 || !tx || tx.id !== original.tx.id || tx.entries !== original.tx.entries);
-		record("replay", outcome, bad);
+		record("replay", outcome, isBadOk(outcome, res.status, tx, original.tx));
 	};
 
 	const read = (transactionId: string): void => {

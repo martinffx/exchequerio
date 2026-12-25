@@ -46,3 +46,26 @@ export const settleKey = (attempts: readonly Attempt[]): KeySettlement => {
 	);
 	return mayCommit ? "uncertain" : "none";
 };
+
+/** A created Ledger Transaction as the suite compares it: id plus sorted entry ids joined with commas. */
+export interface Tx {
+	id: string;
+	entries: string;
+}
+
+/** False only when both are present and differ: two responses for one key disagree. */
+export const sameTx = (a: Tx | undefined, b: Tx | undefined): boolean =>
+	a === undefined || b === undefined || (a.id === b.id && a.entries === b.entries);
+
+/**
+ * An "ok" outcome that is still wrong: not a 201, an unparseable body, or (for a replay) a body
+ * that differs from the original. Non-ok outcomes are counted by classify instead.
+ */
+export const isBadOk = (
+	outcome: Outcome,
+	status: number,
+	tx: Tx | undefined,
+	expected?: Tx
+): boolean =>
+	outcome === "ok" &&
+	(status !== 201 || tx === undefined || (expected !== undefined && !sameTx(tx, expected)));
