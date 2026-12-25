@@ -2025,6 +2025,51 @@
 				"boundaries/no-unknown-files": "off",
 				"boundaries/no-unknown-dependencies": "off"
 			}
+		},
+		{
+			"files": ["apps/loadtest/**/*"],
+			"rules": {
+				"boundaries/no-unknown-files": "off",
+				"boundaries/no-unknown-dependencies": "off"
+			}
+		},
+		{
+			"files": ["apps/loadtest/src/core/**/*.ts"],
+			"rules": {
+				"no-restricted-imports": [
+					"error",
+					{
+						"patterns": [
+							{
+								"regex": "^[^.]",
+								"message": "src/core runs in k6 and Node, so it may import only relative modules"
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"files": ["apps/loadtest/src/k6/**/*.ts"],
+			"rules": {
+				"no-restricted-imports": [
+					"error",
+					{
+						"patterns": [
+							{
+								"group": ["*", "!k6", "!k6/*", "!./*", "!../core/*"],
+								"message": "k6 runs its own engine, not Node: src/k6 may import only k6 modules, src/k6 and src/core"
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"files": ["apps/loadtest/src/**/*.test.ts"],
+			"rules": {
+				"no-restricted-imports": "off"
+			}
 		}
 	]
 }
