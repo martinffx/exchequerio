@@ -13,13 +13,13 @@ body {
 	box-sizing: border-box;
 	height: 4rem;
 	padding: 0 1.5rem;
-	border-bottom: 1px solid #263056;
-	background: var(--exq-night);
+	border-bottom: 1px solid var(--sl-color-gray-5);
+	background: var(--sl-color-black);
 	font: 0.9375rem var(--sl-font);
 }
 
 .reference-header a {
-	color: var(--exq-on-night);
+	color: var(--sl-color-white);
 	text-decoration: none;
 }
 
@@ -38,7 +38,7 @@ body {
 }
 
 .reference-header a:focus-visible {
-	outline: 2px solid var(--exq-on-night);
+	outline: 2px solid var(--sl-color-white);
 	outline-offset: 2px;
 }
 

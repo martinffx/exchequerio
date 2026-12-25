@@ -79,7 +79,7 @@ h1,
 	margin-top: 3rem;
 }
 
-.sl-markdown-content a:not(.sl-link-button, .sl-anchor-link, .pill) {
+.sl-markdown-content a:not(.sl-link-button, .sl-anchor-link, .button) {
 	text-decoration-thickness: 1px;
 	text-underline-offset: 0.2em;
 	background: linear-gradient(var(--sl-color-accent-low) 0 0) 0 100% / 100% 0 no-repeat;
@@ -87,59 +87,45 @@ h1,
 }
 
 /* The underline rises to fill the link. */
-.sl-markdown-content a:not(.sl-link-button, .sl-anchor-link, .pill):hover {
+.sl-markdown-content a:not(.sl-link-button, .sl-anchor-link, .button):hover {
 	text-decoration-thickness: 2px;
 	background-size: 100% 100%;
 }
 
-/* Buttons light up from behind, with the same dawn as the home page. */
-.pill {
-	position: relative;
+.button {
 	display: inline-block;
-	padding: 0.6875rem 1.375rem;
-	border-radius: 99rem;
-	background: #fff;
-	color: var(--exq-night);
+	padding: 0.6875rem 1.25rem;
+	border: 1px solid var(--sl-color-white);
+	border-radius: var(--exq-radius);
+	background: var(--sl-color-white);
+	color: var(--sl-color-black);
 	font-weight: 500;
 	line-height: 1.4;
 	text-decoration: none;
-	transition: transform 0.15s ease-out;
+	transition:
+		background-color 0.12s,
+		color 0.12s;
 }
 
-.pill.glass {
-	background: color-mix(in srgb, #fff 14%, var(--exq-night));
-	box-shadow: inset 0 0 0 1px #ffffff4d;
-	color: #fff;
+.button.plain {
+	border-color: var(--sl-color-gray-4);
+	background: transparent;
+	color: var(--sl-color-white);
 }
 
-.pill.blue {
-	background: #3347e6;
-	color: #fff;
+.button:hover,
+.button.plain:hover {
+	border-color: var(--sl-color-text-accent);
+	background: var(--sl-color-text-accent);
+	color: var(--sl-color-black);
 }
 
-.pill::before {
-	content: "";
-	position: absolute;
-	z-index: -1;
-	inset: -0.1875rem;
-	border-radius: inherit;
-	background: var(--exq-glow);
-	filter: blur(0.625rem);
-	opacity: 0;
-	transition: opacity 0.2s;
-}
-
-.pill:is(:hover, :focus-visible)::before {
-	opacity: 1;
-}
-
-.pill:active {
-	transform: scale(0.97);
+.button:active {
+	translate: 0 1px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.pill,
-	.pill::before,
+	.button,
 	.sl-markdown-content a {
 		transition: none;
 	}
@@ -192,42 +178,8 @@ site-search button,
 	max-width: 40rem;
 }
 
-/* The header is the night sky of the home page. The search
-   dialog lives inside it, so only the controls themselves are recoloured. */
-header.header {
-	background: var(--exq-night);
-	border-bottom-color: #263056;
-}
-
-header.header :is(.site-title, .social-icons, starlight-theme-select, site-search > button),
-starlight-menu-button button {
-	--sl-color-white: var(--exq-on-night);
-	--sl-color-gray-1: var(--exq-on-night);
-	--sl-color-gray-2: var(--exq-on-night);
-	--sl-color-gray-3: var(--exq-on-night);
-	--sl-color-gray-5: #7684b8;
-	--sl-color-gray-6: #26315f;
-	--sl-color-text-accent: var(--exq-on-night);
-	color: var(--exq-on-night);
-}
-
-header.header site-search > button {
-	border-color: #7684b8;
-	background: transparent;
-}
-
-header.header option {
-	background: var(--sl-color-bg);
-	color: var(--sl-color-text);
-}
-
-header.header :focus-visible {
-	outline-color: var(--exq-on-night);
-}
-
-/* Home page: the sky fills the window, and the page slides over it. */
+/* Home page: the hero lays itself out, and the rest keeps the text column. */
 [data-has-hero] header.header {
-	background: #070b22;
 	border-bottom-color: transparent;
 }
 
@@ -239,17 +191,10 @@ header.header :focus-visible {
 	max-width: none;
 }
 
-[data-has-hero] .content-panel + .content-panel {
-	position: relative;
-	margin-top: -2.5rem;
-	border-radius: 2.5rem 2.5rem 0 0;
-	background: var(--sl-color-bg);
-}
-
 [data-has-hero] .sl-markdown-content {
 	max-width: var(--sl-content-width);
 	margin: 0 auto;
-	padding: clamp(3rem, 6vw, 5rem) var(--sl-content-pad-x);
+	padding: clamp(3.5rem, 7vw, 6rem) var(--sl-content-pad-x);
 	box-sizing: content-box;
 }
 

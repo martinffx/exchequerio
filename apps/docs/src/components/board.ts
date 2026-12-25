@@ -27,8 +27,8 @@ const plate = (x0: number, y0: number, x1: number, y1: number, corner: number, z
 		[x1 - corner, y0 + corner, 3],
 	];
 	return corners.flatMap(([cx, cy, quarter]) =>
-		[0, 1, 2, 3, 4, 5].map((part): Point => {
-			const angle = ((quarter + part / 5) * Math.PI) / 2;
+		[0, 1, 2, 3, 4, 5, 6, 7, 8].map((part): Point => {
+			const angle = ((quarter + part / 8) * Math.PI) / 2;
 			const at = perspective(cx + corner * Math.cos(angle), cy + corner * Math.sin(angle), z);
 			return [at.x, at.y];
 		})
@@ -78,7 +78,7 @@ const draw = (points: Point[]) =>
 		.join(" ");
 
 export const table = {
-	bottom: (Math.max(...foot.map(([, y]) => y)) - top) * unit,
+	bottom: (Math.max(...[...lip, ...foot].map(([, y]) => y)) - top) * unit,
 	face: draw(face),
 	side: draw(outline([...face, ...lip])),
 	under: draw(outline([...lip, ...foot])),

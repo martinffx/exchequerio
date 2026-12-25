@@ -8,26 +8,21 @@
 	--sl-font: "IBM Plex Sans Variable", system-ui, sans-serif;
 	--sl-font-mono: "IBM Plex Mono";
 
-	--exq-night: #0a1030;
-	--exq-on-night: #f7f9ff;
-	--exq-glow: linear-gradient(90deg, #1f6bff, #7a4dff 35%, #ff5f8a 65%, #2fe0a0);
-	--exq-radius: 0.625rem;
-	--exq-sheet: #111a40;
-	--exq-shadow: #000;
-	--exq-code-bg: #121a3d;
-	--exq-code-rule: #263056;
+	--exq-radius: 0.5rem;
+	--exq-code-bg: #181d1d;
+	--exq-code-rule: #2c3434;
 
-	--sl-color-white: #f2f5ff;
-	--sl-color-gray-1: #dfe4f5;
-	--sl-color-gray-2: #bcc5e0;
-	--sl-color-gray-3: #97a2c4;
-	--sl-color-gray-4: #5d6890;
-	--sl-color-gray-5: #263056;
-	--sl-color-gray-6: #141c40;
-	--sl-color-black: #0a1030;
-	--sl-color-accent-low: #1f2b6b;
-	--sl-color-accent: #6d82ff;
-	--sl-color-accent-high: #aab7ff;
+	--sl-color-white: #f3f6f6;
+	--sl-color-gray-1: #e0e6e6;
+	--sl-color-gray-2: #bcc6c6;
+	--sl-color-gray-3: #97a3a3;
+	--sl-color-gray-4: #5f6b6b;
+	--sl-color-gray-5: #2c3434;
+	--sl-color-gray-6: #1b2121;
+	--sl-color-black: #0e1212;
+	--sl-color-accent-low: #123a38;
+	--sl-color-accent: #1f9c97;
+	--sl-color-accent-high: #7fd6d0;
 	--sl-color-text-accent: var(--sl-color-accent-high);
 	--sl-color-bg-nav: var(--sl-color-bg);
 	--sl-color-bg-sidebar: var(--sl-color-bg);
@@ -53,26 +48,24 @@
 
 :root[data-theme="light"],
 .light-mode {
-	--sl-color-white: #0b1437;
-	--sl-color-gray-1: #1b2548;
-	--sl-color-gray-2: #333e63;
-	--sl-color-gray-3: #55607f;
-	--sl-color-gray-4: #7c86a3;
-	--sl-color-gray-5: #dfe4f0;
-	--sl-color-gray-6: #f1f4fb;
-	--sl-color-gray-7: #f7f9fd;
+	--sl-color-white: #0d1212;
+	--sl-color-gray-1: #1d2424;
+	--sl-color-gray-2: #374141;
+	--sl-color-gray-3: #576363;
+	--sl-color-gray-4: #7e8a8a;
+	--sl-color-gray-5: #dde2e2;
+	--sl-color-gray-6: #f0f3f3;
+	--sl-color-gray-7: #f7f9f9;
 	--sl-color-black: #ffffff;
 	--sl-color-orange-low: #fff2e2;
 	--sl-color-orange: #d9822b;
 	--sl-color-orange-high: #6b3a0a;
-	--sl-color-accent-low: #e3e8ff;
-	--sl-color-accent: #3347e6;
-	--sl-color-accent-high: #2233b5;
+	--sl-color-accent-low: #d9f0ee;
+	--sl-color-accent: #076a68;
+	--sl-color-accent-high: #05504e;
 	--sl-color-text-accent: var(--sl-color-accent);
 	--sl-color-hairline-light: var(--sl-color-gray-5);
 
-	--exq-sheet: #ffffff;
-	--exq-shadow: #1a2a78;
-	--exq-code-bg: #0d1436;
-	--exq-code-rule: #0d1436;
+	--exq-code-bg: #101515;
+	--exq-code-rule: #101515;
 }

@@ -1,47 +1,19 @@
 ---
-// One agent run from hold to post. The journal, its totals and the request all come from `steps`.
-import { Code } from "@astrojs/starlight/components";
-import { purchased, steps as stages } from "./run";
-
-type Entry = { account: string; id: string; direction: "debit" | "credit" };
-type Step = { note: string; asset: "CREDIT" | "USD"; amount: number; entries: [Entry, Entry] };
+import { finished, purchased, steps as stages } from "./run";
 
 const count = (amount: number) => amount.toLocaleString("en");
 const [, { held }, { used }] = stages;
 
-const steps: Step[] = [
-	{
-		note: `Acme used ${used} of the ${held} credits held for the run. The other ${held - used} are free to spend again.`,
-		asset: "CREDIT",
-		amount: used,
-		entries: [
-			{ account: "Credits, Acme", id: "$ACME_ID", direction: "debit" },
-			{ account: "Credits Consumed", id: "$CONSUMED_ID", direction: "credit" },
-		],
-	},
-	{
-		note: "Acme paid for those credits in advance. Now they are used, you have earned the money.",
-		asset: "USD",
-		amount: 640,
-		entries: [
-			{ account: "Unearned Revenue, Acme", id: "$ACME_UNEARNED_ID", direction: "debit" },
-			{ account: "Usage Revenue", id: "$USAGE_REV_ID", direction: "credit" },
-		],
-	},
-	{
-		note: "The model cost 2.10 to run. You owe that to its provider, and keep 4.30.",
-		asset: "USD",
-		amount: 210,
-		entries: [
-			{ account: "Model Costs", id: "$MODEL_COSTS_ID", direction: "debit" },
-			{ account: "Owed to Model Provider", id: "$PROVIDER_ID", direction: "credit" },
-		],
-	},
+const notes = [
+	`Acme used ${used} of the ${held} credits held for the run. The other ${held - used} are free to spend again.`,
+	"Acme paid for those credits in advance. Now they are used, you have earned the money.",
+	"The model cost 2.10 to run. You owe that to its provider, and keep 4.30.",
 ];
+const steps = finished.map((pair, i) => ({ ...pair, note: notes[i] }));
 
-const show = (asset: Step["asset"], amount: number) =>
+const show = (asset: "CREDIT" | "USD", amount: number) =>
 	asset === "USD" ? (amount / 100).toFixed(2) : amount.toLocaleString("en");
-const total = (asset: Step["asset"]) =>
+const total = (asset: "CREDIT" | "USD") =>
 	show(
 		asset,
 		steps.filter((step) => step.asset === asset).reduce((sum, step) => sum + step.amount, 0),
@@ -58,29 +30,6 @@ const balances = stages.map(({ spend, held, used }, i) => ({
 	pending: count(purchased - used - held),
 	available: count(spend),
 }));
-
-const lines = steps.flatMap(({ asset, amount, entries }) =>
-	entries.map(
-		({ id, direction }) =>
-			`    { "accountId": "${id}", "direction": "${direction}",
-      "amount": "${amount}", "assetCode": "${asset}" }`,
-	),
-);
-const request = `PUT /api/ledgers/$LEDGER_ID/transactions/$HOLD_ID HTTP/1.1
-Authorization: Bearer $TOKEN
-Content-Type: application/json
-Idempotency-Key: 0f6b1c1e-6d0a-4c55-9a52-3f7f6f0f5a11
-
-{
-  "description": "Agent run 7301",
-  "metadata": { "customer": "cus_1001", "run": "run-7301" },
-  "ledgerEntries": [
-${lines.join(",\n")}
-  ]
-}`;
-const post = `POST /api/ledgers/$LEDGER_ID/transactions/$HOLD_ID/post HTTP/1.1
-Authorization: Bearer $TOKEN
-Idempotency-Key: 7c2e9a40-19d3-4f0e-8a86-52b1f8f1c7de`;
 ---
 
 <div class="run not-content">
@@ -137,6 +86,11 @@ Idempotency-Key: 7c2e9a40-19d3-4f0e-8a86-52b1f8f1c7de`;
 				Hold the most the run could use before it starts. Acme’s Available Balance falls at once, so your
 				own spending check sees it. The Posted Balance moves only when the run is done.
 			</p>
+			<p>
+				You meter the run and set the price. Usage-based billing needs a ledger underneath it, and that is
+				the part Exchequer does.
+			</p>
+			<a class="button" href="/cookbook/usage-credits/">Build it with Usage Credits</a>
 		</div>
 		<table class="balances">
 			<thead>
@@ -160,25 +114,6 @@ Idempotency-Key: 7c2e9a40-19d3-4f0e-8a86-52b1f8f1c7de`;
 				}
 			</tbody>
 		</table>
-	</section>
-
-	<section>
-		<div class="text">
-			<h2>Two calls to finish the run</h2>
-			<p>
-				Replace the held amounts with the real ones, then post. All six Entries are recorded together, or
-				none are. A posted Transaction cannot be changed; you correct it with a new one.
-			</p>
-			<p>
-				You meter the run and set the price. Usage-based billing needs a ledger underneath it, and that is
-				the part Exchequer does.
-			</p>
-			<a class="pill blue" href="/cookbook/usage-credits/">Build it with Usage Credits</a>
-		</div>
-		<div class="calls">
-			<Code code={request} lang="http" />
-			<Code code={post} lang="http" />
-		</div>
 	</section>
 </div>
 
@@ -216,11 +151,9 @@ Idempotency-Key: 7c2e9a40-19d3-4f0e-8a86-52b1f8f1c7de`;
 	.panel {
 		margin-inline: calc(-0.5 * var(--sl-content-pad-x));
 		padding: clamp(1.25rem, 4vw, 3rem);
-		border-radius: 1.5rem;
-		background: var(--exq-sheet);
-		box-shadow:
-			0 0 0 1px var(--sl-color-gray-5),
-			0 2rem 4rem -2rem color-mix(in srgb, var(--exq-shadow) 40%, transparent);
+		border-radius: var(--exq-radius);
+		background: var(--sl-color-black);
+		box-shadow: 0 0 0 1px var(--sl-color-gray-5);
 	}
 	@media (min-width: 80rem) {
 		.panel {
@@ -284,7 +217,7 @@ Idempotency-Key: 7c2e9a40-19d3-4f0e-8a86-52b1f8f1c7de`;
 		margin: 0 0 0.75rem;
 		line-height: 1.55;
 	}
-	.text .pill {
+	.text .button {
 		margin-top: 0.5rem;
 	}
 	.balances {
@@ -299,11 +232,6 @@ Idempotency-Key: 7c2e9a40-19d3-4f0e-8a86-52b1f8f1c7de`;
 	}
 	.balances thead th {
 		font-size: 1rem;
-	}
-	.calls {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.75rem;
 	}
 	@media (min-width: 60rem) {
 		section {
