@@ -15,10 +15,11 @@ Read only the documents relevant to the work:
 
 ## Repository map
 
-| Scope              | Source       | Required references                                   |
-| ------------------ | ------------ | ----------------------------------------------------- |
-| Ledger API         | `apps/api/`  | [ERD](./apps/api/docs/product/erd.md)                 |
-| Documentation site | `apps/docs/` | [CONTEXT.md](./CONTEXT.md) for all Ledger terminology |
+| Scope              | Source           | Required references                                                                          |
+| ------------------ | ---------------- | -------------------------------------------------------------------------------------------- |
+| Ledger API         | `apps/api/`      | [ERD](./apps/api/docs/product/erd.md)                                                        |
+| Documentation site | `apps/docs/`     | [CONTEXT.md](./CONTEXT.md) for all Ledger terminology                                        |
+| Load tests         | `apps/loadtest/` | [README](./apps/loadtest/README.md), [design](./docs/specs/2026-11-30-loadtest-k6/design.md) |
 
 ## Agent workflow
 

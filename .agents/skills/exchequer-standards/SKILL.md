@@ -22,10 +22,12 @@ authoritative for installed tools and current behavior.
 
 ## Architecture
 
-Exchequer is a pnpm monorepo with two applications:
+Exchequer is a pnpm monorepo with three applications:
 
 - `apps/api` provides the Ledger API.
 - `apps/docs` provides the public documentation site.
+- `apps/loadtest` runs k6 load tests against a deployed Ledger API. `src/k6` runs in k6, not
+  Node, and may import only k6 modules and `src/core`.
 
 The repository holds only the core ledger. Pricing, invoicing, billing and statements are built
 in a separate system on top of the ledger's API.
