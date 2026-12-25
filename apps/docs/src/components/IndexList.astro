@@ -1,0 +1,58 @@
+---
+interface Props {
+	items: { title: string; text: string; href: string }[];
+}
+const { items } = Astro.props;
+---
+
+<ul class="index not-content">
+	{
+		items.map(({ title, text, href }) => (
+			<li>
+				<a href={href}>
+					<strong>{title}</strong>
+					<span>{text}</span>
+				</a>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.index {
+		padding: 0;
+		list-style: none;
+		border-bottom: 1px solid var(--sl-color-gray-5);
+	}
+	li {
+		border-top: 1px solid var(--sl-color-gray-5);
+	}
+	a {
+		display: grid;
+		gap: 0.25rem 3.5rem;
+		margin-inline: -1rem;
+		padding: 1rem;
+		text-decoration: none;
+	}
+	strong {
+		font-size: 1.125rem;
+		font-weight: 400;
+		color: var(--sl-color-text-accent);
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.2em;
+	}
+	a:hover strong {
+		text-decoration-thickness: 2px;
+	}
+	span {
+		line-height: 1.5;
+		color: var(--sl-color-gray-2);
+	}
+	@media (min-width: 60rem) {
+		a {
+			grid-template-columns: 17rem minmax(0, 1fr);
+			align-items: baseline;
+		}
+	}
+</style>
