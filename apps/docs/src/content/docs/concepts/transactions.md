@@ -15,7 +15,7 @@ An Entry is one Debit or Credit Amount on one Account. An Entry has no lifecycle
 - **Asset**: select it with exactly one of `assetId` or `assetCode`. It must be the Asset of the Account, or the request fails.
 - **Optional metadata**: string key-value pairs.
 
-A Transaction has between 2 and 200 Entries, and may contain several Entries for the same Account. Every Entry inherits the Transaction's effective time (`effectiveAt`), which defaults to the time of the request.
+A Transaction may contain several Entries for the same Account. Every Entry inherits the Transaction's effective time (`effectiveAt`), which defaults to the time of the request.
 
 A Transaction can use more than one Asset. See [Ledgers and Assets](/concepts/ledgers-and-assets/) for how Amounts work.
 
@@ -40,7 +40,7 @@ A Transaction is created as `pending` or `posted`, and has one of three statuses
 The transitions are:
 
 - **Create** a Transaction as `pending` or as `posted`. A Transaction created as `posted` is Posted at once, and its `postedAt` equals its created time.
-- **Update** a Pending Transaction to replace its Entries, which must balance. An omitted `effectiveAt` keeps the current value, but an omitted description or metadata is cleared. Its status does not change.
+- **Update** a Pending Transaction to replace its Entries, which must balance. An omitted `effectiveAt` keeps the current value. Its status does not change.
 - **Post** a Pending Transaction. It becomes immutable, and `postedAt` records the time. Posting an already Posted Transaction returns it unchanged.
 - **Void** a Pending Transaction. It is retained with no effect on any Balance. Voiding an already Voided Transaction succeeds without change.
 
@@ -56,12 +56,8 @@ A Pending Transaction is different: update or void it freely until you post it.
 
 ## Settlement Transactions
 
-A Ledger Account Settlement generates its own Transaction. You cannot change that Transaction through the Transaction endpoints. They fail with a conflict, and the Settlement controls it.
-
-## Idempotency keys
-
-Creating, updating, posting and voiding a Transaction each need an `idempotency-key` header. Use a fresh UUID for each new action and reuse it only to retry that action.
+A Ledger Account Settlement generates its own Transaction. You cannot change that Transaction through the Transaction endpoints, and the Settlement controls it.
 
 The Balances that a Transaction moves are described in [Balances](/concepts/balances/).
 
-See [Ledger Transactions](/reference#tag/ledger-transactions) in the API reference.
+To create, update, post and void Transactions step by step, with request bodies, limits, errors and retries, see [Post Transactions](/guides/post-transactions/). See [Ledger Transactions](/reference#tag/ledger-transactions) in the API reference.

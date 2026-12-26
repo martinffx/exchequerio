@@ -23,7 +23,7 @@ A Category's members come from two kinds of link:
 - **Account links** add an Account to a Category. Linking an Account that is already linked has no further effect.
 - **Category links** nest a Category within a parent Category. A Category can have several parents.
 
-Categories form an acyclic graph. A link that would make a Category its own parent or its own ancestor is rejected with a `409` that is not retryable. A `409` marked retryable means the Category graph was busy, and the same request can be retried.
+Categories form an acyclic graph. A link that would make a Category its own parent or its own ancestor is rejected. Existing cycles are preserved, and balance reads count every reachable Account once.
 
 Unlinking removes only the link. The Account or Category remains, and the parent's balances stop including it.
 
@@ -48,6 +48,6 @@ The Category reports `pending`, `posted` and `availableBalance` for each Asset, 
 
 Take two USD Accounts in a debit-normal Category. Their Posted debits are `"15000"` and `"2500"`, and their Posted credits are `"5000"` and `"0"`. The Category reports Posted `debits` of `"17500"`, `credits` of `"5000"` and an `amount` of `"12500"`, which is 125.00 USD. See [Balances](/concepts/balances/) for the three Balances and [Ledgers and Assets](/concepts/ledgers-and-assets/) for Minor Units.
 
-To read a Category's balances, see [Category balances](/guides/category-balances/).
+To create a Category, link Accounts, nest Categories and read balances, with the errors and retry behavior of each step, see [Category balances](/guides/category-balances/).
 
 See [Ledger Account Categories](/reference#tag/ledger-account-categories) in the API reference.
