@@ -7,7 +7,7 @@ A customer tops up a wallet. A card processor pays out a week of sales. A broker
 
 Exchequer records those movements. It is an operational double-entry subledger for organizations with treasury operations, such as broker-dealers, fintechs, marketplaces and payment service providers. You post each movement through the API as a balanced Transaction, and Exchequer calculates the resulting balances.
 
-The name comes from the medieval English Exchequer, which was called after the chequered table where its officials counted money by moving counters.
+The name comes from the medieval English Exchequer, whose officials worked out what was owed by moving counters across a ruled cloth.
 
 ## What you build with
 

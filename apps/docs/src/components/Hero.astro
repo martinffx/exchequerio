@@ -1,328 +1,313 @@
 ---
-import { pieces, shape, table } from "./board";
 import { Code } from "@astrojs/starlight/components";
-import { balances, calls, rows, steps } from "./run";
+import { balances, calls, postings, steps } from "./run";
+import { sheet, show } from "./sheet";
 
 const { data } = Astro.locals.starlightRoute.entry;
 const { title = data.title, tagline, actions = [] } = data.hero ?? {};
 
-const count = (value: number) => value.toLocaleString("en");
-const names = { spend: "Acme can spend", held: "Held for this run", used: "Used" };
+const notes = [
+	"Acme has bought credits and used none, so all three agree.",
+	"Available falls at once, so nobody can spend the 800 twice. Posted waits for the run to finish.",
+	"The run used 640, so 160 are free to spend again. You earned 6.40, owe the model provider 2.10 and keep 4.30.",
+];
 
-const { bottom } = table;
-const pad = 16;
-const { rx, ry, edge } = shape;
-const n = (value: number) => Number(value.toFixed(3));
-const box = { width: 2 * rx, height: 2 * ry + edge };
-/** One band of a counter's side, from a height above its base down to another. */
-const band = (from: number, to: number) =>
-	`M${n(-rx)} ${n(-from)}V${n(-to)}A${n(rx)} ${n(ry)} 0 0 0 ${n(rx)} ${n(-to)}V${n(-from)}A${n(rx)} ${n(ry)} 0 0 1 ${n(-rx)} ${n(-from)}Z`;
+const runs = postings.map((pairs, i) => ({
+	...steps[i],
+	pending: steps[i].held > 0,
+	sheets: (["CREDIT", "USD"] as const).map((asset) => {
+		const side = (direction: "debit" | "credit") =>
+			pairs
+				.filter((pair) => pair.asset === asset)
+				.flatMap(({ amount, entries }) =>
+					entries
+						.filter((entry) => entry.direction === direction)
+						.map(({ account }) => ({ account, amount })),
+				);
+		return sheet(asset, side("debit"), side("credit"));
+	}),
+}));
 ---
 
 <div class="hero">
-	<div class="words">
+	<div class="intro">
 		<h1 id="_top" data-page-title set:html={title} />
-		{tagline && <p set:html={tagline} />}
-		<ul>
-			{
-				actions.map(({ text, link }, i) => (
-					<li>
-						<a class:list={["button", { plain: i > 0 }]} href={link}>
-							{text}
-						</a>
-					</li>
-				))
-			}
-		</ul>
-	</div>
-
-	<div class="table">
-		<div class="scene" style={`--bottom:${n(bottom)}`}>
-			<svg
-				class="wood"
-				aria-hidden="true"
-				viewBox={`${-pad} ${-pad} ${100 + 2 * pad} ${n(bottom + 2 * pad)}`}
-				style={`left:${-pad}cqw;top:${-pad}cqw;width:${100 + 2 * pad}cqw`}
-			>
-				<defs>
-					<linearGradient id="side" x1="0" y1="0" x2="0" y2="1">
-						<stop offset=".82" stop-color="#d5dadb"></stop>
-						<stop offset="1" stop-color="#a9b1b3"></stop>
-					</linearGradient>
-					<linearGradient id="hue" gradientUnits="userSpaceOnUse" x1="8" y1={n(bottom)} x2="88" y2="0">
-						<stop offset="0" stop-color="#0a5a3c"></stop>
-						<stop offset=".5" stop-color="#078080"></stop>
-						<stop offset="1" stop-color="#1f5fd0"></stop>
-					</linearGradient>
-					<filter id="spill" x="-30%" y="-100%" width="160%" height="300%">
-						<feGaussianBlur stdDeviation="2.6"></feGaussianBlur>
-					</filter>
-				</defs>
-				<ellipse class="ground" cx="50" cy={n(bottom + 1)} rx="43" ry="4" filter="url(#spill)"></ellipse>
-				<polygon fill="#7d8789" points={table.under}></polygon>
-				<polygon fill="url(#side)" points={table.side}></polygon>
-				<polygon fill="#f8f9f9" points={table.face}></polygon>
-				{table.squares.map(({ dark, points }) => <polygon class="square" fill={dark ? "url(#hue)" : "#e3e8e9"} points={points} />)}
-			</svg>
-			<div class="shadows" aria-hidden="true">
-				{pieces.map(({ shadow }) => <i style={shadow} />)}
-			</div>
-			<svg class="parts" width="0" height="0" aria-hidden="true">
-				<defs>
-					<linearGradient id="milled">
-						<stop offset="0" stop-color="#6f7777"></stop>
-						<stop offset=".22" stop-color="#f8f9f9"></stop>
-						<stop offset=".45" stop-color="#a0a8a8"></stop>
-						<stop offset=".7" stop-color="#dfe3e3"></stop>
-						<stop offset="1" stop-color="#535b5b"></stop>
-					</linearGradient>
-					<linearGradient id="silver" x1="0" y1="0" x2="1" y2="1">
-						<stop offset="0" stop-color="#ffffff"></stop>
-						<stop offset=".4" stop-color="#c9cfcf"></stop>
-						<stop offset=".55" stop-color="#f6f7f7"></stop>
-						<stop offset="1" stop-color="#99a2a2"></stop>
-					</linearGradient>
-				</defs>
-				<symbol id="counter" viewBox={`${n(-rx)} ${n(-ry - edge)} ${n(box.width)} ${n(box.height)}`}>
-					<path fill="url(#milled)" d={band(edge, 0)}></path>
-					<path fill="#2d3434" d={band(edge * 0.2, 0)}></path>
-					<ellipse fill="url(#silver)" cy={n(-edge)} rx={n(rx)} ry={n(ry)}></ellipse>
-					<ellipse
-						fill="none"
-						stroke="#6f7777"
-						stroke-width=".22"
-						cy={n(-edge)}
-						rx={n(rx * 0.86)}
-						ry={n(ry * 0.86)}></ellipse>
-					{/* Struck with the chequered mark. */}
-					<path
-						fill="#687070"
-						transform={`translate(0 ${n(-edge)}) scale(${n(rx * 0.29)} ${n(ry * 0.29)}) translate(-1.5 -1.5)`}
-						d="M0 0h1v1H0zM2 0h1v1H2zM1 1h1v1H1zM0 2h1v1H0zM2 2h1v1H2z"></path>
-				</symbol>
-			</svg>
-			<div
-				class="counters"
-				aria-hidden="true"
-				style={`--w:${n(box.width)}cqw;--h:${n(box.height)}cqw;--foot:${n(ry)}cqw`}
-			>
+		<div>
+			{tagline && <p set:html={tagline} />}
+			<ul>
 				{
-					pieces.map(({ counter }) => (
-						<i style={counter}>
-							<svg><use href="#counter" /></svg>
-						</i>
+					actions.map(({ text, link }, i) => (
+						<li>
+							<a class:list={{ button: i === 0 }} href={link}>
+								{text}
+							</a>
+						</li>
 					))
 				}
-			</div>
-			<div class="heads" aria-hidden="true">
-				{
-					table.columns.map(({ value, x, y }) => (
-						<span style={`left:${n(x)}cqw;top:${n(y)}cqw`}>{value.toLocaleString("en")}</span>
-					))
-				}
-			</div>
-			<dl>
-				{
-					table.rows.map(({ row, x, y }) => (
-						<div style={`--x:${n(x)};--y:${n(y)}`}>
-							<dt>{names[row]}</dt>
-							<dd>
-								{steps.map((step, i) => (
-									<span data-at={i}>{step[row].toLocaleString("en")}</span>
-								))}
-							</dd>
-						</div>
-					))
-				}
-			</dl>
+			</ul>
 		</div>
 	</div>
 
+	<div class="bar">
 		<fieldset>
-			<legend class="sr-only">Show Acme’s credits at each point in the run</legend>
+			<legend class="sr-only">Show the run at each step</legend>
 			{
-				steps.map(({ label }, i) => (
+				runs.map(({ label, pending }, i) => (
 					<label>
-						<input
-							type="radio"
-							name="run-step"
-							value={i}
-							checked={i === steps.length - 1}
-							autocomplete="off"
-						/>
+						<input type="radio" name="run-step" value={i} checked={pending} autocomplete="off" />
 						{label}
 					</label>
 				))
 			}
 		</fieldset>
-
-	<div class="request">
 		{
-			calls.map((step, i) => (
-				<div data-panel={i}>
-					{step.map((code) => (
-<Code code={code} lang="http" />
-))}
-				</div>
+			runs.map(({ pending }, i) => (
+				<p data-step={i}>
+					<b>{pending ? "Pending." : "Posted."}</b>{" "}
+					{pending ? "You can still change it." : "It can never change."}
+				</p>
 			))
 		}
 	</div>
 
-	<div class="result">
-		{
-			balances.map((lines, i) => (
-				<table data-panel={i}>
-					<caption>Acme’s credits, from the API</caption>
-					<thead>
-						<tr>
-							<th scope="col">Balance</th>
-							<th scope="col">Credits</th>
-							<th scope="col">Debits</th>
-							<th scope="col">Amount</th>
-						</tr>
-					</thead>
-					<tbody>
-						{lines.map(({ name, credits, debits, amount }) => (
-							<tr>
-								<th scope="row">{name}</th>
-								<td>{count(credits)}</td>
-								<td>{count(debits)}</td>
-								<td>{count(amount)}</td>
-							</tr>
+	{
+		runs.map(({ sheets, pending }, i) => (
+			<div data-step={i} class:list={["step", { pending }]}>
+				{sheets.map(({ asset, debits, credits, total }) => (
+					<div class:list={["level", asset === "USD" ? "money" : "units"]}>
+						{[debits, credits].map((lines, k) => (
+							<div class:list={["side", k ? "credit" : "debit"]} style={`grid-template-rows:${lines.map(({ amount }) => `minmax(0, ${amount}fr)`).join(" ")}`}>
+								{asset === "CREDIT" && <b class="name">{k ? "Credit" : "Debit"}</b>}
+								{lines.map(({ account, amount }) => (
+									<div
+										class:list={["entry", { slim: amount / total < 0.3 }]}
+									>
+										<span>{account}</span>
+										<strong>
+											{show(asset, amount)} <small>{asset === "USD" ? "USD" : "credits"}</small>
+										</strong>
+									</div>
+								))}
+							</div>
 						))}
-					</tbody>
-				</table>
-			))
-		}
-		<p>Every call also sends your token and a JSON content type.</p>
+					</div>
+				))}
+			</div>
+		))
+	}
+
+	<div class="proof">
+		<div>
+			<h2>Acme’s balance</h2>
+			{
+				balances.map((lines, i) => (
+					<div data-panel={i}>
+						<dl>
+							{lines.map(({ name, amount }) => (
+								<div>
+									<dt>{name}</dt>
+									<dd>{show("CREDIT", amount)}</dd>
+								</div>
+							))}
+						</dl>
+						<p>{notes[i]}</p>
+						<a href="/cookbook/usage-credits/">Build it with Usage Credits</a>
+					</div>
+				))
+			}
+		</div>
+		<div>
+			<h2>What you send</h2>
+			{
+				calls.map((step, i) => (
+					<div data-panel={i}>
+						{step.map((code) => (
+							<Code code={code} lang="http" />
+						))}
+					</div>
+				))
+			}
+		</div>
 	</div>
 </div>
 
-<script is:inline>
-	// Play the run once. Anything the reader does to it stops the playback.
-	(() => {
-		const inputs = [...document.querySelectorAll('input[name="run-step"]')];
-		if (!inputs.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-		inputs[0].checked = true;
-		const timers = [900, 2900].map((delay, i) =>
-			setTimeout(() => {
-				inputs[i + 1].checked = true;
-			}, delay),
-		);
-		const stop = () => {
-			for (const timer of timers) clearTimeout(timer);
-		};
-		for (const event of ["pointerdown", "keydown"]) addEventListener(event, stop, { once: true });
-	})();
-</script>
-
 <style>
-	/* Progress through the run, from 0 to 2. Each counter follows it on its own. */
-	@property --t {
-		syntax: "<number>";
-		inherits: false;
-		initial-value: 2;
+	.intro,
+	.bar,
+	.proof {
+		padding-inline: var(--sl-content-pad-x);
 	}
-
-	.hero {
+	.intro {
 		display: grid;
-		overflow-x: clip;
-		gap: 2rem 3rem;
-		max-width: 80rem;
-		margin-inline: auto;
-		padding: clamp(2rem, 4vw, 3.5rem) var(--sl-content-pad-x) 0;
-	}
-	.hero > * {
-		min-width: 0;
+		gap: 1.5rem 3rem;
+		padding-block: clamp(2rem, 4.5vw, 4rem) clamp(1.75rem, 3vw, 2.75rem);
 	}
 	h1 {
-		margin: 0 0 1.25rem;
-		font-size: clamp(2.25rem, 3.6vw, 3.25rem);
-		font-weight: 500;
-		line-height: 1.08;
-		letter-spacing: -0.035em;
-		color: var(--sl-color-white);
-		text-wrap: balance;
-	}
-	.words p {
-		max-width: 32rem;
 		margin: 0;
-		font-size: 1.125rem;
+		font-size: clamp(2.75rem, 7vw, 6rem);
+		font-weight: 600;
+		line-height: 0.98;
+		letter-spacing: -0.04em;
+		color: var(--sl-color-white);
+	}
+	.intro > div {
+		align-self: end;
+		max-width: 32rem;
+	}
+	p {
+		margin: 0;
 		line-height: 1.55;
-		color: var(--sl-color-gray-2);
 	}
 	ul {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.75rem;
-		margin: 1.75rem 0 0;
+		align-items: center;
+		gap: 0.75rem 1.5rem;
+		margin: 1.25rem 0 0;
 		padding: 0;
 		list-style: none;
 	}
-
-	.scene {
-		container-type: inline-size;
-		position: relative;
-		margin-top: 5rem;
-		aspect-ratio: 100 / var(--bottom);
+	a:not(.button) {
+		color: var(--sl-color-white);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.22em;
 	}
-	.parts,
-	.wood {
-		position: absolute;
-		pointer-events: none;
-	}
-	.ground {
-		fill: #0b1413;
-		opacity: 0.38;
+	a:not(.button):hover {
+		text-decoration-thickness: 3px;
 	}
 
-	/* The steps drive the coins, the calls and the balances. */
+	.bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.5rem 2rem;
+		padding-bottom: 1rem;
+	}
 	fieldset {
 		display: flex;
-		width: max-content;
-		max-width: 100%;
+		gap: clamp(1.125rem, 2vw, 1.75rem);
 		margin: 0;
-		padding: 0.1875rem;
+		padding: 0;
 		border: 0;
-		border-radius: var(--exq-radius);
-		background: var(--sl-color-gray-6);
 	}
 	label {
-		padding: 0.5rem 1.125rem;
-		border-radius: calc(var(--exq-radius) - 0.1875rem);
-		font-size: 0.9375rem;
-		font-weight: 500;
-		line-height: 1.4;
-		color: var(--sl-color-gray-2);
+		padding-block: 0.375rem;
+		border-bottom: 3px solid transparent;
+		font-size: clamp(1rem, 1.4vw, 1.1875rem);
+		font-weight: 600;
+		color: var(--sl-color-gray-3);
 		cursor: pointer;
 	}
 	label:hover {
 		color: var(--sl-color-white);
 	}
 	label:has(:checked) {
-		background: var(--sl-color-white);
-		color: var(--sl-color-black);
+		border-color: currentColor;
+		color: var(--sl-color-white);
 	}
 	label:has(:focus-visible) {
-		outline: 2px solid var(--sl-color-text-accent);
-		outline-offset: 2px;
+		outline: 3px solid var(--sl-color-white);
+		outline-offset: 3px;
 	}
 	input {
 		position: absolute;
-		appearance: none;
 		margin: 0;
-		outline: none;
+		opacity: 0;
+		pointer-events: none;
+	}
+	[data-step] {
+		display: none;
+	}
+	.hero:has(input[value="0"]:checked) [data-step="0"],
+	.hero:has(input[value="1"]:checked) [data-step="1"],
+	.hero:has(input[value="2"]:checked) [data-step="2"] {
+		display: block;
 	}
 
-	/* All three share one place, so nothing below moves when the step changes. */
-	.request,
-	.result {
+	/* Height is the amount. The gap between the sides is what is still pending. */
+	.level {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		margin-bottom: 4px;
+	}
+	.pending .level {
+		column-gap: clamp(1.25rem, 4vw, 3.5rem);
+	}
+	.units {
+		height: 8.5rem;
+	}
+	.money {
+		height: 16rem;
+	}
+	.side {
+		position: relative;
+		display: grid;
+		gap: 4px;
+		min-width: 0;
+		line-height: 1.25;
+	}
+	.debit {
+		color: var(--exq-on-debit);
+	}
+	.credit {
+		color: var(--exq-on-credit);
+	}
+	.entry {
+		display: flex;
+		flex-direction: column;
+		gap: 0.625rem;
+		min-height: 0;
+		padding: 1rem var(--sl-content-pad-x);
+	}
+	.debit .entry {
+		background: var(--exq-debit);
+	}
+	.credit .entry {
+		background: var(--exq-credit);
+	}
+	strong {
+		font-size: clamp(1.75rem, 5vw, 4.25rem);
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		line-height: 0.95;
+		letter-spacing: -0.035em;
+	}
+	small {
+		font-size: 1.0625rem;
+		letter-spacing: 0;
+	}
+	.slim {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		padding-block: 0;
+	}
+	.slim strong {
+		font-size: clamp(1.25rem, 3vw, 2.5rem);
+	}
+	.name {
+		position: absolute;
+		top: 1rem;
+		right: var(--sl-content-pad-x);
+		font-weight: 600;
+	}
+
+	.proof {
+		display: grid;
+		gap: 2.5rem 4rem;
+		padding-top: clamp(2rem, 4vw, 3.5rem);
+	}
+	/* The three steps share one place, so nothing below moves when the step changes. */
+	.proof > div {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		align-content: start;
+		gap: 1rem;
+		min-width: 0;
 	}
 	[data-panel] {
-		grid-area: 1 / 1;
+		grid-area: 2 / 1;
 		min-width: 0;
 		visibility: hidden;
 	}
@@ -331,212 +316,77 @@ const band = (from: number, to: number) =>
 	.hero:has(input[value="2"]:checked) [data-panel="2"] {
 		visibility: visible;
 	}
-	.request [data-panel] {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.5rem;
-		align-content: start;
-	}
-	.request :global(.expressive-code) {
-		--ec-codeFontSize: 0.75rem;
-	}
-	.result table {
-		width: 100%;
-		border-collapse: collapse;
-		font-variant-numeric: tabular-nums;
-	}
-	.result caption {
-		padding-bottom: 0.75rem;
-		text-align: start;
-		font-weight: 500;
-	}
-	.result :is(th, td) {
-		padding: 0.6875rem 0;
-		border-bottom: 1px solid var(--sl-color-gray-5);
-		text-align: end;
-		font-weight: 400;
-	}
-	.result th:first-child {
-		text-align: start;
-	}
-	.result thead th {
-		font-size: 0.875rem;
-		color: var(--sl-color-gray-3);
-	}
-	.result td:last-child {
-		font-weight: 600;
-	}
-	.result p {
-		margin: 1rem 0 0;
-		font-size: 0.875rem;
-		color: var(--sl-color-gray-3);
-	}
-
-	.shadows,
-	.counters {
-		position: absolute;
-		inset: 0;
-	}
-	/* One layer, so shadows that overlap do not add up. */
-	.shadows {
-		opacity: 0.42;
-	}
-	i {
-		--a: clamp(0, var(--t), 1);
-		--b: clamp(0, var(--t) - 1, 1);
-		--lift: calc(
-			4 * (var(--m1) * var(--a) * (1 - var(--a)) + var(--m2) * var(--b) * (1 - var(--b)))
-		);
-		--x: calc(var(--x0) + var(--x1) * var(--a) + var(--x2) * var(--b));
-		--y: calc(var(--y0) + var(--y1) * var(--a) + var(--y2) * var(--b));
-		--s: calc(var(--s0) + var(--s1) * var(--a) + var(--s2) * var(--b));
-		--o: calc(
-			var(--o0) + var(--o1) * clamp(0, var(--a) * 400, 1) + var(--o2) * clamp(0, var(--b) * 400, 1)
-		);
-		position: absolute;
-		display: block;
-	}
-	.counters i {
-		left: calc(var(--w) / -2);
-		top: calc(var(--foot) - var(--h));
-		width: var(--w);
-		height: var(--h);
-		z-index: calc(
-			var(--z0) + var(--z1) * var(--a) + var(--z2) * var(--b) + 100 * min(1, var(--lift) * 20)
-		);
-		opacity: var(--o);
-		transform-origin: 50% calc(var(--h) - var(--foot));
-		transform: translate(calc(var(--x) * 1cqw), calc((var(--y) - 13 * var(--lift)) * 1cqw))
-			scale(var(--s)) rotate(calc(-16deg * var(--lift))) scaleY(calc(1 - 0.45 * var(--lift)));
-	}
-	.counters svg {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		overflow: visible;
-	}
-	.shadows i {
-		left: -6cqw;
-		top: -3.7cqw;
-		width: 12cqw;
-		height: 7.4cqw;
-		border-radius: 50%;
-		background: radial-gradient(closest-side, #07110f 72%, transparent);
-		opacity: calc(var(--o) * (1 - 0.55 * var(--lift)));
-		transform: translate(
-				calc(var(--x) * 1cqw),
-				calc((var(--y) + 4 * var(--lift)) * 1cqw)
-			)
-			scale(calc(var(--s) * (1 + 0.25 * var(--lift))));
-	}
-	.hero:has(input[value="0"]:checked) i {
-		--t: 0;
-		--d: var(--d0);
-	}
-	.hero:has(input[value="1"]:checked) i {
-		--t: 1;
-		--d: var(--d1);
-	}
-	.hero:has(input[value="2"]:checked) i {
-		--t: 2;
-		--d: var(--d2);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		i {
-			transition: --t 1s cubic-bezier(0.45, 0, 0.2, 1) calc(var(--d) * 45ms);
-		}
-	}
-
-	.heads span {
-		position: absolute;
-		translate: -50% -50%;
-		font-size: clamp(0.6875rem, 2.5cqw, 1rem);
-		font-weight: 500;
-		color: #3f4a4c;
-	}
-	/* On phones the amounts sit in a row above the table. */
-	dl {
-		position: absolute;
-		inset: auto 0 calc(100% + 1rem);
-		display: grid;
-		grid-template-columns: repeat(3, auto);
-		justify-content: space-between;
+	h2 {
 		margin: 0;
-		white-space: nowrap;
+		color: var(--sl-color-white);
+		font-size: 1.375rem;
+		font-weight: 600;
+		line-height: 1.2;
 	}
-	dt {
-		font-size: 0.8125rem;
-		line-height: 1.3;
-		color: var(--sl-color-gray-2);
+	dl {
+		margin: 0;
+		border-top: 1px solid var(--sl-color-white);
+	}
+	dl div {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		padding-block: 0.5rem;
+		border-bottom: 1px solid var(--sl-color-gray-5);
 	}
 	dd {
 		margin: 0;
-		font-size: 1.25rem;
-		font-weight: 500;
+		font-size: 1.75rem;
+		font-weight: 600;
 		font-variant-numeric: tabular-nums;
 		line-height: 1.2;
+		letter-spacing: -0.02em;
+		color: var(--sl-color-white);
 	}
-	dd span {
-		display: none;
+	dl + p {
+		margin-block: 1rem;
 	}
-	.hero:has(input[value="0"]:checked) [data-at="0"],
-	.hero:has(input[value="1"]:checked) [data-at="1"],
-	.hero:has(input[value="2"]:checked) [data-at="2"] {
-		display: inline;
+	[data-panel] :global(.expressive-code + .expressive-code) {
+		margin-top: 0.5rem;
 	}
 
-	@media (min-width: 40rem) {
-		.scene {
-			width: calc(100% - 9rem);
-			max-width: 40rem;
-			margin: 1.5rem 0 0 auto;
+	@media (prefers-reduced-motion: no-preference) {
+		.step:not(.pending) .level {
+			animation: close 0.55s cubic-bezier(0.5, 0, 0.2, 1) 0.15s backwards;
 		}
-		/* The labels follow the slope of the table's side. */
-		dl {
-			position: static;
+		@keyframes close {
+			from {
+				column-gap: clamp(1.25rem, 4vw, 3.5rem);
+			}
 		}
-		dl > div {
-			position: absolute;
-			top: calc(var(--y) * 1cqw);
-			right: calc(100cqw - var(--x) * 1cqw + 1.25rem);
-			translate: 0 -50%;
-			text-align: end;
+	}
+	@media (min-width: 60rem) {
+		.intro {
+			grid-template-columns: 3fr 2fr;
 		}
-		dt {
+		.proof {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+		}
+	}
+	@media (max-width: 40rem) {
+		[data-panel] :global(.expressive-code) {
+			--ec-codeFontSize: 0.75rem;
+		}
+		.entry {
+			padding-block: 0.75rem;
+		}
+		.entry span {
 			font-size: 0.9375rem;
 		}
-		dd {
-			font-size: 1.75rem;
-			letter-spacing: -0.02em;
+		small {
+			display: block;
+			margin-top: 0.25rem;
 		}
-	}
-
-	@media (min-width: 64rem) {
-		.hero {
-			grid-template-columns: repeat(12, minmax(0, 1fr));
-			gap: 1.5rem 2rem;
+		.slim small {
+			display: none;
 		}
-		.words {
-			grid-column: 1 / 6;
-			align-self: center;
-		}
-		/* The labels hang into the gap beside the words. */
-		.table {
-			grid-column: 7 / -1;
-		}
-		.scene {
-			width: 100%;
-			max-width: none;
-		}
-		fieldset {
-			grid-column: 1 / -1;
-		}
-		.request {
-			grid-column: 1 / 9;
-		}
-		.result {
-			grid-column: 9 / -1;
+		.name {
+			inset: auto auto 0.625rem var(--sl-content-pad-x);
 		}
 	}
 </style>

@@ -1,14 +1,11 @@
-// Acme's agent run, shared by the counting table and the worked account on the home page.
-export const purchased = 10_000;
+// Acme's agent run, shown on the home page.
+const purchased = 10_000;
 
 export const steps = [
 	{ label: "10,000 bought", spend: 10_000, held: 0, used: 0 },
 	{ label: "800 held", spend: 9200, held: 800, used: 0 },
 	{ label: "640 used", spend: 9360, held: 0, used: 640 },
 ] as const;
-
-export const rows = ["spend", "held", "used"] as const;
-export const values = [1000, 100, 10] as const;
 
 for (const { label, spend, held, used } of steps) {
 	if (spend + held + used !== purchased)
@@ -60,7 +57,7 @@ const purchase: Pair[] = [
 ];
 
 /** The finished run: what was used, what it earned and what the model cost. */
-export const finished: Pair[] = [
+const finished: Pair[] = [
 	...spend(used),
 	{
 		asset: "USD",
@@ -72,11 +69,14 @@ export const finished: Pair[] = [
 	},
 ];
 
+/** The Entries the Ledger holds for each step. */
+export const postings = [purchase, spend(held), finished];
+
 const body = (fields: string[], pairs: Pair[]) => {
 	const lines = pairs.flatMap(({ asset, amount, entries }) =>
 		entries.map(
 			({ id, direction }) =>
-				`    { "accountId": "${id}", "direction": "${direction}", "amount": "${amount}", "assetCode": "${asset}" }`
+				`    { "direction": "${direction}", "amount": "${amount}", "assetCode": "${asset}", "accountId": "${id}" }`
 		)
 	);
 	return `{
@@ -112,18 +112,12 @@ Idempotency-Key: $POST_KEY`,
 	],
 ];
 
-const line = (name: string, debits: number) => ({
-	name,
-	credits: purchased,
-	debits,
-	amount: purchased - debits,
-});
-
-/** Acme's Credits Account at each step, as the API returns it. */
-export const balances = steps.map(step => {
-	const all = step.used + step.held;
-	return [line("Available", all), line("Pending", all), line("Posted", step.used)];
-});
+/** Acme's Credits Account at each step, as the API reports it. */
+export const balances = steps.map(({ held, used }) => [
+	{ name: "Available", amount: purchased - used - held },
+	{ name: "Pending", amount: purchased - used - held },
+	{ name: "Posted", amount: purchased - used },
+]);
 
 for (const [i, step] of steps.entries()) {
 	if (balances[i][0].amount !== step.spend)

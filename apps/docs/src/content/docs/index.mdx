@@ -4,8 +4,8 @@ description: An operational double-entry subledger for organizations with treasu
 template: splash
 next: false
 hero:
- title: Know what you hold, what you owe and what is still pending.
- tagline: Exchequer is a double-entry ledger with an HTTP API. Follow one AI agent run, from the credits a customer bought to the credits it used.
+ title: Both sides, always level.
+ tagline: Exchequer is a double-entry ledger with an HTTP API. It records what you have, what you owe and what is still pending. Here, your customer Acme pays for an AI agent run with prepaid credits.
  actions:
   - text: Run the Quickstart
     link: /quickstart/
@@ -13,21 +13,15 @@ hero:
     link: /reference
 ---
 
+import FeeSplit from "../../components/FeeSplit.astro";
 import IndexList from "../../components/IndexList.astro";
-import WorkedRun from "../../components/WorkedRun.astro";
 
-<WorkedRun />
+<FeeSplit />
 
-## Other businesses, worked through
+## More businesses, worked through
 
 <IndexList
 	items={[
-		{
-			title: "Marketplace payouts",
-			text:
-				"Split a sale between the seller and your commission, refund part of it, then pay the seller.",
-			href: "/cookbook/marketplace-payouts/",
-		},
 		{
 			title: "Digital wallet",
 			text: "Top-ups, transfers with a fee and withdrawals, reconciled to the bank.",
