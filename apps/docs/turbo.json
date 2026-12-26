@@ -4,6 +4,13 @@
 	"tasks": {
 		"build": {
 			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/api/openapi.json"]
+		},
+		// Each of these syncs Astro's content store through the same temp file, so they run in turn.
+		"types": {
+			"dependsOn": ["build"]
+		},
+		"lint": {
+			"dependsOn": ["types"]
 		}
 	}
 }
