@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.2",
-    "@fontsource-variable/ibm-plex-sans": "^5.3.1",
+    "@fontsource-variable/familjen-grotesk": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@scalar/astro": "^0.4.44",
     "astro": "^7.4.13",

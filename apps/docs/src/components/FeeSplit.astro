@@ -1,0 +1,206 @@
+---
+import { sheet, show, type Line } from "./sheet";
+
+const sale = sheet(
+	"USD",
+	[
+		{ account: "Processor Clearing", amount: 9680 },
+		{ account: "Interchange", amount: 180 },
+		{ account: "Card network fee", amount: 20 },
+		{ account: "Processor markup", amount: 120 },
+	],
+	[
+		{ account: "Seller Payable, Ana", amount: 9000 },
+		{ account: "Commission, 12% of first 50.00", amount: 600 },
+		{ account: "Commission, 8% of next 50.00", amount: 400 },
+	],
+);
+
+const tall = 400;
+const gap = 3;
+const place = (lines: Line[]) => {
+	const room = tall - gap * (lines.length - 1);
+	// The smallest fee needs 2px to be seen. The largest block gives up the difference.
+	const heights = lines.map(({ amount }) => Math.max(2, (amount / sale.total) * room));
+	heights[heights.indexOf(Math.max(...heights))] -= heights.reduce((a, b) => a + b, 0) - room;
+	let top = 0;
+	const blocks = lines.map((line, i) => {
+		const height = heights[i];
+		const block = { ...line, top, height, point: height > 60 ? top + 20 : top + height / 2 };
+		top += height + gap;
+		return block;
+	});
+	// Labels keep 30px apart, working up from the bottom.
+	let floor = tall + 14;
+	return blocks
+		.toReversed()
+		.map((block) => {
+			const label = Math.min(block.point, floor);
+			floor = label - 30;
+			return { ...block, label };
+		})
+		.toReversed();
+};
+const sides = [
+	{ side: "debit", blocks: place(sale.debits) },
+	{ side: "credit", blocks: place(sale.credits) },
+];
+---
+
+<div class="not-content">
+	<div class="head">
+		<h2>One sale, three processor fees, two commission tiers</h2>
+		<div>
+			<p>
+				A buyer pays 100.00. The processor passes on 96.80 after its fees, you owe Ana 90.00, and your
+				commission has two tiers. Both sides still come to 100.00.
+			</p>
+			<a href="/cookbook/marketplace-payouts/">Build it with Marketplace Payouts</a>
+		</div>
+	</div>
+	<div class="fees">
+		{
+			sides.map(({ side, blocks }) => (
+				<div class={side}>
+					<ul aria-label={side === "debit" ? "Debits" : "Credits"}>
+						{blocks.map(({ account, amount, label }) => (
+							<li style={`top:${label}px`}>
+								{account} <b>{show("USD", amount)}</b>
+							</li>
+						))}
+					</ul>
+					<svg viewBox={`0 0 40 ${tall + 20}`} aria-hidden="true">
+						{blocks.map(({ point, label }) => (
+							<path d={side === "debit" ? `M2 ${label}L38 ${point}` : `M38 ${label}L2 ${point}`} />
+						))}
+					</svg>
+					<div class="stack" style={`height:${tall}px`}>
+						{blocks.map(({ top, height }) => (
+							<i style={`top:${top}px;height:${height}px`} />
+						))}
+					</div>
+				</div>
+			))
+		}
+	</div>
+</div>
+
+<style>
+	.head {
+		display: grid;
+		gap: 1rem 3rem;
+		margin-bottom: 2rem;
+	}
+	h2 {
+		color: var(--sl-color-white);
+		font-size: clamp(1.75rem, 3vw, 2.625rem);
+		font-weight: 600;
+		line-height: 1.08;
+	}
+	p {
+		max-width: 34rem;
+		margin-bottom: 0.75rem;
+	}
+	a {
+		color: var(--sl-color-white);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.22em;
+	}
+	a:hover {
+		text-decoration-thickness: 3px;
+	}
+	.fees {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+	}
+	.fees > div {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1.15fr);
+	}
+	.fees > .credit {
+		grid-template-columns: minmax(0, 1.15fr) 40px minmax(0, 1fr);
+	}
+	.credit .stack {
+		order: -2;
+	}
+	.credit svg {
+		order: -1;
+	}
+	ul {
+		position: relative;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	li {
+		position: absolute;
+		translate: 0 -50%;
+		line-height: 1.2;
+	}
+	.debit li {
+		right: 0.25rem;
+		text-align: end;
+	}
+	.credit li {
+		left: 0.25rem;
+	}
+	b {
+		margin-inline-start: 0.35rem;
+		font-variant-numeric: tabular-nums;
+		color: var(--sl-color-white);
+	}
+	svg {
+		width: 40px;
+		height: 420px;
+	}
+	path {
+		fill: none;
+		stroke: var(--sl-color-gray-3);
+	}
+	.stack {
+		position: relative;
+	}
+	i {
+		position: absolute;
+		inset-inline: 0;
+		background: var(--exq-debit);
+	}
+	.credit i {
+		background: var(--exq-credit);
+	}
+
+	@media (min-width: 60rem) {
+		.head {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+	/* Without room beside the columns, the names go under them. */
+	@media (max-width: 56rem) {
+		.fees > div {
+			display: flex;
+			flex-direction: column-reverse;
+			justify-content: flex-end;
+		}
+		.fees .stack {
+			flex: none;
+			order: 0;
+		}
+		svg {
+			display: none;
+		}
+		ul {
+			margin-top: 0.75rem;
+		}
+		li {
+			position: static;
+			translate: none;
+			padding: 0.25rem 0.75rem 0.25rem 0;
+			font-size: 0.9375rem;
+			text-align: start !important;
+		}
+		b {
+			display: block;
+			margin: 0;
+		}
+	}
+</style>
