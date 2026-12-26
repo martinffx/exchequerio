@@ -175,6 +175,11 @@ None. No schema, migration, job-payload or persisted-format change. The trace co
 - The B3 normaliser is removed. Effect validates the B3 format, but all-zero B3 ids are continued and 64-bit ids are not padded, so the problem and log `traceId` is 16 characters while the exported id is padded to 32. Recorded as a `review-decision` in `apps/api/src/lib/errors.ts`.
 - Request and response headers are no longer recorded on server spans (`TracerHeaderFilter` default). Recorded as a `review-decision` in `apps/api/src/server.ts`.
 
+## Accepted changes (Effect 4.2 review)
+
+- `@effect/sql-pg` creates a `sql.connect` client span for each new Postgres connection. Existing span names are unchanged.
+- `Otlp.layerFromConfig` reads `OTEL_TRACES_SAMPLER` and `OTEL_TRACES_SAMPLER_ARG`. Unset, sampling is unchanged. An unsupported value such as `jaeger_remote` fails the telemetry layer, and so startup.
+
 ## Open Questions
 
 None.
