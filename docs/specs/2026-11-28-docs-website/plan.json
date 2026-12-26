@@ -933,7 +933,7 @@
             "apps/api/src/domains/ledgers/accounts/categories/LedgerAccountCategoryService.ts",
             "apps/docs/src/content/docs/guides/category-balances.md"
           ],
-          "description": "Rewrite the moved page: create, link Accounts, nest Categories, read balances, cycle and retry behavior, with real request and response bodies.",
+          "description": "Rewrite the moved page: create, link Accounts, nest Categories, read balances, cycle and retry behavior, with real request and response bodies. Move operational detail (limits, failure lists, webhook verification) from the concept page into this guide; the concept page keeps the model and links to the guide (P3 review, accepted 2026-12-03).",
           "files": {
             "reuse": [
               "apps/api/src/domains/ledgers/accounts/categories/LedgerAccountCategoryService.ts",
@@ -969,7 +969,7 @@
             "apps/api/src/domains/ledgers/transactions/LedgerTransactionService.ts",
             "apps/api/src/domains/ledgers/transactions/LedgerTransaction.ts"
           ],
-          "description": "Create Pending or Posted, replace, post, void; multi-Asset balancing; corrections as new Transactions. Add the guide link to the Transactions concept page.",
+          "description": "Create Pending or Posted, replace, post, void; multi-Asset balancing; corrections as new Transactions. Add the guide link to the Transactions concept page. Move operational detail (limits, failure lists, webhook verification) from the concept page into this guide; the concept page keeps the model and links to the guide (P3 review, accepted 2026-12-03).",
           "files": {
             "reuse": [
               "apps/api/src/domains/ledgers/transactions/LedgerTransactionService.ts",
@@ -1006,7 +1006,7 @@
             "apps/api/src/domains/ledgers/settlements/LedgerAccountSettlementService.ts",
             "apps/api/src/domains/ledgers/settlements/LedgerAccountSettlementEntity.ts"
           ],
-          "description": "Automatic versus drafting selection, netting, allowEitherDirection, lifecycle and voiding. Add the guide link to the Settlements concept page.",
+          "description": "Automatic versus drafting selection, netting, allowEitherDirection, lifecycle and voiding. Add the guide link to the Settlements concept page. Move operational detail (limits, failure lists, webhook verification) from the concept page into this guide; the concept page keeps the model and links to the guide (P3 review, accepted 2026-12-03).",
           "files": {
             "reuse": [
               "apps/api/src/domains/ledgers/settlements/LedgerAccountSettlementService.ts",
@@ -1043,7 +1043,7 @@
             "apps/api/docs/product/balance-monitors.md",
             "apps/api/src/domains/ledgers/accounts/balance-monitors/LedgerAccountBalanceMonitorService.ts"
           ],
-          "description": "Alert conditions, crossing semantics and baselines, webhook payload, Standard Webhooks signature verification and retries, ported from the public sections of the product doc. Add the guide link to the Balance Monitors concept page.",
+          "description": "Alert conditions, crossing semantics and baselines, webhook payload, Standard Webhooks signature verification and retries, ported from the public sections of the product doc. Add the guide link to the Balance Monitors concept page. Move operational detail (limits, failure lists, webhook verification) from the concept page into this guide; the concept page keeps the model and links to the guide (P3 review, accepted 2026-12-03).",
           "files": {
             "reuse": [
               "apps/api/docs/product/balance-monitors.md",
