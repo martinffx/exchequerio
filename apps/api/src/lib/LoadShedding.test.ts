@@ -53,6 +53,12 @@ describe("shedLoad", () => {
 		expect(body).toMatchObject({ type: "SERVICE_UNAVAILABLE", retryable: true });
 	});
 
+	it("renders the shed 503 as application/problem+json", async () => {
+		const res = await run(true).response;
+		expect(res.headers["content-type"]).toContain("application/problem+json");
+		expect(res.headers["retry-after"]).toBe("50");
+	});
+
 	it("returns the handler's response unchanged when not overloaded", async () => {
 		const { handled, handler, response } = run(false);
 		const res = await response;

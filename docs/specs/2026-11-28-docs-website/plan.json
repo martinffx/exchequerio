@@ -1,0 +1,1220 @@
+{
+  "feature": "docs-website",
+  "spec": "docs/specs/2026-11-28-docs-website/design.md",
+  "goal": "Publish a Starlight documentation site with a Scalar API reference generated from a complete, CI-guarded OpenAPI contract, plus concept, guide and Cookbook content, deployed to Cloudflare Pages.",
+  "preserved_behavior": [
+    "Routes, request and response bodies, status codes, retry-after and rate-limit headers, identifiers, authentication, idempotency, persistence and time handling are unchanged",
+    "Swagger UI at /docs and the document at /docs/json keep working; /docs/json equals the committed apps/api/openapi.json",
+    "The only API changes are the application/problem+json Content-Type on every problem, the richer OpenAPI document, and 400 decode-error detail text that names the schema identifier (for example \"Expected LedgerCreateRequest\" instead of \"Expected object\"; accepted 2026-12-02)",
+    "pnpm run ci remains the single CI gate and stays green on every commit; the docs build never compiles the API"
+  ],
+  "guarantees": [
+    "CI fails when the committed spec is stale, when an operation lacks a description or examples, or when an emitted example does not decode",
+    "The docs build fails on a broken internal link"
+  ],
+  "acceptable_failures": [
+    "An example that decodes but is wrong in meaning is left to review",
+    "Scalar /reference# anchors are client-side and not validated; guides link only to tag-level anchors",
+    "Fork PRs, Dependabot PRs and stacked PRs not yet targeting main get no CI preview; stacked PRs rely on local pnpm run ci until retargeted",
+    "A newer push to main may cancel an in-progress production deploy; the next run redeploys",
+    "A Cloudflare outage turns the main run red after tests pass",
+    "The site follows main, so the reference can describe unreleased API"
+  ],
+  "phases": [
+    {
+      "id": "P1",
+      "name": "API contract (PR 1)",
+      "tasks": [
+        {
+          "id": "T1",
+          "name": "Serve and declare every problem as application/problem+json",
+          "depends_on": [],
+          "inputs": [
+            "design.md API Design §1",
+            "apps/api/src/lib/ApiContract.ts problemBody and problemResponse",
+            "apps/api/src/server.ts:140-250",
+            "apps/api/src/lib/LoadShedding.ts",
+            "HttpApiSchema.asJson({ contentType }) in effect 4.0.0-rc.112; encodeToWithHeaders carries the encoding to runtime and OpenAPI, including middleware-declared errors"
+          ],
+          "description": "Pipe problemBody through HttpApiSchema.asJson({ contentType: \"application/problem+json\" }) so declared errors (including Authentication 401/403, RateLimit 429 and SchemaErrorTransform 400) carry it in OpenAPI and at runtime. Make problemResponse set the same Content-Type so defects, unknown routes, body-limit 500 and load-shedding 503 match. Export the problem body schemas for the T3 decode test. Bodies, statuses and headers otherwise unchanged.",
+          "files": {
+            "reuse": [
+              "apps/api/src/server.ts",
+              "apps/api/src/lib/LoadShedding.ts"
+            ],
+            "create": [],
+            "modify": [
+              "apps/api/src/lib/ApiContract.ts",
+              "apps/api/src/ServerRoutes.test.ts",
+              "apps/api/src/lib/LoadShedding.test.ts",
+              "apps/api/src/domains/organizations/OrganizationRoutes.test.ts",
+              "apps/api/src/domains/assets/AssetRoutes.test.ts",
+              "apps/api/src/domains/ledgers/LedgerRoutes.test.ts",
+              "apps/api/src/domains/ledgers/accounts/AccountRoutes.test.ts",
+              "apps/api/src/domains/ledgers/transactions/LedgerTransactionRoutes.test.ts",
+              "apps/api/src/domains/ledgers/settlements/LedgerAccountSettlementRoutes.test.ts",
+              "apps/api/src/domains/ledgers/accounts/categories/LedgerAccountCategoryRoutes.test.ts",
+              "apps/api/src/domains/ledgers/accounts/balance-monitors/LedgerAccountBalanceMonitorRoutes.test.ts",
+              "apps/api/src/domains/ledgers/accounts/statements/LedgerAccountStatementRoutes.test.ts",
+              "apps/api/src/domains/ledgers/settlements/__snapshots__/LedgerAccountSettlementRoutes.test.ts.snap",
+              "apps/api/src/domains/ledgers/accounts/categories/__snapshots__/LedgerAccountCategoryRoutes.test.ts.snap",
+              "apps/api/src/domains/ledgers/accounts/balance-monitors/__snapshots__/LedgerAccountBalanceMonitorRoutes.test.ts.snap",
+              "apps/api/src/domains/ledgers/accounts/statements/__snapshots__/LedgerAccountStatementRoutes.test.ts.snap"
+            ],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "ServerRoutes: 400 decode error, 401 missing token, 403 wrong role, 404 unknown route, declared 404, 409, 429 and 500 defect each return content-type application/problem+json with an unchanged body",
+              "LoadShedding: shed 503 returns application/problem+json with retry-after unchanged",
+              "OpenAPI: every 4xx/5xx response content key is application/problem+json"
+            ],
+            "acceptance": [
+              "pnpm --filter=@exchequerio/api test passes",
+              "Snapshot diffs change only media-type keys"
+            ]
+          }
+        },
+        {
+          "id": "T2",
+          "name": "Generate a deterministic committed OpenAPI document guarded against staleness",
+          "depends_on": [
+            "T1"
+          ],
+          "inputs": [
+            "design.md Architecture §1 Generator",
+            "apps/api/src/api.ts OpenApi.annotations",
+            "apps/api/src/server.ts:295 openapiPath /docs/json",
+            ".oxfmtrc.json"
+          ],
+          "description": "Declare the server as { url: \"{baseUrl}\", variables: { baseUrl: { default: \"http://localhost:3000\" } } } in api.ts. Add pure openApiDocument(): string returning OpenApi.fromApi(LedgerApi) as 2-space JSON with a trailing newline, a scripts/openapi-gen.ts writer and an openapi:gen package script run with tsx. Commit apps/api/openapi.json and add it to the root oxfmt ignorePatterns. Add OpenApiDocument.test.ts with (a) committed equals generated, failing with a message naming pnpm --filter=@exchequerio/api openapi:gen, and (d) the /docs/json body deep-equals the generated document. Update any route test or snapshot asserting the old server entry.",
+          "files": {
+            "reuse": [
+              "apps/api/src/api.ts LedgerApi",
+              "apps/api/src/lib/testing.ts"
+            ],
+            "create": [
+              "apps/api/src/openapi/document.ts",
+              "apps/api/scripts/openapi-gen.ts",
+              "apps/api/openapi.json",
+              "apps/api/src/openapi/OpenApiDocument.test.ts"
+            ],
+            "modify": [
+              "apps/api/src/api.ts",
+              "apps/api/package.json",
+              ".oxfmtrc.json",
+              ".oxlintrc.json",
+              "apps/api/src/ServerRoutes.test.ts"
+            ],
+            "delete": []
+          },
+          "new_abstractions": [
+            {
+              "name": "openApiDocument",
+              "requirement": "US-6: one deterministic serialization of the contract for the committed file and its staleness check",
+              "consumers": [
+                "apps/api/scripts/openapi-gen.ts",
+                "apps/api/src/openapi/OpenApiDocument.test.ts"
+              ]
+            }
+          ],
+          "validation": {
+            "tests": [
+              "committed openapi.json equals openApiDocument()",
+              "GET /docs/json deep-equals the generated document",
+              "servers[0] is {baseUrl} with default http://localhost:3000"
+            ],
+            "acceptance": [
+              "Changing an operation summary without regenerating fails the test and the message names the openapi:gen command",
+              "pnpm run ci passes"
+            ]
+          }
+        },
+        {
+          "id": "T3",
+          "name": "Check operation coverage and example validity, with shared and problem examples",
+          "depends_on": [
+            "T2"
+          ],
+          "inputs": [
+            "apps/api/src/lib/amounts.ts",
+            "apps/api/src/lib/schema.ts",
+            "apps/api/src/lib/AssetSchema.ts",
+            "apps/api/src/lib/ListQuery.ts",
+            "apps/api/src/lib/IdempotencySchema.ts",
+            "Problem body schemas exported from ApiContract.ts in T1",
+            "HttpApi.reflect and HttpApiEndpoint.getPayloadSchemas; Schema.decodeUnknownExit"
+          ],
+          "description": "Add descriptions and examples to shared schemas (Amount, DateTimeString, metadata, Asset selector and summary, list query, idempotency header) and a realistic example to each problem body. Extend OpenApiDocument.test.ts with per-operation cases found by reflecting over LedgerApi: (b) in the generated document, resolving $refs through components.schemas, the operation has a description and its request body (if any), success body (unless 204) and every error response carry examples; (c) every emitted example decodes with Schema.decodeUnknownExit against its payload, success or problem body schema. Add separate cases for shared field-level examples. Skip operations in an explicit pendingGroups set that starts with all nine groups, so every commit stays green. Regenerate openapi.json and update problem-schema assertions that now resolve through $ref.",
+          "files": {
+            "reuse": [
+              "apps/api/src/lib/ApiContract.ts"
+            ],
+            "create": [],
+            "modify": [
+              "apps/api/src/lib/amounts.ts",
+              "apps/api/src/lib/schema.ts",
+              "apps/api/src/lib/AssetSchema.ts",
+              "apps/api/src/lib/ListQuery.ts",
+              "apps/api/src/lib/IdempotencySchema.ts",
+              "apps/api/src/lib/ApiContract.ts",
+              "apps/api/src/openapi/OpenApiDocument.test.ts",
+              "apps/api/openapi.json",
+              "apps/api/src/domains/organizations/OrganizationRoutes.test.ts"
+            ],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "(b) and (c) pass for every problem response",
+              "Shared field-level examples decode against their schemas",
+              "Removing a group from pendingGroups fails with test names <group>.<endpoint> until that group is annotated"
+            ],
+            "acceptance": [
+              "pnpm --filter=@exchequerio/api test passes",
+              "pendingGroups lists all nine groups"
+            ]
+          }
+        },
+        {
+          "id": "T4",
+          "name": "Annotate Organizations (5 operations) and remove it from pendingGroups",
+          "depends_on": [
+            "T3"
+          ],
+          "inputs": [
+            "CONTEXT.md terms and capitalization",
+            "OpenApiDocument.test.ts coverage and decode tests from T3"
+          ],
+          "description": "Add a schema identifier to every Organizations request and response body, field descriptions in CONTEXT.md terms, examples on request and success bodies and on the group's TypeID schemas, and a real operation description in place of each describedOperation echo.  Keep examples mutually consistent (TypeID prefixes, Asset scale against Amount, balanced Entries) and JSON-serializable (no undefined values; they are dropped silently). Remove the group from pendingGroups, regenerate openapi.json with openapi:gen, and update the group's route test and snapshot assertions to resolve schemas through components.schemas. Runs after the previous group task because every group task regenerates the single committed openapi.json.",
+          "files": {
+            "reuse": [
+              "apps/api/src/lib/ApiContract.ts"
+            ],
+            "create": [],
+            "modify": [
+              "apps/api/src/domains/organizations/OrganizationApi.ts",
+              "apps/api/src/domains/organizations/OrganizationSchema.ts",
+              "apps/api/src/openapi/OpenApiDocument.test.ts",
+              "apps/api/openapi.json",
+              "apps/api/src/domains/organizations/OrganizationRoutes.test.ts"
+            ],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "OpenApiDocument.test.ts (b) passes for every Organizations operation: description and examples on request, success and error bodies",
+              "OpenApiDocument.test.ts (c) every emitted Organizations example decodes against its schema",
+              "Staleness test (a) passes after regeneration",
+              "Organizations route tests pass with component lookups"
+            ],
+            "acceptance": [
+              "Organizations is absent from pendingGroups",
+              "pnpm --filter=@exchequerio/api test passes",
+              "No route, body or status behavior changes"
+            ]
+          }
+        },
+        {
+          "id": "T5",
+          "name": "Annotate Assets (5 operations) and remove it from pendingGroups",
+          "depends_on": [
+            "T4"
+          ],
+          "inputs": [
+            "CONTEXT.md terms and capitalization",
+            "OpenApiDocument.test.ts coverage and decode tests from T3",
+            "CONTEXT.md Asset, Asset Code, Minor Unit"
+          ],
+          "description": "Add a schema identifier to every Assets request and response body, field descriptions in CONTEXT.md terms, examples on request and success bodies and on the group's TypeID schemas, and a real operation description in place of each describedOperation echo. Examples show Asset Code and the Minor Unit exponent. Keep examples mutually consistent (TypeID prefixes, Asset scale against Amount, balanced Entries) and JSON-serializable (no undefined values; they are dropped silently). Remove the group from pendingGroups, regenerate openapi.json with openapi:gen, and update the group's route test and snapshot assertions to resolve schemas through components.schemas. Runs after the previous group task because every group task regenerates the single committed openapi.json.",
+          "files": {
+            "reuse": [
+              "apps/api/src/lib/ApiContract.ts"
+            ],
+            "create": [],
+            "modify": [
+              "apps/api/src/domains/assets/AssetApi.ts",
+              "apps/api/src/domains/assets/AssetSchema.ts",
+              "apps/api/src/openapi/OpenApiDocument.test.ts",
+              "apps/api/openapi.json",
+              "apps/api/src/domains/assets/AssetRoutes.test.ts"
+            ],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "OpenApiDocument.test.ts (b) passes for every Assets operation: description and examples on request, success and error bodies",
+              "OpenApiDocument.test.ts (c) every emitted Assets example decodes against its schema",
+              "Staleness test (a) passes after regeneration",
+              "Assets route tests pass with component lookups"
+            ],
+            "acceptance": [
+              "Assets is absent from pendingGroups",
+              "pnpm --filter=@exchequerio/api test passes",
+              "No route, body or status behavior changes"
+            ]
+          }
+        },
+        {
+          "id": "T6",
+          "name": "Annotate Ledgers and Accounts (10 operations) and remove it from pendingGroups",
+          "depends_on": [
+            "T5"
+          ],
+          "inputs": [
+            "CONTEXT.md terms and capitalization",
+            "OpenApiDocument.test.ts coverage and decode tests from T3",
+            "CONTEXT.md Ledger, Account, Normal Balance, Posted/Pending/Available balances"
+          ],
+          "description": "Add a schema identifier to every Ledgers and Accounts request and response body, field descriptions in CONTEXT.md terms, examples on request and success bodies and on the group's TypeID schemas, and a real operation description in place of each describedOperation echo. Account examples show Normal Balance and balances. Keep examples mutually consistent (TypeID prefixes, Asset scale against Amount, balanced Entries) and JSON-serializable (no undefined values; they are dropped silently). Remove the group from pendingGroups, regenerate openapi.json with openapi:gen, and update the group's route test and snapshot assertions to resolve schemas through components.schemas. Runs after the previous group task because every group task regenerates the single committed openapi.json.",
+          "files": {
+            "reuse": [
+              "apps/api/src/lib/ApiContract.ts"
+            ],
+            "create": [],
+            "modify": [
+              "apps/api/src/domains/ledgers/LedgerApi.ts",
+              "apps/api/src/domains/ledgers/LedgerSchema.ts",
+              "apps/api/src/domains/ledgers/accounts/AccountApi.ts",
+              "apps/api/src/domains/ledgers/accounts/AccountSchema.ts",
+              "apps/api/src/openapi/OpenApiDocument.test.ts",
+              "apps/api/openapi.json",
+              "apps/api/src/domains/ledgers/LedgerRoutes.test.ts",
+              "apps/api/src/domains/ledgers/accounts/AccountRoutes.test.ts"
+            ],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "OpenApiDocument.test.ts (b) passes for every Ledgers and Accounts operation: description and examples on request, success and error bodies",
+              "OpenApiDocument.test.ts (c) every emitted Ledgers and Accounts example decodes against its schema",
+              "Staleness test (a) passes after regeneration",
+              "Ledgers and Accounts route tests pass with component lookups"
+            ],
+            "acceptance": [
+              "Ledgers and Accounts is absent from pendingGroups",
+              "pnpm --filter=@exchequerio/api test passes",
+              "No route, body or status behavior changes"
+            ]
+          }
+        },
+        {
+          "id": "T7",
+          "name": "Annotate Transactions (6 operations) and remove it from pendingGroups",
+          "depends_on": [
+            "T6"
+          ],
+          "inputs": [
+            "CONTEXT.md terms and capitalization",
+            "OpenApiDocument.test.ts coverage and decode tests from T3",
+            "CONTEXT.md Transaction, Entry",
+            "LedgerTransactionRoutes.test.ts:631 inline schema assertion"
+          ],
+          "description": "Add a schema identifier to every Transactions request and response body, field descriptions in CONTEXT.md terms, examples on request and success bodies and on the group's TypeID schemas, and a real operation description in place of each describedOperation echo. Examples balance Entries per Asset and cover multi-Asset, Pending and Posted Transactions. Keep examples mutually consistent (TypeID prefixes, Asset scale against Amount, balanced Entries) and JSON-serializable (no undefined values; they are dropped silently). Remove the group from pendingGroups, regenerate openapi.json with openapi:gen, and update the group's route test and snapshot assertions to resolve schemas through components.schemas. Runs after the previous group task because every group task regenerates the single committed openapi.json.",
+          "files": {
+            "reuse": [
+              "apps/api/src/lib/ApiContract.ts"
+            ],
+            "create": [],
+            "modify": [
+              "apps/api/src/domains/ledgers/transactions/LedgerTransactionApi.ts",
+              "apps/api/src/domains/ledgers/transactions/LedgerTransactionSchema.ts",
+              "apps/api/src/openapi/OpenApiDocument.test.ts",
+              "apps/api/openapi.json",
+              "apps/api/src/domains/ledgers/transactions/LedgerTransactionRoutes.test.ts"
+            ],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "OpenApiDocument.test.ts (b) passes for every Transactions operation: description and examples on request, success and error bodies",
+              "OpenApiDocument.test.ts (c) every emitted Transactions example decodes against its schema",
+              "Staleness test (a) passes after regeneration",
+              "Transactions route tests pass with component lookups"
+            ],
+            "acceptance": [
+              "Transactions is absent from pendingGroups",
+              "pnpm --filter=@exchequerio/api test passes",
+              "No route, body or status behavior changes"
+            ]
+          }
+        },
+        {
+          "id": "T8",
+          "name": "Annotate Settlements (7 operations) and remove it from pendingGroups",
+          "depends_on": [
+            "T7"
+          ],
+          "inputs": [
+            "CONTEXT.md terms and capitalization",
+            "OpenApiDocument.test.ts coverage and decode tests from T3",
+            "CONTEXT.md Settlement, External Reference",
+            "LedgerAccountSettlementRoutes.test.ts:464"
+          ],
+          "description": "Add a schema identifier to every Settlements request and response body, field descriptions in CONTEXT.md terms, examples on request and success bodies and on the group's TypeID schemas, and a real operation description in place of each describedOperation echo. Examples cover automatic and drafting selection, allowEitherDirection and External Reference. Keep examples mutually consistent (TypeID prefixes, Asset scale against Amount, balanced Entries) and JSON-serializable (no undefined values; they are dropped silently). Remove the group from pendingGroups, regenerate openapi.json with openapi:gen, and update the group's route test and snapshot assertions to resolve schemas through components.schemas. Runs after the previous group task because every group task regenerates the single committed openapi.json.",
+          "files": {
+            "reuse": [
+              "apps/api/src/lib/ApiContract.ts"
+            ],
+            "create": [],
+            "modify": [
+              "apps/api/src/domains/ledgers/settlements/LedgerAccountSettlementApi.ts",
+              "apps/api/src/domains/ledgers/settlements/LedgerAccountSettlementSchema.ts",
+              "apps/api/src/openapi/OpenApiDocument.test.ts",
+              "apps/api/openapi.json",
+              "apps/api/src/domains/ledgers/settlements/LedgerAccountSettlementRoutes.test.ts",
+              "apps/api/src/domains/ledgers/settlements/__snapshots__/LedgerAccountSettlementRoutes.test.ts.snap"
+            ],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "OpenApiDocument.test.ts (b) passes for every Settlements operation: description and examples on request, success and error bodies",
+              "OpenApiDocument.test.ts (c) every emitted Settlements example decodes against its schema",
+              "Staleness test (a) passes after regeneration",
+              "Settlements route tests pass with component lookups"
+            ],
+            "acceptance": [
+              "Settlements is absent from pendingGroups",
+              "pnpm --filter=@exchequerio/api test passes",
+              "No route, body or status behavior changes"
+            ]
+          }
+        },
+        {
+          "id": "T9",
+          "name": "Annotate Categories (10 operations) and remove it from pendingGroups",
+          "depends_on": [
+            "T8"
+          ],
+          "inputs": [
+            "CONTEXT.md terms and capitalization",
+            "OpenApiDocument.test.ts coverage and decode tests from T3",
+            "CONTEXT.md Category, Position"
+          ],
+          "description": "Add a schema identifier to every Categories request and response body, field descriptions in CONTEXT.md terms, examples on request and success bodies and on the group's TypeID schemas, and a real operation description in place of each describedOperation echo. Examples cover nesting and Category balances. Keep examples mutually consistent (TypeID prefixes, Asset scale against Amount, balanced Entries) and JSON-serializable (no undefined values; they are dropped silently). Remove the group from pendingGroups, regenerate openapi.json with openapi:gen, and update the group's route test and snapshot assertions to resolve schemas through components.schemas. Runs after the previous group task because every group task regenerates the single committed openapi.json.",
+          "files": {
+            "reuse": [
+              "apps/api/src/lib/ApiContract.ts"
+            ],
+            "create": [],
+            "modify": [
+              "apps/api/src/domains/ledgers/accounts/categories/LedgerAccountCategoryApi.ts",
+              "apps/api/src/domains/ledgers/accounts/categories/LedgerAccountCategorySchema.ts",
+              "apps/api/src/openapi/OpenApiDocument.test.ts",
+              "apps/api/openapi.json",
+              "apps/api/src/domains/ledgers/accounts/categories/LedgerAccountCategoryRoutes.test.ts",
+              "apps/api/src/domains/ledgers/accounts/categories/__snapshots__/LedgerAccountCategoryRoutes.test.ts.snap"
+            ],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "OpenApiDocument.test.ts (b) passes for every Categories operation: description and examples on request, success and error bodies",
+              "OpenApiDocument.test.ts (c) every emitted Categories example decodes against its schema",
+              "Staleness test (a) passes after regeneration",
+              "Categories route tests pass with component lookups"
+            ],
+            "acceptance": [
+              "Categories is absent from pendingGroups",
+              "pnpm --filter=@exchequerio/api test passes",
+              "No route, body or status behavior changes"
+            ]
+          }
+        },
+        {
+          "id": "T10",
+          "name": "Annotate Balance Monitors (5 operations) and remove it from pendingGroups",
+          "depends_on": [
+            "T9"
+          ],
+          "inputs": [
+            "CONTEXT.md terms and capitalization",
+            "OpenApiDocument.test.ts coverage and decode tests from T3",
+            "CONTEXT.md Balance Monitor",
+            "LedgerAccountBalanceMonitorRoutes.test.ts:619-626"
+          ],
+          "description": "Add a schema identifier to every Balance Monitors request and response body, field descriptions in CONTEXT.md terms, examples on request and success bodies and on the group's TypeID schemas, and a real operation description in place of each describedOperation echo. Examples cover each alert condition. Keep examples mutually consistent (TypeID prefixes, Asset scale against Amount, balanced Entries) and JSON-serializable (no undefined values; they are dropped silently). Remove the group from pendingGroups, regenerate openapi.json with openapi:gen, and update the group's route test and snapshot assertions to resolve schemas through components.schemas. Runs after the previous group task because every group task regenerates the single committed openapi.json.",
+          "files": {
+            "reuse": [
+              "apps/api/src/lib/ApiContract.ts"
+            ],
+            "create": [],
+            "modify": [
+              "apps/api/src/domains/ledgers/accounts/balance-monitors/LedgerAccountBalanceMonitorApi.ts",
+              "apps/api/src/domains/ledgers/accounts/balance-monitors/LedgerAccountBalanceMonitorSchema.ts",
+              "apps/api/src/openapi/OpenApiDocument.test.ts",
+              "apps/api/openapi.json",
+              "apps/api/src/domains/ledgers/accounts/balance-monitors/LedgerAccountBalanceMonitorRoutes.test.ts",
+              "apps/api/src/domains/ledgers/accounts/balance-monitors/__snapshots__/LedgerAccountBalanceMonitorRoutes.test.ts.snap"
+            ],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "OpenApiDocument.test.ts (b) passes for every Balance Monitors operation: description and examples on request, success and error bodies",
+              "OpenApiDocument.test.ts (c) every emitted Balance Monitors example decodes against its schema",
+              "Staleness test (a) passes after regeneration",
+              "Balance Monitors route tests pass with component lookups"
+            ],
+            "acceptance": [
+              "Balance Monitors is absent from pendingGroups",
+              "pnpm --filter=@exchequerio/api test passes",
+              "No route, body or status behavior changes"
+            ]
+          }
+        },
+        {
+          "id": "T11",
+          "name": "Complete the contract (Statements were removed by exchequerio-lws)",
+          "depends_on": [
+            "T10"
+          ],
+          "inputs": [
+            "CONTEXT.md terms and capitalization",
+            "OpenApiDocument.test.ts coverage and decode tests from T3",
+            "Bead exchequerio-lws (closed): Statements were removed from LedgerApi in c94a3ba, so there is nothing to annotate"
+          ],
+          "description": "Amended 2026-12-02: Statements were removed from LedgerApi (exchequerio-lws, c94a3ba) before this plan ran, so the Statements annotation work is void. Remove the statements entry and the pendingGroups mechanism from OpenApiDocument.test.ts so every operation is covered unconditionally, remove the now-unused describedOperation helper and the unused problemBody/problemMediaType exports from ApiContract.ts and the unused DateTimeString from lib/schema.ts, and regenerate openapi.json with openapi:gen.",
+          "files": {
+            "reuse": [
+              "apps/api/src/lib/ApiContract.ts"
+            ],
+            "create": [],
+            "modify": [
+              "apps/api/src/lib/ApiContract.ts",
+              "apps/api/src/lib/schema.ts",
+              "apps/api/src/openapi/OpenApiDocument.test.ts",
+              "apps/api/openapi.json"
+            ],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "OpenApiDocument.test.ts covers every LedgerApi operation with no skip list",
+              "Staleness test (a) passes after regeneration"
+            ],
+            "acceptance": [
+              "pnpm --filter=@exchequerio/api test passes",
+              "No route, body or status behavior changes",
+              "pendingGroups no longer exists; every operation is covered",
+              "pnpm run ci passes",
+              "Swagger UI at /docs renders (manual)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "name": "Site platform (PR 2)",
+      "tasks": [
+        {
+          "id": "T12",
+          "name": "Build the documentation site on Starlight in place of Docusaurus",
+          "depends_on": [
+            "T2"
+          ],
+          "inputs": [
+            "design.md Architecture §2 and §4",
+            "apps/docs/package.json, tsconfig.json, docs/category-balances.md",
+            "turbo.json",
+            "pnpm-workspace.yaml allowBuilds; pnpm 11 rejects unreviewed build scripts",
+            "Turbo: a root pkg#task entry overwrites the task config; use a package turbo.json that extends //"
+          ],
+          "description": "Delete the Docusaurus app. Create @exchequerio/docs with Astro, Starlight and starlight-links-validator, excluding /reference, /reference#* and /openapi.json from validation. Sidebar groups Get started, Concepts, Guides, API (with a /reference link) and Cookbook; GitHub social link to https://github.com/martinffx/exchequerio; placeholder Overview. predev and prebuild copy ../api/openapi.json to public/openapi.json (gitignored). Scripts dev, build, types (astro check), lint (oxlint on src), format and format:check (oxfmt on src). apps/docs/turbo.json extends // and sets build inputs [\"$TURBO_DEFAULT$\", \"$TURBO_ROOT$/apps/api/openapi.json\"]. Drop .docusaurus/** from root turbo.json. Add explicit allowBuilds decisions for new packages with build scripts (e.g. sharp). Move docs/category-balances.md to src/content/docs/guides/category-balances.md with title frontmatter.",
+          "files": {
+            "reuse": [
+              "apps/docs/docs/category-balances.md",
+              "packages typescript-config"
+            ],
+            "create": [
+              "apps/docs/astro.config.mjs",
+              "apps/docs/src/content.config.ts",
+              "apps/docs/src/content/docs/index.mdx",
+              "apps/docs/src/content/docs/guides/category-balances.md",
+              "apps/docs/scripts/copy-openapi.mjs",
+              "apps/docs/.gitignore",
+              "apps/docs/turbo.json"
+            ],
+            "modify": [
+              "apps/docs/package.json",
+              "apps/docs/tsconfig.json",
+              "turbo.json",
+              "pnpm-workspace.yaml",
+              "pnpm-lock.yaml"
+            ],
+            "delete": [
+              "apps/docs/docusaurus.config.ts",
+              "apps/docs/sidebars.ts",
+              "apps/docs/docs/intro.md",
+              "apps/docs/docs/category-balances.md",
+              "apps/docs/src/pages/index.tsx",
+              "apps/docs/src/css/custom.css",
+              "apps/docs/src/components/.gitkeep",
+              "apps/docs/blog/.gitkeep",
+              "apps/docs/static/img/.gitkeep"
+            ]
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "pnpm install --frozen-lockfile succeeds from clean",
+              "pnpm --filter=@exchequerio/docs build, types, lint and format:check pass",
+              "An injected broken internal link fails the build (manual, reverted)",
+              "Turbo cache probe: editing a .md file misses, editing apps/api/openapi.json misses, an unchanged rerun hits and restores dist/"
+            ],
+            "acceptance": [
+              "No Docusaurus dependency remains in the lockfile",
+              "pnpm run ci passes"
+            ]
+          }
+        },
+        {
+          "id": "T13",
+          "name": "Render the API reference with Scalar at /reference",
+          "depends_on": [
+            "T12"
+          ],
+          "inputs": [
+            "design.md Architecture §2 Reference",
+            "public/openapi.json from the copy script"
+          ],
+          "description": "Add src/pages/reference.astro outside the Starlight layout using @scalar/astro to load /openapi.json. /openapi.json stays downloadable.",
+          "files": {
+            "reuse": [
+              "apps/docs/scripts/copy-openapi.mjs"
+            ],
+            "create": [
+              "apps/docs/src/pages/reference.astro"
+            ],
+            "modify": [
+              "apps/docs/package.json",
+              "pnpm-lock.yaml",
+              "pnpm-workspace.yaml"
+            ],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "Build emits dist/reference/index.html, dist/openapi.json and dist/pagefind/"
+            ],
+            "acceptance": [
+              "Manual: operations render with examples, {baseUrl} is editable, try-it reaches pnpm run dev:api"
+            ]
+          }
+        },
+        {
+          "id": "T14",
+          "name": "Deploy the site to Cloudflare Pages from CI",
+          "depends_on": [
+            "T12"
+          ],
+          "inputs": [
+            "design.md Architecture §3",
+            ".github/workflows/ci.yml",
+            "Maintainer creates the Pages project and DNS manually; secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID"
+          ],
+          "description": "Pin wrangler as an apps/docs devDependency with an explicit allowBuilds decision for workerd (false; confirm pages deploy works). In the existing ci job map the secrets to job env and add a deploy step after Run CI that reuses apps/docs/dist: wrangler pages deploy apps/docs/dist --project-name=<name>, with --branch=${{ github.head_ref }} on pull requests and production on pushes to main. Skip when env.CLOUDFLARE_API_TOKEN is empty. Add the deployments permission. Leave triggers and concurrency unchanged.",
+          "files": {
+            "reuse": [],
+            "create": [],
+            "modify": [
+              ".github/workflows/ci.yml",
+              "apps/docs/package.json",
+              "pnpm-workspace.yaml",
+              "pnpm-lock.yaml"
+            ],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "actionlint passes if available"
+            ],
+            "acceptance": [
+              "Deploy step is skipped without secrets and CI stays green",
+              "With secrets configured, a PR into main shows a preview URL and a push to main deploys production"
+            ]
+          }
+        },
+        {
+          "id": "T15",
+          "name": "Name Starlight in the standards and README",
+          "depends_on": [
+            "T12"
+          ],
+          "inputs": [
+            ".agents/skills/exchequer-standards/SKILL.md:69",
+            ".agents/skills/exchequer-standards/references/documentation.md:3,5,14",
+            "README.md:161"
+          ],
+          "description": "Replace Docusaurus with Starlight, state the content path src/content/docs and list the docs validation commands including format:check. AGENTS.md does not name Docusaurus and is unchanged.",
+          "files": {
+            "reuse": [],
+            "create": [],
+            "modify": [
+              ".agents/skills/exchequer-standards/SKILL.md",
+              ".agents/skills/exchequer-standards/references/documentation.md",
+              "README.md"
+            ],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "grep -ri docusaurus finds nothing outside pnpm-lock.yaml history and docs/specs"
+            ],
+            "acceptance": [
+              "Validation commands listed match apps/docs/package.json scripts"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "name": "Concepts, Quickstart and API pages (PR 3)",
+      "tasks": [
+        {
+          "id": "T16",
+          "name": "Explain the Overview, Ledgers and Assets, and Accounts",
+          "depends_on": [
+            "T12"
+          ],
+          "inputs": [
+            "CONTEXT.md",
+            "apps/api/docs/product/erd.md"
+          ],
+          "description": "Replace the placeholder Overview and write the Ledgers and Assets (Amounts, Minor Units) and Accounts (Normal Balance) concept pages.",
+          "files": {
+            "reuse": [
+              "CONTEXT.md",
+              "apps/api/docs/product/erd.md"
+            ],
+            "create": [
+              "apps/docs/src/content/docs/concepts/ledgers-and-assets.md",
+              "apps/docs/src/content/docs/concepts/accounts.md"
+            ],
+            "modify": [
+              "apps/docs/src/content/docs/index.mdx"
+            ],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "Docs build passes",
+              "Pages reviewed against CONTEXT.md"
+            ],
+            "acceptance": [
+              "pnpm --filter=@exchequerio/docs build passes (link validation and astro check)",
+              "Uses CONTEXT.md terms and capitalization and documents public behavior only",
+              "Reference links are tag-level /reference#tag/<tag> anchors"
+            ]
+          }
+        },
+        {
+          "id": "T17",
+          "name": "Explain Transactions and Balances",
+          "depends_on": [
+            "T12"
+          ],
+          "inputs": [
+            "CONTEXT.md",
+            "apps/api/docs/product/erd.md"
+          ],
+          "description": "Write the Transactions and Entries, and Balances (Posted, Pending, Available) concept pages, including that Posted Transactions are never reversed and negative balances are allowed.",
+          "files": {
+            "reuse": [
+              "CONTEXT.md",
+              "apps/api/docs/product/erd.md"
+            ],
+            "create": [
+              "apps/docs/src/content/docs/concepts/transactions.md",
+              "apps/docs/src/content/docs/concepts/balances.md"
+            ],
+            "modify": [],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "Docs build passes",
+              "Pages reviewed against CONTEXT.md"
+            ],
+            "acceptance": [
+              "pnpm --filter=@exchequerio/docs build passes (link validation and astro check)",
+              "Uses CONTEXT.md terms and capitalization and documents public behavior only",
+              "Reference links are tag-level /reference#tag/<tag> anchors"
+            ]
+          }
+        },
+        {
+          "id": "T18",
+          "name": "Explain Categories, Settlements and Balance Monitors",
+          "depends_on": [
+            "T12"
+          ],
+          "inputs": [
+            "CONTEXT.md",
+            "apps/api/docs/product/erd.md"
+          ],
+          "description": "Write the Categories and Positions, Settlements, and Balance Monitors concept pages. The Categories page links to guides/category-balances/, which exists from T12.",
+          "files": {
+            "reuse": [
+              "CONTEXT.md",
+              "apps/api/docs/product/erd.md"
+            ],
+            "create": [
+              "apps/docs/src/content/docs/concepts/categories.md",
+              "apps/docs/src/content/docs/concepts/settlements.md",
+              "apps/docs/src/content/docs/concepts/balance-monitors.md"
+            ],
+            "modify": [],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "Docs build passes",
+              "Pages reviewed against CONTEXT.md"
+            ],
+            "acceptance": [
+              "pnpm --filter=@exchequerio/docs build passes (link validation and astro check)",
+              "Uses CONTEXT.md terms and capitalization and documents public behavior only",
+              "Reference links are tag-level /reference#tag/<tag> anchors"
+            ]
+          }
+        },
+        {
+          "id": "T19",
+          "name": "Take a fresh clone to a balance read in the Quickstart",
+          "depends_on": [
+            "T12",
+            "T1"
+          ],
+          "inputs": [
+            "docker-compose.yml",
+            "apps/api/.env.example",
+            "apps/api/src/auth.ts"
+          ],
+          "description": "Docker Compose, migrations, a strong JWT_SECRET with the exchequerio-zkr warning, a node -e HMAC-SHA256 super_admin JWT, create the Organization, an org_admin JWT, then an Asset, a Ledger, two Accounts, a posted Transaction and both balance reads. Run every step against current code and show real output with identifiers replaced by placeholders.",
+          "files": {
+            "reuse": [
+              "docker-compose.yml",
+              "apps/api/.env.example",
+              "apps/api/src/auth.ts"
+            ],
+            "create": [
+              "apps/docs/src/content/docs/quickstart.md"
+            ],
+            "modify": [],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "Every step executed against current code; the PR records the run"
+            ],
+            "acceptance": [
+              "pnpm --filter=@exchequerio/docs build passes (link validation and astro check)",
+              "Uses CONTEXT.md terms and capitalization and documents public behavior only",
+              "Reference links are tag-level /reference#tag/<tag> anchors"
+            ]
+          }
+        },
+        {
+          "id": "T20",
+          "name": "Document authentication",
+          "depends_on": [
+            "T12"
+          ],
+          "inputs": [
+            "apps/api/src/auth.ts"
+          ],
+          "description": "JWT claims (sub = Organization TypeID, only scope[0] counts as role), roles, permission string format, 401 and 403 behavior, self-minted tokens.",
+          "files": {
+            "reuse": [
+              "apps/api/src/auth.ts"
+            ],
+            "create": [
+              "apps/docs/src/content/docs/api/authentication.md"
+            ],
+            "modify": [],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "Docs build passes",
+              "Claims, roles and permissions checked against auth.ts"
+            ],
+            "acceptance": [
+              "pnpm --filter=@exchequerio/docs build passes (link validation and astro check)",
+              "Uses CONTEXT.md terms and capitalization and documents public behavior only",
+              "Reference links are tag-level /reference#tag/<tag> anchors"
+            ]
+          }
+        },
+        {
+          "id": "T21",
+          "name": "Document request conventions and errors",
+          "depends_on": [
+            "T12",
+            "T1"
+          ],
+          "inputs": [
+            "apps/api/src/lib/ListQuery.ts",
+            "apps/api/src/lib/amounts.ts",
+            "apps/api/src/lib/schema.ts",
+            "apps/api/src/lib/IdempotencyService.ts",
+            "apps/api/src/lib/RateLimit.ts",
+            "apps/api/src/lib/LoadShedding.ts",
+            "apps/api/src/lib/errors.ts",
+            "apps/api/src/lib/ApiContract.ts"
+          ],
+          "description": "Conventions: TypeID prefixes, Amounts as signed decimal Minor Unit strings, RFC 3339 timestamps with timezone, string metadata, offset pagination with bare arrays, idempotency-key on Transaction and Settlement writes (15-minute window, replays return current state, body not compared), rate-limit headers and 429, 503 load shedding, 201 with location, External Reference only on Settlements. Errors: every type with status and retryable, and retryable versus non-retryable 409 handling, served as application/problem+json.",
+          "files": {
+            "reuse": [
+              "apps/api/src/lib/ListQuery.ts",
+              "apps/api/src/lib/amounts.ts",
+              "apps/api/src/lib/schema.ts",
+              "apps/api/src/lib/IdempotencyService.ts",
+              "apps/api/src/lib/RateLimit.ts",
+              "apps/api/src/lib/LoadShedding.ts",
+              "apps/api/src/lib/errors.ts",
+              "apps/api/src/lib/ApiContract.ts"
+            ],
+            "create": [
+              "apps/docs/src/content/docs/api/conventions.md",
+              "apps/docs/src/content/docs/api/errors.md"
+            ],
+            "modify": [],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "Docs build passes",
+              "Every header, code and window checked against source"
+            ],
+            "acceptance": [
+              "pnpm --filter=@exchequerio/docs build passes (link validation and astro check)",
+              "Uses CONTEXT.md terms and capitalization and documents public behavior only",
+              "Reference links are tag-level /reference#tag/<tag> anchors"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "name": "Guides (PR 4)",
+      "tasks": [
+        {
+          "id": "T22",
+          "name": "Guide Category balances",
+          "depends_on": [
+            "T18"
+          ],
+          "inputs": [
+            "apps/api/src/domains/ledgers/accounts/categories/LedgerAccountCategoryService.ts",
+            "apps/docs/src/content/docs/guides/category-balances.md"
+          ],
+          "description": "Rewrite the moved page: create, link Accounts, nest Categories, read balances, cycle and retry behavior, with real request and response bodies.",
+          "files": {
+            "reuse": [
+              "apps/api/src/domains/ledgers/accounts/categories/LedgerAccountCategoryService.ts",
+              "apps/docs/src/content/docs/guides/category-balances.md"
+            ],
+            "create": [],
+            "modify": [
+              "apps/docs/src/content/docs/guides/category-balances.md"
+            ],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "Requests executed by hand against pnpm run dev:api",
+              "Docs build passes"
+            ],
+            "acceptance": [
+              "pnpm --filter=@exchequerio/docs build passes (link validation and astro check)",
+              "Uses CONTEXT.md terms and capitalization and documents public behavior only",
+              "Reference links are tag-level /reference#tag/<tag> anchors"
+            ]
+          }
+        },
+        {
+          "id": "T23",
+          "name": "Guide posting Transactions",
+          "depends_on": [
+            "T17",
+            "T19"
+          ],
+          "inputs": [
+            "apps/api/src/domains/ledgers/transactions/LedgerTransactionService.ts",
+            "apps/api/src/domains/ledgers/transactions/LedgerTransaction.ts"
+          ],
+          "description": "Create Pending or Posted, replace, post, void; multi-Asset balancing; corrections as new Transactions. Add the guide link to the Transactions concept page.",
+          "files": {
+            "reuse": [
+              "apps/api/src/domains/ledgers/transactions/LedgerTransactionService.ts",
+              "apps/api/src/domains/ledgers/transactions/LedgerTransaction.ts"
+            ],
+            "create": [
+              "apps/docs/src/content/docs/guides/post-transactions.md"
+            ],
+            "modify": [
+              "apps/docs/src/content/docs/concepts/transactions.md"
+            ],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "Requests executed by hand against pnpm run dev:api",
+              "Concept link resolves"
+            ],
+            "acceptance": [
+              "pnpm --filter=@exchequerio/docs build passes (link validation and astro check)",
+              "Uses CONTEXT.md terms and capitalization and documents public behavior only",
+              "Reference links are tag-level /reference#tag/<tag> anchors"
+            ]
+          }
+        },
+        {
+          "id": "T24",
+          "name": "Guide settling Accounts",
+          "depends_on": [
+            "T18"
+          ],
+          "inputs": [
+            "apps/api/src/domains/ledgers/settlements/LedgerAccountSettlementService.ts",
+            "apps/api/src/domains/ledgers/settlements/LedgerAccountSettlementEntity.ts"
+          ],
+          "description": "Automatic versus drafting selection, netting, allowEitherDirection, lifecycle and voiding. Add the guide link to the Settlements concept page.",
+          "files": {
+            "reuse": [
+              "apps/api/src/domains/ledgers/settlements/LedgerAccountSettlementService.ts",
+              "apps/api/src/domains/ledgers/settlements/LedgerAccountSettlementEntity.ts"
+            ],
+            "create": [
+              "apps/docs/src/content/docs/guides/settle-accounts.md"
+            ],
+            "modify": [
+              "apps/docs/src/content/docs/concepts/settlements.md"
+            ],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "Requests executed by hand against pnpm run dev:api",
+              "Concept link resolves"
+            ],
+            "acceptance": [
+              "pnpm --filter=@exchequerio/docs build passes (link validation and astro check)",
+              "Uses CONTEXT.md terms and capitalization and documents public behavior only",
+              "Reference links are tag-level /reference#tag/<tag> anchors"
+            ]
+          }
+        },
+        {
+          "id": "T25",
+          "name": "Guide monitoring balances",
+          "depends_on": [
+            "T18"
+          ],
+          "inputs": [
+            "apps/api/docs/product/balance-monitors.md",
+            "apps/api/src/domains/ledgers/accounts/balance-monitors/LedgerAccountBalanceMonitorService.ts"
+          ],
+          "description": "Alert conditions, crossing semantics and baselines, webhook payload, Standard Webhooks signature verification and retries, ported from the public sections of the product doc. Add the guide link to the Balance Monitors concept page.",
+          "files": {
+            "reuse": [
+              "apps/api/docs/product/balance-monitors.md",
+              "apps/api/src/domains/ledgers/accounts/balance-monitors/LedgerAccountBalanceMonitorService.ts"
+            ],
+            "create": [
+              "apps/docs/src/content/docs/guides/monitor-balances.md"
+            ],
+            "modify": [
+              "apps/docs/src/content/docs/concepts/balance-monitors.md"
+            ],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "Requests and a webhook delivery verified by hand",
+              "Concept link resolves"
+            ],
+            "acceptance": [
+              "pnpm --filter=@exchequerio/docs build passes (link validation and astro check)",
+              "Uses CONTEXT.md terms and capitalization and documents public behavior only",
+              "Reference links are tag-level /reference#tag/<tag> anchors"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "name": "Cookbook (PR 5)",
+      "tasks": [
+        {
+          "id": "T26",
+          "name": "Model a digital wallet",
+          "depends_on": [
+            "T23"
+          ],
+          "inputs": [
+            "CONTEXT.md"
+          ],
+          "description": "Show Accounts with Normal Balances, Categories, each money movement as a Transaction with Entries, and balance reads using Ledger primitives only; link to concepts rather than repeating them; state what lives outside the Ledger (pricing, invoicing, External Parties).",
+          "files": {
+            "reuse": [
+              "CONTEXT.md"
+            ],
+            "create": [
+              "apps/docs/src/content/docs/cookbook/digital-wallet.md"
+            ],
+            "modify": [],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "Every Transaction executed by hand against pnpm run dev:api",
+              "Docs build passes"
+            ],
+            "acceptance": [
+              "pnpm --filter=@exchequerio/docs build passes (link validation and astro check)",
+              "Uses CONTEXT.md terms and capitalization and documents public behavior only",
+              "Reference links are tag-level /reference#tag/<tag> anchors"
+            ]
+          }
+        },
+        {
+          "id": "T27",
+          "name": "Model usage credits",
+          "depends_on": [
+            "T23"
+          ],
+          "inputs": [
+            "CONTEXT.md"
+          ],
+          "description": "Show Accounts with Normal Balances, Categories, each money movement as a Transaction with Entries, and balance reads using Ledger primitives only; link to concepts rather than repeating them; state what lives outside the Ledger (pricing, invoicing, External Parties).",
+          "files": {
+            "reuse": [
+              "CONTEXT.md"
+            ],
+            "create": [
+              "apps/docs/src/content/docs/cookbook/usage-credits.md"
+            ],
+            "modify": [],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "Every Transaction executed by hand against pnpm run dev:api",
+              "Docs build passes"
+            ],
+            "acceptance": [
+              "pnpm --filter=@exchequerio/docs build passes (link validation and astro check)",
+              "Uses CONTEXT.md terms and capitalization and documents public behavior only",
+              "Reference links are tag-level /reference#tag/<tag> anchors"
+            ]
+          }
+        },
+        {
+          "id": "T28",
+          "name": "Model a brokerage omnibus account",
+          "depends_on": [
+            "T23",
+            "T22"
+          ],
+          "inputs": [
+            "CONTEXT.md",
+            "docs/blog/scaling-psp-ledger.md"
+          ],
+          "description": "Show Accounts with Normal Balances, Categories, each money movement as a Transaction with Entries, and balance reads using Ledger primitives only; link to concepts rather than repeating them; state what lives outside the Ledger (pricing, invoicing, External Parties).",
+          "files": {
+            "reuse": [
+              "CONTEXT.md",
+              "docs/blog/scaling-psp-ledger.md"
+            ],
+            "create": [
+              "apps/docs/src/content/docs/cookbook/brokerage-omnibus.md"
+            ],
+            "modify": [],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "Every Transaction executed by hand against pnpm run dev:api",
+              "Docs build passes"
+            ],
+            "acceptance": [
+              "pnpm --filter=@exchequerio/docs build passes (link validation and astro check)",
+              "Uses CONTEXT.md terms and capitalization and documents public behavior only",
+              "Reference links are tag-level /reference#tag/<tag> anchors"
+            ]
+          }
+        },
+        {
+          "id": "T29",
+          "name": "Model marketplace payouts",
+          "depends_on": [
+            "T23",
+            "T24"
+          ],
+          "inputs": [
+            "CONTEXT.md",
+            "docs/blog/scaling-psp-ledger.md"
+          ],
+          "description": "Show Accounts with Normal Balances, Categories, each money movement as a Transaction with Entries, and balance reads using Ledger primitives only; link to concepts rather than repeating them; state what lives outside the Ledger (pricing, invoicing, External Parties).",
+          "files": {
+            "reuse": [
+              "CONTEXT.md",
+              "docs/blog/scaling-psp-ledger.md"
+            ],
+            "create": [
+              "apps/docs/src/content/docs/cookbook/marketplace-payouts.md"
+            ],
+            "modify": [],
+            "delete": []
+          },
+          "new_abstractions": [],
+          "validation": {
+            "tests": [
+              "Every Transaction executed by hand against pnpm run dev:api",
+              "Docs build passes"
+            ],
+            "acceptance": [
+              "pnpm --filter=@exchequerio/docs build passes (link validation and astro check)",
+              "Uses CONTEXT.md terms and capitalization and documents public behavior only",
+              "Reference links are tag-level /reference#tag/<tag> anchors"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

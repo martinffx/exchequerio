@@ -90,6 +90,27 @@ describe("OrganizationRoutes", () => {
 		expect(implementation.createOrganization).toHaveBeenCalledWith({ name: "Example" });
 	});
 
+	it("echoes a stored timestamp that is not RFC 3339 instead of failing the response", async () => {
+		const implementation = service();
+		const stored = {
+			...organization.toResponse(),
+			created: "not an RFC 3339 value",
+			updated: "2026-12-02 09:30:00",
+		};
+		vi
+			.mocked(implementation.getOrganization)
+			.mockReturnValue(Effect.succeed({ toResponse: () => stored } as unknown as Organization));
+		const handler = build(implementation);
+
+		const response = await handler(request("GET", orgPath));
+
+		expect(response.status).toBe(200);
+		expect(await response.json()).toMatchObject({
+			created: "not an RFC 3339 value",
+			updated: "2026-12-02 09:30:00",
+		});
+	});
+
 	it("deletes through the Effect service with an empty 204 response", async () => {
 		const implementation = service();
 		const handler = build(implementation);
@@ -241,12 +262,23 @@ describe("OrganizationRoutes", () => {
 			).delete.responses;
 			const conflict = responses["409"] as {
 				content: {
-					"application/json": { schema: { properties: Record<string, unknown>; required: string[] } };
+					"application/problem+json": {
+						schema: { properties: Record<string, unknown>; required: string[] };
+					};
 				};
 				headers: Record<string, { required: boolean }>;
 			};
-			const body = conflict.content["application/json"].schema;
-			expect(body.properties.retryable).toEqual({ type: "boolean" });
+			const reference = conflict.content["application/problem+json"].schema as unknown as {
+				$ref: string;
+			};
+			expect(reference.$ref).toBe("#/components/schemas/ConflictProblem");
+			const body = (
+				spec.components?.schemas as unknown as Record<
+					string,
+					{ properties: Record<string, unknown>; required: string[] }
+				>
+			).ConflictProblem;
+			expect(body.properties.retryable).toMatchObject({ type: "boolean" });
 			expect(body.required).not.toContain("retryable");
 			expect(conflict.headers["retry-after"]?.required).toBe(false);
 		});

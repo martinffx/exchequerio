@@ -7,13 +7,18 @@ const amountPattern = "^(0|-?[1-9][0-9]*)$";
 const AmountSchema = Schema.String.check(
 	Schema.isPattern(new RegExp(amountPattern, "u")),
 	Schema.isMaxLength(20)
-).annotate({ description: "Signed 64-bit integer minor units, encoded as a decimal string." });
+).annotate({
+	description:
+		"Signed 64-bit integer in the Minor Units of the Asset (for example cents for USD), encoded as a decimal string. Negative values are allowed.",
+	examples: ["10000", "-2500", "0"],
+});
 const PositiveAmountSchema = Schema.String.check(
 	Schema.isPattern(/^[1-9][0-9]*$/u),
 	Schema.isMaxLength(19)
 ).annotate({
 	description:
-		"Positive integer minor units, at most 9223372036854775807, encoded as a decimal string.",
+		"Positive integer Minor Units, at most 9223372036854775807, encoded as a decimal string.",
+	examples: ["10000", "1"],
 });
 
 function parseAmount(value: string): bigint {

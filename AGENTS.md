@@ -68,6 +68,7 @@ pnpm --filter=@exchequerio/api test
 pnpm --filter=@exchequerio/api test:watch
 pnpm --filter=@exchequerio/api db:gen
 pnpm --filter=@exchequerio/api db:migrate
+pnpm --filter=@exchequerio/api openapi:gen
 ```
 
 Tests use Vitest through the package scripts. API tests start throwaway PostgreSQL and Valkey

@@ -125,10 +125,21 @@ describe("Asset HTTP contract", () => {
 
 	it("generates OpenAPI from schemas", () => {
 		const spec = OpenApi.fromApi(LedgerApi);
-		const operation = (spec.paths["/api/assets/"] as unknown as Record<string, { responses: object }>)
-			.post;
+		const operation = (
+			spec.paths["/api/assets/"] as unknown as Record<
+				string,
+				{
+					responses: object;
+					requestBody: { content: Record<string, { schema: { $ref: string } }> };
+				}
+			>
+		).post;
 		expect(operation.responses).toHaveProperty("409");
-		expect(JSON.stringify(operation)).toContain("minorUnitExponent");
+		expect(operation.requestBody.content["application/json"]?.schema.$ref).toBe(
+			"#/components/schemas/AssetCreateRequest"
+		);
+		const schemas = spec.components?.schemas as unknown as Record<string, object>;
+		expect(JSON.stringify(schemas.AssetCreateRequest)).toContain("minorUnitExponent");
 	});
 
 	it.each(["offset=10001", "limit=0"])("rejects invalid pagination %s", async query => {

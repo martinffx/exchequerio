@@ -1,17 +1,16 @@
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
 import {
 	ConflictApiError,
-	describedOperation,
 	NotFoundApiError,
 	operation,
 	throttledErrors,
 	throttledPayloadErrors,
 } from "@/lib/ApiContract";
 import { PaginationQuery } from "@/lib/schema";
-import { Schema } from "effect";
 import {
 	LedgerAccountCategoryBalancesResponse,
 	LedgerAccountCategoryIdParams,
+	LedgerAccountCategoryListResponse,
 	LedgerAccountCategoryRequest,
 	LedgerAccountCategoryResponse,
 	LedgerIdParameters,
@@ -34,22 +33,32 @@ const CategoriesApi = HttpApiGroup.make("categories")
 			operation(
 				"getLedgerAccountCategoryBalances",
 				"Get Ledger Account Category balances",
-				"Current balances by Asset for all distinct descendant Accounts, using one snapshot and the Category's normal balance. Membership changes after the snapshot appear on the next read."
+				"Returns the current Position of a Category: balances by Asset for all distinct descendant Accounts, including Accounts of nested Categories and balances that predate membership. Each Account is counted once, using one snapshot and the Category's Normal Balance. Membership changes after the snapshot appear on the next read."
 			)
 		),
 		HttpApiEndpoint.get("list", `${prefix}/`, {
 			params: LedgerIdParameters,
 			query: PaginationQuery,
-			success: Schema.Array(LedgerAccountCategoryResponse),
+			success: LedgerAccountCategoryListResponse,
 			error: [NotFoundApiError, ...throttledErrors],
 		}).annotateMerge(
-			describedOperation("listLedgerAccountCategories", "List Ledger Account Categories")
+			operation(
+				"listLedgerAccountCategories",
+				"List Ledger Account Categories",
+				"Lists the Categories of a Ledger, using offset and limit pagination. Balances are not included; read them from the Category balances endpoint."
+			)
 		),
 		HttpApiEndpoint.get("get", `${prefix}/:categoryId`, {
 			params: LedgerAccountCategoryIdParams,
 			success: LedgerAccountCategoryResponse,
 			error: [NotFoundApiError, ...throttledErrors],
-		}).annotateMerge(describedOperation("getLedgerAccountCategory", "Get Ledger Account Category")),
+		}).annotateMerge(
+			operation(
+				"getLedgerAccountCategory",
+				"Get Ledger Account Category",
+				"Returns one Category of a Ledger by its identifier. Balances are not included; read them from the Category balances endpoint."
+			)
+		),
 		// Create answers 200 without a Location header (published contract).
 		HttpApiEndpoint.post("create", `${prefix}/`, {
 			params: LedgerIdParameters,
@@ -57,7 +66,11 @@ const CategoriesApi = HttpApiGroup.make("categories")
 			success: LedgerAccountCategoryResponse,
 			error: [NotFoundApiError, ConflictApiError, ...throttledPayloadErrors],
 		}).annotateMerge(
-			describedOperation("createLedgerAccountCategory", "Create Ledger Account Category")
+			operation(
+				"createLedgerAccountCategory",
+				"Create Ledger Account Category",
+				"Creates an empty Category in a Ledger. Link Accounts and other Categories to it afterwards. The response is 200 without a Location header."
+			)
 		),
 		HttpApiEndpoint.put("update", `${prefix}/:categoryId`, {
 			params: LedgerAccountCategoryIdParams,
@@ -65,14 +78,22 @@ const CategoriesApi = HttpApiGroup.make("categories")
 			success: LedgerAccountCategoryResponse,
 			error: [NotFoundApiError, ConflictApiError, ...throttledPayloadErrors],
 		}).annotateMerge(
-			describedOperation("updateLedgerAccountCategory", "Update Ledger Account Category")
+			operation(
+				"updateLedgerAccountCategory",
+				"Update Ledger Account Category",
+				"Replaces the name, description, Normal Balance and metadata of a Category. Its linked Accounts and nested Categories are unchanged."
+			)
 		),
 		HttpApiEndpoint.delete("delete", `${prefix}/:categoryId`, {
 			params: LedgerAccountCategoryIdParams,
 			success: HttpApiSchema.Empty(200),
 			error: [NotFoundApiError, ConflictApiError, ...throttledErrors],
 		}).annotateMerge(
-			describedOperation("deleteLedgerAccountCategory", "Delete Ledger Account Category")
+			operation(
+				"deleteLedgerAccountCategory",
+				"Delete Ledger Account Category",
+				"Deletes a Category. Its linked Accounts are not deleted and keep their own balances."
+			)
 		),
 		HttpApiEndpoint.patch("linkAccount", `${prefix}/:categoryId/accounts/:accountId`, {
 			params: LinkAccountToCategoryParams,
@@ -82,7 +103,7 @@ const CategoriesApi = HttpApiGroup.make("categories")
 			operation(
 				"linkLedgerAccountToCategory",
 				"Link Ledger Account to Category",
-				"Add a Ledger Account to a Ledger Account Category."
+				"Links an Account to a Category so that its balances count toward the Category balances. Linking an Account that is already linked has no further effect."
 			)
 		),
 		HttpApiEndpoint.delete("unlinkAccount", `${prefix}/:categoryId/accounts/:accountId`, {
@@ -93,7 +114,7 @@ const CategoriesApi = HttpApiGroup.make("categories")
 			operation(
 				"unlinkLedgerAccountToCategory",
 				"Unlink Ledger Account to Category",
-				"Remove a Ledger Account from a Ledger Account Category"
+				"Unlinks an Account from a Category. The Account and its balances are unchanged but no longer count toward the Category balances."
 			)
 		),
 		HttpApiEndpoint.patch("linkCategory", `${prefix}/:categoryId/categories/:parentCategoryId`, {
@@ -104,7 +125,7 @@ const CategoriesApi = HttpApiGroup.make("categories")
 			operation(
 				"linkLedgerAccountCategoryToCategory",
 				"Link Ledger Account Category to Category",
-				"Nest a Ledger Account Category within a higher-level Ledger Account Category."
+				"Nests a Category within a higher-level parent Category, so the parent balances include it. A Category can have several parents. A link that would make a Category its own ancestor, or its own parent, is rejected with a non-retryable 409; a 409 marked retryable means the Category graph was busy and the same request can be retried."
 			)
 		),
 		HttpApiEndpoint.delete("unlinkCategory", `${prefix}/:categoryId/categories/:parentCategoryId`, {
@@ -115,7 +136,7 @@ const CategoriesApi = HttpApiGroup.make("categories")
 			operation(
 				"unlinkLedgerAccountCategoryToCategory",
 				"Unlink Ledger Account Category to Category",
-				"Remove a Ledger Account Category from a higher-level Ledger Account Category"
+				"Removes the nesting of a Category within a higher-level parent Category. Both Categories remain, and the parent balances no longer include the child."
 			)
 		)
 	)
@@ -123,7 +144,7 @@ const CategoriesApi = HttpApiGroup.make("categories")
 		OpenApi.annotations({
 			title: "Ledger Account Categories",
 			description:
-				"A ledger account category groups Ledger Accounts and can nest within other categories.",
+				"A Category is a reusable rollup of Accounts and other Categories that reports a balance by Asset. Categories can nest within other Categories to form an acyclic graph.",
 		})
 	);
 

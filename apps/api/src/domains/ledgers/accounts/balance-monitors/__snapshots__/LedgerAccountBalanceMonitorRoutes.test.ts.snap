@@ -4,7 +4,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
 {
   "collection": {
     "get": {
-      "description": "List Ledger Account Balance Monitors",
+      "description": "Lists the Balance Monitors on an Account, using offset and limit pagination. Each monitor shows its alert condition and webhook URL; the signing secret is never returned.",
       "operationId": "listLedgerAccountBalanceMonitors",
       "parameters": [
         {
@@ -12,6 +12,10 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
           "name": "ledgerId",
           "required": true,
           "schema": {
+            "description": "The TypeID of a Ledger, prefixed \`lgr_\`.",
+            "examples": [
+              "lgr_01h2xcejqtf2nbrexx3vqjhp42",
+            ],
             "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
             "type": "string",
           },
@@ -21,6 +25,10 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
           "name": "accountId",
           "required": true,
           "schema": {
+            "description": "The TypeID of an Account, prefixed \`lat_\`.",
+            "examples": [
+              "lat_01h2xcejqtf2nbrexx3vqjhp43",
+            ],
             "pattern": "^lat_[0-7][0-9a-hjkmnp-tv-z]{25}$",
             "type": "string",
           },
@@ -30,6 +38,15 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
           "name": "offset",
           "required": false,
           "schema": {
+            "allOf": [
+              {
+                "description": "The number of results to skip. Defaults to 0.",
+                "examples": [
+                  "0",
+                  "40",
+                ],
+              },
+            ],
             "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
             "type": "string",
           },
@@ -39,6 +56,15 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
           "name": "limit",
           "required": false,
           "schema": {
+            "allOf": [
+              {
+                "description": "The maximum number of results to return. Defaults to 20.",
+                "examples": [
+                  "20",
+                  "100",
+                ],
+              },
+            ],
             "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$",
             "type": "string",
           },
@@ -49,175 +75,17 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
           "content": {
             "application/json": {
               "schema": {
-                "items": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "accountId": {
-                      "pattern": "^lat_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-                      "type": "string",
-                    },
-                    "alertCondition": {
-                      "additionalProperties": false,
-                      "properties": {
-                        "conditions": {
-                          "items": {
-                            "additionalProperties": false,
-                            "properties": {
-                              "balanceType": {
-                                "enum": [
-                                  "posted",
-                                  "pending",
-                                  "availableBalance",
-                                ],
-                                "type": "string",
-                              },
-                              "operator": {
-                                "enum": [
-                                  "=",
-                                  "!=",
-                                  "<",
-                                  "<=",
-                                  ">",
-                                  ">=",
-                                ],
-                                "type": "string",
-                              },
-                              "value": {
-                                "description": "Signed 64-bit integer minor units, encoded as a decimal string.",
-                                "maxLength": 20,
-                                "pattern": "^(0|-?[1-9][0-9]*)$",
-                                "type": "string",
-                              },
-                            },
-                            "required": [
-                              "balanceType",
-                              "operator",
-                              "value",
-                            ],
-                            "type": "object",
-                          },
-                          "minItems": 1,
-                          "type": "array",
-                        },
-                        "mode": {
-                          "enum": [
-                            "all",
-                            "any",
-                          ],
-                          "type": "string",
-                        },
-                      },
-                      "required": [
-                        "mode",
-                        "conditions",
-                      ],
-                      "type": "object",
-                    },
-                    "created": {
-                      "format": "date-time",
-                      "type": "string",
-                    },
-                    "description": {
-                      "type": "string",
-                    },
-                    "id": {
-                      "pattern": "^lbm_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-                      "type": "string",
-                    },
-                    "ledgerId": {
-                      "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-                      "type": "string",
-                    },
-                    "lockVersion": {
-                      "maximum": 9007199254740991,
-                      "minimum": 1,
-                      "type": "integer",
-                    },
-                    "metadata": {
-                      "additionalProperties": {
-                        "type": "string",
-                      },
-                      "description": "Additional data represented as key-value pairs. Both the key and value must be strings.",
-                      "type": "object",
-                    },
-                    "updated": {
-                      "format": "date-time",
-                      "type": "string",
-                    },
-                    "webhook": {
-                      "additionalProperties": false,
-                      "properties": {
-                        "url": {
-                          "type": "string",
-                        },
-                      },
-                      "required": [
-                        "url",
-                      ],
-                      "type": "object",
-                    },
-                  },
-                  "required": [
-                    "id",
-                    "accountId",
-                    "ledgerId",
-                    "alertCondition",
-                    "webhook",
-                    "lockVersion",
-                    "created",
-                    "updated",
-                  ],
-                  "type": "object",
-                },
-                "type": "array",
+                "$ref": "#/components/schemas/LedgerAccountBalanceMonitorListResponse",
               },
             },
           },
-          "description": "Success",
+          "description": "A page of Balance Monitors on one Account, here one monitoring a low Available Balance and one monitoring for an overdrawn Account.",
         },
         "400": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      400,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "BAD_REQUEST",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/BadRequestProblem",
               },
             },
           },
@@ -234,47 +102,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "401": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      401,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "UNAUTHORIZED",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/UnauthorizedProblem",
               },
             },
           },
@@ -291,47 +121,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "403": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      403,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "FORBIDDEN",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/ForbiddenProblem",
               },
             },
           },
@@ -348,47 +140,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "404": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      404,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "NOT_FOUND",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/NotFoundProblem",
               },
             },
           },
@@ -405,47 +159,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "429": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      429,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "TOO_MANY_REQUESTS",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/TooManyRequestsProblem",
               },
             },
           },
@@ -462,47 +178,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "500": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      500,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "INTERNAL_SERVER_ERROR",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/InternalServerErrorProblem",
               },
             },
           },
@@ -519,47 +197,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "503": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      503,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "SERVICE_UNAVAILABLE",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/ServiceUnavailableProblem",
               },
             },
           },
@@ -586,7 +226,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
       ],
     },
     "post": {
-      "description": "Create Ledger Account Balance Monitor",
+      "description": "Creates a Balance Monitor on an Account. The current balance becomes the baseline, so no alert is sent at creation even when the alert condition is already true. The monitor emits a signed webhook each time the condition later crosses from false to true.",
       "operationId": "createLedgerAccountBalanceMonitor",
       "parameters": [
         {
@@ -594,6 +234,10 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
           "name": "ledgerId",
           "required": true,
           "schema": {
+            "description": "The TypeID of a Ledger, prefixed \`lgr_\`.",
+            "examples": [
+              "lgr_01h2xcejqtf2nbrexx3vqjhp42",
+            ],
             "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
             "type": "string",
           },
@@ -603,6 +247,10 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
           "name": "accountId",
           "required": true,
           "schema": {
+            "description": "The TypeID of an Account, prefixed \`lat_\`.",
+            "examples": [
+              "lat_01h2xcejqtf2nbrexx3vqjhp43",
+            ],
             "pattern": "^lat_[0-7][0-9a-hjkmnp-tv-z]{25}$",
             "type": "string",
           },
@@ -612,100 +260,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         "content": {
           "application/json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "alertCondition": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "conditions": {
-                      "items": {
-                        "additionalProperties": false,
-                        "properties": {
-                          "balanceType": {
-                            "enum": [
-                              "posted",
-                              "pending",
-                              "availableBalance",
-                            ],
-                            "type": "string",
-                          },
-                          "operator": {
-                            "enum": [
-                              "=",
-                              "!=",
-                              "<",
-                              "<=",
-                              ">",
-                              ">=",
-                            ],
-                            "type": "string",
-                          },
-                          "value": {
-                            "description": "Signed 64-bit integer minor units, encoded as a decimal string.",
-                            "maxLength": 20,
-                            "pattern": "^(0|-?[1-9][0-9]*)$",
-                            "type": "string",
-                          },
-                        },
-                        "required": [
-                          "balanceType",
-                          "operator",
-                          "value",
-                        ],
-                        "type": "object",
-                      },
-                      "minItems": 1,
-                      "type": "array",
-                    },
-                    "mode": {
-                      "enum": [
-                        "all",
-                        "any",
-                      ],
-                      "type": "string",
-                    },
-                  },
-                  "required": [
-                    "mode",
-                    "conditions",
-                  ],
-                  "type": "object",
-                },
-                "description": {
-                  "type": "string",
-                },
-                "metadata": {
-                  "additionalProperties": {
-                    "type": "string",
-                  },
-                  "description": "Additional data represented as key-value pairs. Both the key and value must be strings.",
-                  "type": "object",
-                },
-                "webhook": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "signingSecret": {
-                      "pattern": "^whsec_[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$",
-                      "type": "string",
-                      "writeOnly": true,
-                    },
-                    "url": {
-                      "format": "uri",
-                      "type": "string",
-                    },
-                  },
-                  "required": [
-                    "url",
-                    "signingSecret",
-                  ],
-                  "type": "object",
-                },
-              },
-              "required": [
-                "alertCondition",
-                "webhook",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/LedgerAccountBalanceMonitorRequest",
             },
           },
         },
@@ -716,172 +271,17 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "accountId": {
-                    "pattern": "^lat_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-                    "type": "string",
-                  },
-                  "alertCondition": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "conditions": {
-                        "items": {
-                          "additionalProperties": false,
-                          "properties": {
-                            "balanceType": {
-                              "enum": [
-                                "posted",
-                                "pending",
-                                "availableBalance",
-                              ],
-                              "type": "string",
-                            },
-                            "operator": {
-                              "enum": [
-                                "=",
-                                "!=",
-                                "<",
-                                "<=",
-                                ">",
-                                ">=",
-                              ],
-                              "type": "string",
-                            },
-                            "value": {
-                              "description": "Signed 64-bit integer minor units, encoded as a decimal string.",
-                              "maxLength": 20,
-                              "pattern": "^(0|-?[1-9][0-9]*)$",
-                              "type": "string",
-                            },
-                          },
-                          "required": [
-                            "balanceType",
-                            "operator",
-                            "value",
-                          ],
-                          "type": "object",
-                        },
-                        "minItems": 1,
-                        "type": "array",
-                      },
-                      "mode": {
-                        "enum": [
-                          "all",
-                          "any",
-                        ],
-                        "type": "string",
-                      },
-                    },
-                    "required": [
-                      "mode",
-                      "conditions",
-                    ],
-                    "type": "object",
-                  },
-                  "created": {
-                    "format": "date-time",
-                    "type": "string",
-                  },
-                  "description": {
-                    "type": "string",
-                  },
-                  "id": {
-                    "pattern": "^lbm_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-                    "type": "string",
-                  },
-                  "ledgerId": {
-                    "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-                    "type": "string",
-                  },
-                  "lockVersion": {
-                    "maximum": 9007199254740991,
-                    "minimum": 1,
-                    "type": "integer",
-                  },
-                  "metadata": {
-                    "additionalProperties": {
-                      "type": "string",
-                    },
-                    "description": "Additional data represented as key-value pairs. Both the key and value must be strings.",
-                    "type": "object",
-                  },
-                  "updated": {
-                    "format": "date-time",
-                    "type": "string",
-                  },
-                  "webhook": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "url": {
-                        "type": "string",
-                      },
-                    },
-                    "required": [
-                      "url",
-                    ],
-                    "type": "object",
-                  },
-                },
-                "required": [
-                  "id",
-                  "accountId",
-                  "ledgerId",
-                  "alertCondition",
-                  "webhook",
-                  "lockVersion",
-                  "created",
-                  "updated",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/LedgerAccountBalanceMonitorResponse",
               },
             },
           },
-          "description": "Success",
+          "description": "A Balance Monitor, an alerting rule on one Account's balances. It emits a webhook when its alert condition crosses from false to true, and rearms only after the condition becomes false. It never blocks a Transaction.",
         },
         "400": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      400,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "BAD_REQUEST",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/BadRequestProblem",
               },
             },
           },
@@ -898,47 +298,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "401": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      401,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "UNAUTHORIZED",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/UnauthorizedProblem",
               },
             },
           },
@@ -955,47 +317,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "403": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      403,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "FORBIDDEN",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/ForbiddenProblem",
               },
             },
           },
@@ -1012,47 +336,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "404": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      404,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "NOT_FOUND",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/NotFoundProblem",
               },
             },
           },
@@ -1069,47 +355,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "409": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      409,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "CONFLICT",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/ConflictProblem",
               },
             },
           },
@@ -1126,47 +374,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "413": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      413,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "CONTENT_TOO_LARGE",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/ContentTooLargeProblem",
               },
             },
           },
@@ -1183,47 +393,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "429": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      429,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "TOO_MANY_REQUESTS",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/TooManyRequestsProblem",
               },
             },
           },
@@ -1240,47 +412,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "500": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      500,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "INTERNAL_SERVER_ERROR",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/InternalServerErrorProblem",
               },
             },
           },
@@ -1297,47 +431,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "503": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      503,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "SERVICE_UNAVAILABLE",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/ServiceUnavailableProblem",
               },
             },
           },
@@ -1366,7 +462,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
   },
   "item": {
     "delete": {
-      "description": "Delete Ledger Account Balance Monitor",
+      "description": "Deletes a Balance Monitor, which stops monitoring for future balance changes. Alerts already captured for earlier changes are still delivered.",
       "operationId": "deleteLedgerAccountBalanceMonitor",
       "parameters": [
         {
@@ -1374,6 +470,10 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
           "name": "ledgerId",
           "required": true,
           "schema": {
+            "description": "The TypeID of a Ledger, prefixed \`lgr_\`.",
+            "examples": [
+              "lgr_01h2xcejqtf2nbrexx3vqjhp42",
+            ],
             "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
             "type": "string",
           },
@@ -1383,6 +483,10 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
           "name": "accountId",
           "required": true,
           "schema": {
+            "description": "The TypeID of an Account, prefixed \`lat_\`.",
+            "examples": [
+              "lat_01h2xcejqtf2nbrexx3vqjhp43",
+            ],
             "pattern": "^lat_[0-7][0-9a-hjkmnp-tv-z]{25}$",
             "type": "string",
           },
@@ -1392,6 +496,10 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
           "name": "balanceMonitorId",
           "required": true,
           "schema": {
+            "description": "The TypeID of a Balance Monitor, prefixed \`lbm_\`.",
+            "examples": [
+              "lbm_01h2xcejqtf2nbrexx3vqjhp4m",
+            ],
             "pattern": "^lbm_[0-7][0-9a-hjkmnp-tv-z]{25}$",
             "type": "string",
           },
@@ -1403,47 +511,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "400": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      400,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "BAD_REQUEST",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/BadRequestProblem",
               },
             },
           },
@@ -1460,47 +530,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "401": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      401,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "UNAUTHORIZED",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/UnauthorizedProblem",
               },
             },
           },
@@ -1517,47 +549,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "403": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      403,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "FORBIDDEN",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/ForbiddenProblem",
               },
             },
           },
@@ -1574,47 +568,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "404": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      404,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "NOT_FOUND",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/NotFoundProblem",
               },
             },
           },
@@ -1631,47 +587,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "409": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      409,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "CONFLICT",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/ConflictProblem",
               },
             },
           },
@@ -1688,47 +606,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "429": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      429,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "TOO_MANY_REQUESTS",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/TooManyRequestsProblem",
               },
             },
           },
@@ -1745,47 +625,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "500": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      500,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "INTERNAL_SERVER_ERROR",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/InternalServerErrorProblem",
               },
             },
           },
@@ -1802,47 +644,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "503": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      503,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "SERVICE_UNAVAILABLE",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/ServiceUnavailableProblem",
               },
             },
           },
@@ -1869,7 +673,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
       ],
     },
     "get": {
-      "description": "Get Ledger Account Balance Monitor",
+      "description": "Returns one Balance Monitor of an Account by its identifier, with its alert condition, webhook URL and lock version. The signing secret is never returned.",
       "operationId": "getLedgerAccountBalanceMonitor",
       "parameters": [
         {
@@ -1877,6 +681,10 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
           "name": "ledgerId",
           "required": true,
           "schema": {
+            "description": "The TypeID of a Ledger, prefixed \`lgr_\`.",
+            "examples": [
+              "lgr_01h2xcejqtf2nbrexx3vqjhp42",
+            ],
             "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
             "type": "string",
           },
@@ -1886,6 +694,10 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
           "name": "accountId",
           "required": true,
           "schema": {
+            "description": "The TypeID of an Account, prefixed \`lat_\`.",
+            "examples": [
+              "lat_01h2xcejqtf2nbrexx3vqjhp43",
+            ],
             "pattern": "^lat_[0-7][0-9a-hjkmnp-tv-z]{25}$",
             "type": "string",
           },
@@ -1895,6 +707,10 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
           "name": "balanceMonitorId",
           "required": true,
           "schema": {
+            "description": "The TypeID of a Balance Monitor, prefixed \`lbm_\`.",
+            "examples": [
+              "lbm_01h2xcejqtf2nbrexx3vqjhp4m",
+            ],
             "pattern": "^lbm_[0-7][0-9a-hjkmnp-tv-z]{25}$",
             "type": "string",
           },
@@ -1905,172 +721,17 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "accountId": {
-                    "pattern": "^lat_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-                    "type": "string",
-                  },
-                  "alertCondition": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "conditions": {
-                        "items": {
-                          "additionalProperties": false,
-                          "properties": {
-                            "balanceType": {
-                              "enum": [
-                                "posted",
-                                "pending",
-                                "availableBalance",
-                              ],
-                              "type": "string",
-                            },
-                            "operator": {
-                              "enum": [
-                                "=",
-                                "!=",
-                                "<",
-                                "<=",
-                                ">",
-                                ">=",
-                              ],
-                              "type": "string",
-                            },
-                            "value": {
-                              "description": "Signed 64-bit integer minor units, encoded as a decimal string.",
-                              "maxLength": 20,
-                              "pattern": "^(0|-?[1-9][0-9]*)$",
-                              "type": "string",
-                            },
-                          },
-                          "required": [
-                            "balanceType",
-                            "operator",
-                            "value",
-                          ],
-                          "type": "object",
-                        },
-                        "minItems": 1,
-                        "type": "array",
-                      },
-                      "mode": {
-                        "enum": [
-                          "all",
-                          "any",
-                        ],
-                        "type": "string",
-                      },
-                    },
-                    "required": [
-                      "mode",
-                      "conditions",
-                    ],
-                    "type": "object",
-                  },
-                  "created": {
-                    "format": "date-time",
-                    "type": "string",
-                  },
-                  "description": {
-                    "type": "string",
-                  },
-                  "id": {
-                    "pattern": "^lbm_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-                    "type": "string",
-                  },
-                  "ledgerId": {
-                    "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-                    "type": "string",
-                  },
-                  "lockVersion": {
-                    "maximum": 9007199254740991,
-                    "minimum": 1,
-                    "type": "integer",
-                  },
-                  "metadata": {
-                    "additionalProperties": {
-                      "type": "string",
-                    },
-                    "description": "Additional data represented as key-value pairs. Both the key and value must be strings.",
-                    "type": "object",
-                  },
-                  "updated": {
-                    "format": "date-time",
-                    "type": "string",
-                  },
-                  "webhook": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "url": {
-                        "type": "string",
-                      },
-                    },
-                    "required": [
-                      "url",
-                    ],
-                    "type": "object",
-                  },
-                },
-                "required": [
-                  "id",
-                  "accountId",
-                  "ledgerId",
-                  "alertCondition",
-                  "webhook",
-                  "lockVersion",
-                  "created",
-                  "updated",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/LedgerAccountBalanceMonitorResponse",
               },
             },
           },
-          "description": "Success",
+          "description": "A Balance Monitor, an alerting rule on one Account's balances. It emits a webhook when its alert condition crosses from false to true, and rearms only after the condition becomes false. It never blocks a Transaction.",
         },
         "400": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      400,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "BAD_REQUEST",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/BadRequestProblem",
               },
             },
           },
@@ -2087,47 +748,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "401": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      401,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "UNAUTHORIZED",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/UnauthorizedProblem",
               },
             },
           },
@@ -2144,47 +767,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "403": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      403,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "FORBIDDEN",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/ForbiddenProblem",
               },
             },
           },
@@ -2201,47 +786,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "404": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      404,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "NOT_FOUND",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/NotFoundProblem",
               },
             },
           },
@@ -2258,47 +805,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "429": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      429,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "TOO_MANY_REQUESTS",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/TooManyRequestsProblem",
               },
             },
           },
@@ -2315,47 +824,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "500": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      500,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "INTERNAL_SERVER_ERROR",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/InternalServerErrorProblem",
               },
             },
           },
@@ -2372,47 +843,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "503": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      503,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "SERVICE_UNAVAILABLE",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/ServiceUnavailableProblem",
               },
             },
           },
@@ -2439,7 +872,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
       ],
     },
     "put": {
-      "description": "Update Ledger Account Balance Monitor",
+      "description": "Replaces the alert condition, webhook and details of a Balance Monitor. The current balance becomes the new baseline and no alert is sent. Omit the webhook signing secret to keep the existing one. Alerts already captured keep the configuration that applied when they were captured.",
       "operationId": "updateLedgerAccountBalanceMonitor",
       "parameters": [
         {
@@ -2447,6 +880,10 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
           "name": "ledgerId",
           "required": true,
           "schema": {
+            "description": "The TypeID of a Ledger, prefixed \`lgr_\`.",
+            "examples": [
+              "lgr_01h2xcejqtf2nbrexx3vqjhp42",
+            ],
             "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
             "type": "string",
           },
@@ -2456,6 +893,10 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
           "name": "accountId",
           "required": true,
           "schema": {
+            "description": "The TypeID of an Account, prefixed \`lat_\`.",
+            "examples": [
+              "lat_01h2xcejqtf2nbrexx3vqjhp43",
+            ],
             "pattern": "^lat_[0-7][0-9a-hjkmnp-tv-z]{25}$",
             "type": "string",
           },
@@ -2465,6 +906,10 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
           "name": "balanceMonitorId",
           "required": true,
           "schema": {
+            "description": "The TypeID of a Balance Monitor, prefixed \`lbm_\`.",
+            "examples": [
+              "lbm_01h2xcejqtf2nbrexx3vqjhp4m",
+            ],
             "pattern": "^lbm_[0-7][0-9a-hjkmnp-tv-z]{25}$",
             "type": "string",
           },
@@ -2474,99 +919,7 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         "content": {
           "application/json": {
             "schema": {
-              "additionalProperties": false,
-              "properties": {
-                "alertCondition": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "conditions": {
-                      "items": {
-                        "additionalProperties": false,
-                        "properties": {
-                          "balanceType": {
-                            "enum": [
-                              "posted",
-                              "pending",
-                              "availableBalance",
-                            ],
-                            "type": "string",
-                          },
-                          "operator": {
-                            "enum": [
-                              "=",
-                              "!=",
-                              "<",
-                              "<=",
-                              ">",
-                              ">=",
-                            ],
-                            "type": "string",
-                          },
-                          "value": {
-                            "description": "Signed 64-bit integer minor units, encoded as a decimal string.",
-                            "maxLength": 20,
-                            "pattern": "^(0|-?[1-9][0-9]*)$",
-                            "type": "string",
-                          },
-                        },
-                        "required": [
-                          "balanceType",
-                          "operator",
-                          "value",
-                        ],
-                        "type": "object",
-                      },
-                      "minItems": 1,
-                      "type": "array",
-                    },
-                    "mode": {
-                      "enum": [
-                        "all",
-                        "any",
-                      ],
-                      "type": "string",
-                    },
-                  },
-                  "required": [
-                    "mode",
-                    "conditions",
-                  ],
-                  "type": "object",
-                },
-                "description": {
-                  "type": "string",
-                },
-                "metadata": {
-                  "additionalProperties": {
-                    "type": "string",
-                  },
-                  "description": "Additional data represented as key-value pairs. Both the key and value must be strings.",
-                  "type": "object",
-                },
-                "webhook": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "signingSecret": {
-                      "pattern": "^whsec_[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$",
-                      "type": "string",
-                      "writeOnly": true,
-                    },
-                    "url": {
-                      "format": "uri",
-                      "type": "string",
-                    },
-                  },
-                  "required": [
-                    "url",
-                  ],
-                  "type": "object",
-                },
-              },
-              "required": [
-                "alertCondition",
-                "webhook",
-              ],
-              "type": "object",
+              "$ref": "#/components/schemas/LedgerAccountBalanceMonitorUpdateRequest",
             },
           },
         },
@@ -2577,172 +930,17 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "accountId": {
-                    "pattern": "^lat_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-                    "type": "string",
-                  },
-                  "alertCondition": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "conditions": {
-                        "items": {
-                          "additionalProperties": false,
-                          "properties": {
-                            "balanceType": {
-                              "enum": [
-                                "posted",
-                                "pending",
-                                "availableBalance",
-                              ],
-                              "type": "string",
-                            },
-                            "operator": {
-                              "enum": [
-                                "=",
-                                "!=",
-                                "<",
-                                "<=",
-                                ">",
-                                ">=",
-                              ],
-                              "type": "string",
-                            },
-                            "value": {
-                              "description": "Signed 64-bit integer minor units, encoded as a decimal string.",
-                              "maxLength": 20,
-                              "pattern": "^(0|-?[1-9][0-9]*)$",
-                              "type": "string",
-                            },
-                          },
-                          "required": [
-                            "balanceType",
-                            "operator",
-                            "value",
-                          ],
-                          "type": "object",
-                        },
-                        "minItems": 1,
-                        "type": "array",
-                      },
-                      "mode": {
-                        "enum": [
-                          "all",
-                          "any",
-                        ],
-                        "type": "string",
-                      },
-                    },
-                    "required": [
-                      "mode",
-                      "conditions",
-                    ],
-                    "type": "object",
-                  },
-                  "created": {
-                    "format": "date-time",
-                    "type": "string",
-                  },
-                  "description": {
-                    "type": "string",
-                  },
-                  "id": {
-                    "pattern": "^lbm_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-                    "type": "string",
-                  },
-                  "ledgerId": {
-                    "pattern": "^lgr_[0-7][0-9a-hjkmnp-tv-z]{25}$",
-                    "type": "string",
-                  },
-                  "lockVersion": {
-                    "maximum": 9007199254740991,
-                    "minimum": 1,
-                    "type": "integer",
-                  },
-                  "metadata": {
-                    "additionalProperties": {
-                      "type": "string",
-                    },
-                    "description": "Additional data represented as key-value pairs. Both the key and value must be strings.",
-                    "type": "object",
-                  },
-                  "updated": {
-                    "format": "date-time",
-                    "type": "string",
-                  },
-                  "webhook": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "url": {
-                        "type": "string",
-                      },
-                    },
-                    "required": [
-                      "url",
-                    ],
-                    "type": "object",
-                  },
-                },
-                "required": [
-                  "id",
-                  "accountId",
-                  "ledgerId",
-                  "alertCondition",
-                  "webhook",
-                  "lockVersion",
-                  "created",
-                  "updated",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/LedgerAccountBalanceMonitorResponse",
               },
             },
           },
-          "description": "Success",
+          "description": "A Balance Monitor, an alerting rule on one Account's balances. It emits a webhook when its alert condition crosses from false to true, and rearms only after the condition becomes false. It never blocks a Transaction.",
         },
         "400": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      400,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "BAD_REQUEST",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/BadRequestProblem",
               },
             },
           },
@@ -2759,47 +957,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "401": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      401,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "UNAUTHORIZED",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/UnauthorizedProblem",
               },
             },
           },
@@ -2816,47 +976,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "403": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      403,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "FORBIDDEN",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/ForbiddenProblem",
               },
             },
           },
@@ -2873,47 +995,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "404": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      404,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "NOT_FOUND",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/NotFoundProblem",
               },
             },
           },
@@ -2930,47 +1014,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "409": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      409,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "CONFLICT",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/ConflictProblem",
               },
             },
           },
@@ -2987,47 +1033,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "413": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      413,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "CONTENT_TOO_LARGE",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/ContentTooLargeProblem",
               },
             },
           },
@@ -3044,47 +1052,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "429": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      429,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "TOO_MANY_REQUESTS",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/TooManyRequestsProblem",
               },
             },
           },
@@ -3101,47 +1071,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "500": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      500,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "INTERNAL_SERVER_ERROR",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/InternalServerErrorProblem",
               },
             },
           },
@@ -3158,47 +1090,9 @@ exports[`LedgerAccountBalanceMonitorRoutes > OpenAPI > preserves the existing Op
         },
         "503": {
           "content": {
-            "application/json": {
+            "application/problem+json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "detail": {
-                    "type": "string",
-                  },
-                  "instance": {
-                    "type": "string",
-                  },
-                  "retryable": {
-                    "type": "boolean",
-                  },
-                  "status": {
-                    "enum": [
-                      503,
-                    ],
-                    "type": "number",
-                  },
-                  "title": {
-                    "type": "string",
-                  },
-                  "traceId": {
-                    "type": "string",
-                  },
-                  "type": {
-                    "enum": [
-                      "SERVICE_UNAVAILABLE",
-                    ],
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "type",
-                  "status",
-                  "title",
-                  "detail",
-                  "instance",
-                  "traceId",
-                ],
-                "type": "object",
+                "$ref": "#/components/schemas/ServiceUnavailableProblem",
               },
             },
           },

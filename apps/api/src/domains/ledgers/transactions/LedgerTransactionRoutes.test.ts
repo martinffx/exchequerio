@@ -628,8 +628,11 @@ describe("TransactionRoutes", () => {
 				operations(`${base}/`).post as unknown as {
 					requestBody: { content: Record<string, { schema: unknown }> };
 				}
-			).requestBody.content["application/json"].schema;
-			expect(JSON.stringify(body)).toContain('"format":"date-time"');
+			).requestBody.content["application/json"].schema as { $ref: string };
+			const component = (spec.components?.schemas as Record<string, unknown>)[
+				body.$ref.replace("#/components/schemas/", "")
+			];
+			expect(JSON.stringify(component)).toContain('"format":"date-time"');
 		});
 
 		it("names the operations and requires the idempotency key where it applies", () => {
