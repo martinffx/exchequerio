@@ -8,6 +8,7 @@
     "prebuild": "node scripts/copy-openapi.mjs",
     "build": "astro build",
     "types": "astro check",
+    "prelint": "astro sync",
     "lint": "oxlint -c ../../.oxlintrc.json ./src ./scripts --max-warnings 0 --report-unused-disable-directives",
     "lint:fix": "oxlint -c ../../.oxlintrc.json ./src ./scripts --fix",
     "format": "oxfmt ./src ./scripts",
