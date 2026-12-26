@@ -316,7 +316,7 @@ const serveApp = <SO, SE, SR, VO, VE, VR>(
 	services: Layer.Layer<VO, VE, VR>
 ) =>
 	// Built after the router, so its finalizer runs before the router's release (which drains in-flight requests).
-	// review-decision: in @effect/platform-node 4.1.7 the request handler stays attached through the drain, so late keep-alive and pipelined requests are served with `connection: close`. After the drain or the 20 s cap, a fallback answers with a plain-text 503 and `retry-after: 1`, not a problem+json body. Reconsider if a load balancer depends on problem+json for 503s during deploys.
+	// review-decision: in @effect/platform-node 4.2.2 the request handler stays attached through the drain, so late keep-alive and pipelined requests are served with `connection: close`. After the drain or the 20 s cap, a fallback answers with a plain-text 503 and `retry-after: 1`, not a problem+json body. Reconsider if a load balancer depends on problem+json for 503s during deploys.
 	shutdownLog("API shutdown started").pipe(
 		// HttpMiddleware.logger is already a global middleware of the app, so the router's own logger is off.
 		Layer.provideMerge(
