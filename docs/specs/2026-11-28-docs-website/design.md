@@ -46,10 +46,10 @@
 - Balance Monitors: alert conditions, crossing semantics and baselines, webhook payload, Standard Webhooks signature verification, retries.
 - Each guide uses real request and response bodies and links to the reference.
 
-**US-5 API reference — must.** As an integrator, I want an interactive reference, so that I can look up any endpoint.
+**US-5 API reference — must.** As an integrator, I want a complete reference, so that I can look up any endpoint.
 - Given the site, when I open `/reference`, then Scalar renders `openapi.json`, and every operation has a description, a request example where it has a body, and success and error response examples.
 - Error responses are declared and served as `application/problem+json`.
-- The server is `{baseUrl}`, defaulting to `http://localhost:3000`, editable in the try-it client.
+- The server is `{baseUrl}`, defaulting to `http://localhost:3000`, shown in the reference. The reference is read-only: Try it is hidden until the API supports CORS.
 
 **US-6 Spec stays accurate — must.** As a maintainer, I want CI to catch reference drift, so that the published reference matches the code.
 - Given an API change without `pnpm --filter=@exchequerio/api openapi:gen`, when `pnpm run ci` runs, then a test fails and names that command.
@@ -116,7 +116,7 @@ Job: render content and the reference as a static site.
 
 ### 3. Deploy (`.github/workflows`, new)
 Job: publish the built site.
-- A job runs after `pnpm run ci` passes and runs `wrangler pages deploy apps/docs/dist`: production for pushes to `main`, a preview branch for pull requests.
+- A step in the ci job runs after `pnpm run ci` passes and runs `wrangler pages deploy apps/docs/dist`: production for pushes to `main`, a preview branch for pull requests.
 - Uses `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; skipped when secrets are unavailable (fork pull requests).
 
 ### 4. Tooling and standards (modify)
@@ -152,7 +152,7 @@ Site information architecture (public URL contract):
 Concept pages define terms and link to guides; guides show requests and link to `/reference` anchors; Cookbook pages link to concepts rather than repeating them.
 
 ## Trade-offs
-- **Starlight + Scalar** over Docusaurus, Fumadocs or Mintlify: fast content-first static site for Cloudflare Pages, everything in the repository, avoids the Docusaurus 4 migration; the existing shell is small. Cost: Astro joins the monorepo, and Scalar's reference is a separate page outside the Starlight sidebar and Pagefind search (mitigated by guide links to `/reference` anchors). `starlight-openapi` per-operation pages were rejected in favor of Scalar's interactive client.
+- **Starlight + Scalar** over Docusaurus, Fumadocs or Mintlify: fast content-first static site for Cloudflare Pages, everything in the repository, avoids the Docusaurus 4 migration; the existing shell is small. Cost: Astro joins the monorepo, and Scalar's reference is a separate page outside the Starlight sidebar and Pagefind search (mitigated by guide links to `/reference` anchors). `starlight-openapi` per-operation pages were rejected in favor of Scalar's single-page reference.
 - **Committed spec + test** over generating at build: API contract changes appear in pull request diffs. Cost: maintainers run `openapi:gen`; the failing test names the command.
 - **Examples on every operation**: most useful reference, largest upkeep. The decode test proves shape, not meaning — a valid but wrong example (unbalanced Entries, mismatched Asset) needs review.
 - **problem+json**: RFC 9457 error contract; the only runtime change in the stack; may affect clients that check `Content-Type` exactly.

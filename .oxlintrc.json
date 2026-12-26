@@ -17,8 +17,7 @@
 		"dist/",
 		"build/",
 		"coverage/",
-		".react-router/",
-		".docusaurus/"
+		".react-router/"
 	],
 	"settings": {
 		"import/resolver": {
