@@ -1,0 +1,392 @@
+---
+import { Code } from "@astrojs/starlight/components";
+import { balances, calls, postings, steps } from "./run";
+import { sheet, show } from "./sheet";
+
+const { data } = Astro.locals.starlightRoute.entry;
+const { title = data.title, tagline, actions = [] } = data.hero ?? {};
+
+const notes = [
+	"Acme has bought credits and used none, so all three agree.",
+	"Available falls at once, so nobody can spend the 800 twice. Posted waits for the run to finish.",
+	"The run used 640, so 160 are free to spend again. You earned 6.40, owe the model provider 2.10 and keep 4.30.",
+];
+
+const runs = postings.map((pairs, i) => ({
+	...steps[i],
+	pending: steps[i].held > 0,
+	sheets: (["CREDIT", "USD"] as const).map((asset) => {
+		const side = (direction: "debit" | "credit") =>
+			pairs
+				.filter((pair) => pair.asset === asset)
+				.flatMap(({ amount, entries }) =>
+					entries
+						.filter((entry) => entry.direction === direction)
+						.map(({ account }) => ({ account, amount })),
+				);
+		return sheet(asset, side("debit"), side("credit"));
+	}),
+}));
+---
+
+<div class="hero">
+	<div class="intro">
+		<h1 id="_top" data-page-title set:html={title} />
+		<div>
+			{tagline && <p set:html={tagline} />}
+			<ul>
+				{
+					actions.map(({ text, link }, i) => (
+						<li>
+							<a class:list={{ button: i === 0 }} href={link}>
+								{text}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</div>
+
+	<div class="bar">
+		<fieldset>
+			<legend class="sr-only">Show the run at each step</legend>
+			{
+				runs.map(({ label, pending }, i) => (
+					<label>
+						<input type="radio" name="run-step" value={i} checked={pending} autocomplete="off" />
+						{label}
+					</label>
+				))
+			}
+		</fieldset>
+		{
+			runs.map(({ pending }, i) => (
+				<p data-step={i}>
+					<b>{pending ? "Pending." : "Posted."}</b>{" "}
+					{pending ? "You can still change it." : "It can never change."}
+				</p>
+			))
+		}
+	</div>
+
+	{
+		runs.map(({ sheets, pending }, i) => (
+			<div data-step={i} class:list={["step", { pending }]}>
+				{sheets.map(({ asset, debits, credits, total }) => (
+					<div class:list={["level", asset === "USD" ? "money" : "units"]}>
+						{[debits, credits].map((lines, k) => (
+							<div class:list={["side", k ? "credit" : "debit"]} style={`grid-template-rows:${lines.map(({ amount }) => `minmax(0, ${amount}fr)`).join(" ")}`}>
+								{asset === "CREDIT" && <b class="name">{k ? "Credit" : "Debit"}</b>}
+								{lines.map(({ account, amount }) => (
+									<div
+										class:list={["entry", { slim: amount / total < 0.3 }]}
+									>
+										<span>{account}</span>
+										<strong>
+											{show(asset, amount)} <small>{asset === "USD" ? "USD" : "credits"}</small>
+										</strong>
+									</div>
+								))}
+							</div>
+						))}
+					</div>
+				))}
+			</div>
+		))
+	}
+
+	<div class="proof">
+		<div>
+			<h2>Acme’s balance</h2>
+			{
+				balances.map((lines, i) => (
+					<div data-panel={i}>
+						<dl>
+							{lines.map(({ name, amount }) => (
+								<div>
+									<dt>{name}</dt>
+									<dd>{show("CREDIT", amount)}</dd>
+								</div>
+							))}
+						</dl>
+						<p>{notes[i]}</p>
+						<a href="/cookbook/usage-credits/">Build it with Usage Credits</a>
+					</div>
+				))
+			}
+		</div>
+		<div>
+			<h2>What you send</h2>
+			{
+				calls.map((step, i) => (
+					<div data-panel={i}>
+						{step.map((code) => (
+							<Code code={code} lang="http" />
+						))}
+					</div>
+				))
+			}
+		</div>
+	</div>
+</div>
+
+<style>
+	.intro,
+	.bar,
+	.proof {
+		padding-inline: var(--sl-content-pad-x);
+	}
+	.intro {
+		display: grid;
+		gap: 1.5rem 3rem;
+		padding-block: clamp(2rem, 4.5vw, 4rem) clamp(1.75rem, 3vw, 2.75rem);
+	}
+	h1 {
+		margin: 0;
+		font-size: clamp(2.75rem, 7vw, 6rem);
+		font-weight: 600;
+		line-height: 0.98;
+		letter-spacing: -0.04em;
+		color: var(--sl-color-white);
+	}
+	.intro > div {
+		align-self: end;
+		max-width: 32rem;
+	}
+	p {
+		margin: 0;
+		line-height: 1.55;
+	}
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem 1.5rem;
+		margin: 1.25rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	a:not(.button) {
+		color: var(--sl-color-white);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.22em;
+	}
+	a:not(.button):hover {
+		text-decoration-thickness: 3px;
+	}
+
+	.bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.5rem 2rem;
+		padding-bottom: 1rem;
+	}
+	fieldset {
+		display: flex;
+		gap: clamp(1.125rem, 2vw, 1.75rem);
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+	label {
+		padding-block: 0.375rem;
+		border-bottom: 3px solid transparent;
+		font-size: clamp(1rem, 1.4vw, 1.1875rem);
+		font-weight: 600;
+		color: var(--sl-color-gray-3);
+		cursor: pointer;
+	}
+	label:hover {
+		color: var(--sl-color-white);
+	}
+	label:has(:checked) {
+		border-color: currentColor;
+		color: var(--sl-color-white);
+	}
+	label:has(:focus-visible) {
+		outline: 3px solid var(--sl-color-white);
+		outline-offset: 3px;
+	}
+	input {
+		position: absolute;
+		margin: 0;
+		opacity: 0;
+		pointer-events: none;
+	}
+	[data-step] {
+		display: none;
+	}
+	.hero:has(input[value="0"]:checked) [data-step="0"],
+	.hero:has(input[value="1"]:checked) [data-step="1"],
+	.hero:has(input[value="2"]:checked) [data-step="2"] {
+		display: block;
+	}
+
+	/* Height is the amount. The gap between the sides is what is still pending. */
+	.level {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		margin-bottom: 4px;
+	}
+	.pending .level {
+		column-gap: clamp(1.25rem, 4vw, 3.5rem);
+	}
+	.units {
+		height: 8.5rem;
+	}
+	.money {
+		height: 16rem;
+	}
+	.side {
+		position: relative;
+		display: grid;
+		gap: 4px;
+		min-width: 0;
+		line-height: 1.25;
+	}
+	.debit {
+		color: var(--exq-on-debit);
+	}
+	.credit {
+		color: var(--exq-on-credit);
+	}
+	.entry {
+		display: flex;
+		flex-direction: column;
+		gap: 0.625rem;
+		min-height: 0;
+		padding: 1rem var(--sl-content-pad-x);
+	}
+	.debit .entry {
+		background: var(--exq-debit);
+	}
+	.credit .entry {
+		background: var(--exq-credit);
+	}
+	strong {
+		font-size: clamp(1.75rem, 5vw, 4.25rem);
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		line-height: 0.95;
+		letter-spacing: -0.035em;
+	}
+	small {
+		font-size: 1.0625rem;
+		letter-spacing: 0;
+	}
+	.slim {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		padding-block: 0;
+	}
+	.slim strong {
+		font-size: clamp(1.25rem, 3vw, 2.5rem);
+	}
+	.name {
+		position: absolute;
+		top: 1rem;
+		right: var(--sl-content-pad-x);
+		font-weight: 600;
+	}
+
+	.proof {
+		display: grid;
+		gap: 2.5rem 4rem;
+		padding-top: clamp(2rem, 4vw, 3.5rem);
+	}
+	/* The three steps share one place, so nothing below moves when the step changes. */
+	.proof > div {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		align-content: start;
+		gap: 1rem;
+		min-width: 0;
+	}
+	[data-panel] {
+		grid-area: 2 / 1;
+		min-width: 0;
+		visibility: hidden;
+	}
+	.hero:has(input[value="0"]:checked) [data-panel="0"],
+	.hero:has(input[value="1"]:checked) [data-panel="1"],
+	.hero:has(input[value="2"]:checked) [data-panel="2"] {
+		visibility: visible;
+	}
+	h2 {
+		margin: 0;
+		color: var(--sl-color-white);
+		font-size: 1.375rem;
+		font-weight: 600;
+		line-height: 1.2;
+	}
+	dl {
+		margin: 0;
+		border-top: 1px solid var(--sl-color-white);
+	}
+	dl div {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		padding-block: 0.5rem;
+		border-bottom: 1px solid var(--sl-color-gray-5);
+	}
+	dd {
+		margin: 0;
+		font-size: 1.75rem;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+		color: var(--sl-color-white);
+	}
+	dl + p {
+		margin-block: 1rem;
+	}
+	[data-panel] :global(.expressive-code + .expressive-code) {
+		margin-top: 0.5rem;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.step:not(.pending) .level {
+			animation: close 0.55s cubic-bezier(0.5, 0, 0.2, 1) 0.15s backwards;
+		}
+		@keyframes close {
+			from {
+				column-gap: clamp(1.25rem, 4vw, 3.5rem);
+			}
+		}
+	}
+	@media (min-width: 60rem) {
+		.intro {
+			grid-template-columns: 3fr 2fr;
+		}
+		.proof {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+		}
+	}
+	@media (max-width: 40rem) {
+		[data-panel] :global(.expressive-code) {
+			--ec-codeFontSize: 0.75rem;
+		}
+		.entry {
+			padding-block: 0.75rem;
+		}
+		.entry span {
+			font-size: 0.9375rem;
+		}
+		small {
+			display: block;
+			margin-top: 0.25rem;
+		}
+		.slim small {
+			display: none;
+		}
+		.name {
+			inset: auto auto 0.625rem var(--sl-content-pad-x);
+		}
+	}
+</style>

@@ -1,22 +1,42 @@
 ---
 title: Exchequer
 description: An operational double-entry subledger for organizations with treasury operations.
+template: splash
+next: false
+hero:
+ title: Both sides, always level.
+ tagline: Exchequer is a double-entry ledger with an HTTP API. It records what you have, what you owe and what is still pending. Here, your customer Acme pays for an AI agent run with prepaid credits.
+ actions:
+  - text: Run the Quickstart
+    link: /quickstart/
+  - text: Read the API reference
+    link: /reference
 ---
 
-Exchequer is an operational double-entry subledger for organizations with treasury operations, such as broker-dealers, fintechs, marketplaces and payment service providers. It records balanced accounting facts, calculates balances and groups positions across Assets.
+import FeeSplit from "../../components/FeeSplit.astro";
+import IndexList from "../../components/IndexList.astro";
 
-It complements your General Ledger rather than replacing it. Exchequer does not prescribe your chart of accounts, and it does not model your customers, counterparties, payments or markets. You link Ledger resources to those concepts with names, metadata and External References. An External Reference is an identifier that links a Ledger resource to another system. Store it in metadata on any resource; Settlements also have a dedicated `externalReference` field. Pricing, invoicing, billing and statements belong in separate systems built on top of the Ledger.
+<FeeSplit />
 
-## What you build with
+## More businesses, worked through
 
-- **Ledgers** isolate your accounting. Each Ledger records atomic Transactions and calculates balances.
-- **Assets** define what you measure, such as a fiat currency, a share class or a Usage Credit.
-- **Ledger Accounts** hold balances, one Asset each.
-- **Ledger Transactions** move value between Accounts as balanced Debits and Credits.
-- **Categories**, **Settlements** and **Balance Monitors** group positions, net Entries and alert on balances.
+<IndexList
+	items={[
+		{
+			title: "Digital wallet",
+			text: "Top-ups, transfers with a fee and withdrawals, reconciled to the bank.",
+			href: "/cookbook/digital-wallet/",
+		},
+		{
+			title: "Brokerage omnibus account",
+			text: "Pooled cash and shares, with each client’s position kept separate.",
+			href: "/cookbook/brokerage-omnibus/",
+		},
+	]}
+/>
 
-## Where to go next
+## What stays in your systems
 
-- Read [Concepts](/concepts/ledgers-and-assets/) to learn the vocabulary, starting with Ledgers and Assets.
-- Follow the [Quickstart](/quickstart/) to run Exchequer and post your first Transaction.
-- Look up every endpoint in the [API reference](/reference).
+Exchequer complements your General Ledger rather than replacing it. It does not prescribe a chart of accounts, and it does not model your customers, counterparties, payments or markets. Metering, pricing, invoicing and statements belong in systems built on top of the Ledger.
+
+New to the terms? Start with the [Introduction](/introduction/).

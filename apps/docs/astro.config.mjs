@@ -4,9 +4,20 @@ import starlightLinksValidator from "starlight-links-validator";
 
 export default defineConfig({
 	site: "https://docs.exchequer.io",
+	devToolbar: { enabled: false },
 	integrations: [
 		starlight({
 			title: "Exchequer",
+			logo: { light: "./src/assets/mark-light.svg", dark: "./src/assets/mark-dark.svg", alt: "" },
+			components: { Hero: "./src/components/Hero.astro" },
+			favicon: "/favicon.svg",
+			customCss: [
+				"@fontsource-variable/familjen-grotesk/index.css",
+				"@fontsource/ibm-plex-mono/latin-400.css",
+				"@fontsource/ibm-plex-mono/latin-500.css",
+				"./src/styles/tokens.css",
+				"./src/styles/theme.css",
+			],
 			social: [
 				{
 					icon: "github",
@@ -24,7 +35,7 @@ export default defineConfig({
 			sidebar: [
 				{
 					label: "Get started",
-					items: [{ slug: "index" }, { slug: "quickstart" }],
+					items: [{ slug: "introduction" }, { slug: "quickstart" }],
 				},
 				{
 					label: "Concepts",
@@ -56,7 +67,15 @@ export default defineConfig({
 						{ label: "API reference", link: "/reference" },
 					],
 				},
-				{ label: "Cookbook", items: [] },
+				{
+					label: "Cookbook",
+					items: [
+						{ slug: "cookbook/digital-wallet" },
+						{ slug: "cookbook/brokerage-omnibus" },
+						{ slug: "cookbook/marketplace-payouts" },
+						{ slug: "cookbook/usage-credits" },
+					],
+				},
 			],
 		}),
 	],

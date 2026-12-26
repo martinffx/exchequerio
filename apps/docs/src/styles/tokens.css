@@ -1,0 +1,76 @@
+/*
+ * Palette, fonts and sizes, shared by the docs and the API reference.
+ * Starlight sets data-theme on the root; Scalar sets .light-mode or .dark-mode on the body.
+ */
+
+:root,
+.dark-mode {
+	--sl-font: "Familjen Grotesk Variable", system-ui, sans-serif;
+	--sl-font-mono: "IBM Plex Mono";
+
+	/* Debit and Credit. These two colours are used for nothing else. */
+	--exq-debit: #905071;
+	--exq-credit: #8fdcbc;
+	--exq-on-debit: #ffffff;
+	--exq-on-credit: #121113;
+
+	--exq-radius: 0.375rem;
+	--exq-code-bg: #1e1b20;
+
+	--sl-color-white: #f5f3f6;
+	--sl-color-gray-1: #e6e3e8;
+	--sl-color-gray-2: #cbc7ce;
+	--sl-color-gray-3: #aaa5ae;
+	--sl-color-gray-4: #6d6872;
+	--sl-color-gray-5: #37333a;
+	--sl-color-gray-6: #1e1b20;
+	--sl-color-black: #131114;
+	--sl-color-accent-low: #2c2830;
+	--sl-color-accent: #cbc7ce;
+	--sl-color-accent-high: #f5f3f6;
+	--sl-color-text-accent: var(--sl-color-accent-high);
+	--sl-color-bg-nav: var(--sl-color-bg);
+	--sl-color-bg-sidebar: var(--sl-color-bg);
+	--sl-color-hairline: var(--sl-color-gray-5);
+	--sl-color-hairline-shade: var(--sl-color-gray-5);
+
+	--sl-color-orange-low: #33230f;
+	--sl-color-orange: #e09a4a;
+	--sl-color-orange-high: #ffd9a8;
+
+	--sl-shadow-sm: none;
+	--sl-shadow-md: none;
+	--sl-shadow-lg: none;
+
+	--sl-text-body: 1.0625rem;
+	--sl-text-h1: 2.5rem;
+	--sl-text-h2: 1.625rem;
+	--sl-text-h3: 1.25rem;
+	--sl-text-h4: 1.0625rem;
+	--sl-text-h5: 1rem;
+	--sl-line-height: 1.6;
+}
+
+:root[data-theme="light"],
+.light-mode {
+	--sl-color-white: #121113;
+	--sl-color-gray-1: #232126;
+	--sl-color-gray-2: #3b383f;
+	--sl-color-gray-3: #5d5a60;
+	--sl-color-gray-4: #8a868e;
+	--sl-color-gray-5: #dedce0;
+	--sl-color-gray-6: #f4f3f5;
+	--sl-color-gray-7: #faf9fa;
+	--sl-color-black: #ffffff;
+	--sl-color-orange-low: #fff2e2;
+	--sl-color-orange: #d9822b;
+	--sl-color-orange-high: #6b3a0a;
+	--sl-color-accent-low: #e9e7eb;
+	--sl-color-accent: #121113;
+	--sl-color-accent-high: #121113;
+	--sl-color-text-accent: var(--sl-color-accent);
+	--sl-color-hairline-light: var(--sl-color-gray-5);
+
+	--exq-debit: #43193b;
+	--exq-code-bg: #f4f3f5;
+}
