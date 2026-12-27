@@ -327,6 +327,31 @@ describe("LedgerTransactionRepoLive", () => {
 		).rejects.toBeInstanceOf(TransactionLifecycleConflict);
 	});
 
+	it("clears an omitted description and metadata, matching the update response", async () => {
+		const { organizationId, ledgerId } = await createLedger();
+		const debit = await createAccount(organizationId, ledgerId, "debit");
+		const credit = await createAccount(organizationId, ledgerId, "credit");
+		const body = request("pending", [
+			{ accountId: debit, direction: "debit", amount: "100" },
+			{ accountId: credit, direction: "credit", amount: "100" },
+		]);
+		const id = newLedgerTransactionID();
+		await runtime.runPromise(persist(repository, organizationId, ledgerId, id, body));
+
+		const updated = await runtime.runPromise(
+			repository
+				.updateTransaction(organizationId, ledgerId, id, { ledgerEntries: body.ledgerEntries })
+				.pipe(Effect.map(result => result.transaction))
+		);
+		const loaded = Option.getOrThrow(
+			await runtime.runPromise(repository.getTransaction(organizationId, ledgerId, id))
+		);
+
+		expect(loaded.description).toBeUndefined();
+		expect(loaded.metadata).toBeUndefined();
+		expect(loaded.toListItemResponse()).toEqual(updated.toListItemResponse());
+	});
+
 	it.each([
 		{ status: "pending" as const, posted: false },
 		{ status: "posted" as const, posted: true },
