@@ -238,7 +238,8 @@ class LedgerTransaction {
 			status: this.status,
 			// oxlint-disable-next-line unicorn/no-null -- Drizzle represents SQL NULL as null.
 			description: this.description ?? null,
-			metadata: encodeMetadata(this.metadata),
+			// oxlint-disable-next-line unicorn/no-null -- Drizzle represents SQL NULL as null.
+			metadata: encodeMetadata(this.metadata) ?? null,
 			// oxlint-disable-next-line unicorn/no-null -- Drizzle represents SQL NULL as null.
 			postedAt: this.postedAt?.toJSDate() ?? null,
 			effectiveAt: this.effectiveAt.toJSDate(),
